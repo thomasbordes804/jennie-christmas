@@ -207,6 +207,7 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
   background:#e7d6b8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .18 0 0 0 -1 .55'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(90,60,25,.18);transform:translate(-50%,calc(100% + 40px)) rotate(-.6deg);transition:transform .6s cubic-bezier(.3,.8,.3,1)}
 #crate.on{transform:translate(-50%,0) rotate(-.6deg)}
+#crate.on.sp{transform:translate(-50%,0)}
 #crate::before{content:"";position:absolute;top:-9px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(255,246,220,.55);transform:rotate(2deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .chead{display:flex;align-items:center;gap:10px;margin-bottom:2px}
 .chead .now{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -480,7 +481,7 @@ const spPath = it => it.uri || 'track/' + it.songs[spI][0], spUri = it => 'spoti
 function spUI(it) {
   $('#spsongs').innerHTML = it.songs ? it.songs.map(([, n], i) => `<button data-sp="${i}" aria-pressed="${i === spI}">${esc(n)}</button>`).join('') : '';
   const l = $('#splink'); l.href = 'https://open.spotify.com/' + spPath(it);
-  l.textContent = spCut ? 'That was only a preview. Hear all of it in Spotify' : 'open in Spotify';
+  l.textContent = spCut ? 'Only a preview here. Hear all of it in Spotify' : 'open in Spotify';
 }
 function spUpdate(it, d) {
   if (cur !== it.key) return;
