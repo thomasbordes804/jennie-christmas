@@ -110,20 +110,22 @@ window.Scene = (function () {
   function build() {
     seed = 7;
     const S = [];
+    let es = 913; const E = () => { es = es + 0x6D2B79F5 | 0; let t = Math.imul(es ^ es >>> 15, 1 | es); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     let FG = false;
     const add = (role, d, o) => { const s = Object.assign({ role, d, fg: FG }, o || {}); S.push(s); return s; };
 
     add('sky', rect(-200, -100, 2000, 600));
     for (let i = 0; i < 80; i++) { const x = R() * 1700 - 50, y = R() * 300 - 20; if (y < ridge(x) - 40) add('star', ell(x, y, 1 + R() * 1.4, 1 + R() * 1.4)); }
+    for (let i = 0; i < 26; i++) { const x = i % 2 ? 1650 + E() * 160 : -210 + E() * 160, y = E() * 300 - 20; if (y < ridge(x) - 40) add('star', ell(x, y, 1 + E() * 1.4, 1 + E() * 1.4)); }
     add('glow', ell(1390, 112, 70, 70), { r: 70, cx: 1390, cy: 112, big: 1 });
     add('moon', ell(1390, 112, 30, 30));
 
-    add('farbank', 'M1300 340 C1380 318 1460 326 1520 318 C1580 312 1650 320 1720 316 V370 H1300Z');
-    add('river', rect(1300, 334, 420, 40));
+    add('farbank', 'M1300 340 C1380 318 1460 326 1520 318 C1580 312 1650 320 1720 316 C1780 312 1820 318 1860 316 V370 H1300Z');
+    add('river', rect(1300, 334, 560, 40));
     for (let i = 0; i < 6; i++) { const x = 1390 + R() * 280, y = 340 + i * 5; add('riverline', line([[x, y], [x + 20 + R() * 40, y]]), { stroke: 1 }); }
 
-    const top = []; for (let x = -100; x <= 1720; x += 20) top.push([x, ridge(x)]);
-    add('hill', 'M-100 1000L' + top.map(p => f(p[0]) + ' ' + f(p[1])).join('L') + 'L1720 1000Z', { line: line(top) });
+    const top = []; for (let x = -240; x <= 1860; x += 20) top.push([x, ridge(x)]);
+    add('hill', 'M-240 1000L' + top.map(p => f(p[0]) + ' ' + f(p[1])).join('L') + 'L1860 1000Z', { line: line(top) });
 
     // São Vicente twin towers and a dome on the left ridge
     add('land', rect(198, 290, 126, 60)); add('land', rect(204, 258, 24, 50)); add('land', rect(294, 258, 24, 50));
@@ -159,47 +161,55 @@ window.Scene = (function () {
     // the city, back to front, following the hill
     const PAL = ['#f1ece1', '#efe6d3', '#e8dcc2', '#f0e2c4', '#e9cdb9', '#d3dde0', '#ead395', '#f2ebe6', '#efe9dc', '#e4d8c6', '#f4efe7'];
     const N = 15;
+    const house = (x0, d, s, rnd, put, o) => {
+      const w = (52 + rnd() * 70) * s, h = (38 + rnd() * 50) * s * (rnd() < .14 ? 1.5 : 1), x = o && o.right ? x0 - w : x0, cx = x + w / 2;
+      const r0 = ridge(cx) + 40 + 48 * bump(cx);
+      const base = r0 + (800 - r0) * Math.pow(d, 1.25) + (rnd() - .5) * 8 * s, tp = base - h;
+      if (rnd() < .05 && d > .15 && d < .8) { put('tree', ell(cx, base - 10 * s, 20 * s, 15 * s), { z: d }); return { x, w, step: w * .7 }; }
+      const ci = (rnd() * PAL.length) | 0;
+      if (rnd() < .42) { const sw = w * (.12 + rnd() * .12); if (!(o && o.noSide)) put('side', poly([[x + w, tp], [x + w + sw, tp + 2 * s], [x + w + sw, base + 30 * s], [x + w, base + 30 * s]]), { z: d, c: PAL[ci] }); }
+      put('facade', rect(x, tp, w, h + 30 * s), { z: d, c: PAL[ci] });
+      const rr = rnd();
+      if (rr < .72) { const rh = (6 + rnd() * 7) * s; put('roof', poly([[x - 1.5 * s, tp], [x + w + 1.5 * s, tp], [x + w - rh * 1.3, tp - rh], [x + rh * 1.3, tp - rh]]), { z: d }); }
+      else if (rr < .86) put('roof', poly([[x - s, tp], [x + w / 2, tp - (10 + rnd() * 6) * s], [x + w + s, tp]]), { z: d });
+      else put('parapet', rect(x - s, tp - 3 * s, w + 2 * s, 3 * s), { z: d });
+      if (rnd() < .25 && d > .3) put('roof', rect(x + w * (.2 + rnd() * .5), tp - 14 * s, 4 * s, 8 * s), { z: d });
+      const floors = Math.max(1, Math.floor((h - 8 * s) / (17 * s))), cols = Math.max(1, Math.floor((w - 6 * s) / (13 * s)));
+      const ww = 4.6 * s, wh = 8.4 * s, gx = (w - cols * ww) / (cols + 1);
+      for (let fl = 0; fl < floors; fl++) for (let c = 0; c < cols; c++) {
+        if (rnd() < .1) continue;
+        const wx = x + gx + c * (ww + gx), wy = tp + 7 * s + fl * 17 * s;
+        put('window', rect(wx, wy, ww, wh), { z: d, lit: rnd() < .3, o: rnd() });
+        if (d > .55 && (fl === 1 || rnd() < .12)) put('balcony', line([[wx - 1.5 * s, wy + wh + 1.5 * s], [wx + ww + 1.5 * s, wy + wh + 1.5 * s]]), { z: d, stroke: 1 });
+      }
+      if (rnd() < .06 && d > .25) { const lx = x + w + 2 * s, ly = base - 6 * s; put('glow', ell(lx, ly, 12 * s, 12 * s), { r: 12 * s, cx: lx, cy: ly }); put('lamp', ell(lx, ly, 2 * s, 2 * s), { z: d }); }
+      return { x, w, step: w * (.78 + rnd() * .2) };
+    };
     for (let i = 0; i < N; i++) {
       const d = i / (N - 1), s = .3 + .95 * d;
-      let x = -150 - R() * 40 * s;
-      while (x < 1740) {
-        const w = (52 + R() * 70) * s, h = (38 + R() * 50) * s * (R() < .14 ? 1.5 : 1), cx = x + w / 2;
-        const r0 = ridge(cx) + 40 + 48 * bump(cx);
-        const base = r0 + (800 - r0) * Math.pow(d, 1.25) + (R() - .5) * 8 * s, tp = base - h;
-        if (R() < .05 && d > .15 && d < .8) { add('tree', ell(cx, base - 10 * s, 20 * s, 15 * s), { z: d }); x += w * .7; continue; }
-        const ci = (R() * PAL.length) | 0;
-        if (R() < .42) { const sw = w * (.12 + R() * .12); add('side', poly([[x + w, tp], [x + w + sw, tp + 2 * s], [x + w + sw, base + 30 * s], [x + w, base + 30 * s]]), { z: d, c: PAL[ci] }); }
-        add('facade', rect(x, tp, w, h + 30 * s), { z: d, c: PAL[ci] });
-        const rr = R();
-        if (rr < .72) { const rh = (6 + R() * 7) * s; add('roof', poly([[x - 1.5 * s, tp], [x + w + 1.5 * s, tp], [x + w - rh * 1.3, tp - rh], [x + rh * 1.3, tp - rh]]), { z: d }); }
-        else if (rr < .86) add('roof', poly([[x - s, tp], [x + w / 2, tp - (10 + R() * 6) * s], [x + w + s, tp]]), { z: d });
-        else add('parapet', rect(x - s, tp - 3 * s, w + 2 * s, 3 * s), { z: d });
-        if (R() < .25 && d > .3) add('roof', rect(x + w * (.2 + R() * .5), tp - 14 * s, 4 * s, 8 * s), { z: d });
-        const floors = Math.max(1, Math.floor((h - 8 * s) / (17 * s))), cols = Math.max(1, Math.floor((w - 6 * s) / (13 * s)));
-        const ww = 4.6 * s, wh = 8.4 * s, gx = (w - cols * ww) / (cols + 1);
-        for (let fl = 0; fl < floors; fl++) for (let c = 0; c < cols; c++) {
-          if (R() < .1) continue;
-          const wx = x + gx + c * (ww + gx), wy = tp + 7 * s + fl * 17 * s;
-          add('window', rect(wx, wy, ww, wh), { z: d, lit: R() < .3, o: R() });
-          if (d > .55 && (fl === 1 || R() < .12)) add('balcony', line([[wx - 1.5 * s, wy + wh + 1.5 * s], [wx + ww + 1.5 * s, wy + wh + 1.5 * s]]), { z: d, stroke: 1 });
-        }
-        if (R() < .06 && d > .25) { const lx = x + w + 2 * s, ly = base - 6 * s; add('glow', ell(lx, ly, 12 * s, 12 * s), { r: 12 * s, cx: lx, cy: ly }); add('lamp', ell(lx, ly, 2 * s, 2 * s), { z: d }); }
-        x += w * (.78 + R() * .2);
-      }
+      let x = -150 - R() * 40 * s; const x0 = x;
+      while (x < 1740) x += house(x, d, s, R, add).step;
+      // wide screens: more houses past both ends of the row
+      while (x < 1920) x += house(x, d, s, E, add).step;
+      const chunks = []; let xr = x0;
+      while (xr > -300) { const buf = [], h = house(xr, d, s, E, (...a) => buf.push(a), { right: 1, noSide: 1 }); chunks.push(buf); xr = h.x + h.w * (.12 + E() * .1); }
+      chunks.reverse().forEach(c => c.forEach(a => add(...a)));
     }
 
     // foreground: tree overhanging top-left, terrace railing, pillars, calçada
     FG = true;
+    add('branch', 'M-230 96 C-170 70 -110 64 -60 70', { stroke: 1, w: 9 });
+    [[-130, 66, 64, 40], [-190, 34, 70, 42], [-120, 124, 52, 32], [-200, 110, 46, 30]].forEach(([x, y, rx, ry]) => add('fgtree', 'M' + f(x - rx) + ' ' + f(y) + ' C' + f(x - rx) + ' ' + f(y - ry * 1.1) + ' ' + f(x + rx * .2) + ' ' + f(y - ry * 1.3) + ' ' + f(x + rx * .5) + ' ' + f(y - ry * .7) + ' C' + f(x + rx * 1.2) + ' ' + f(y - ry * .6) + ' ' + f(x + rx * 1.1) + ' ' + f(y + ry * .8) + ' ' + f(x + rx * .3) + ' ' + f(y + ry * .9) + ' C' + f(x - rx * .2) + ' ' + f(y + ry * 1.2) + ' ' + f(x - rx) + ' ' + f(y + ry * .8) + ' ' + f(x - rx) + ' ' + f(y) + 'Z'));
     add('branch', 'M-60 70 C40 40 140 70 236 112 M90 58 C120 20 170 6 230 -10 M180 92 C210 120 250 130 290 128', { stroke: 1, w: 9 });
     [[-40, 40, 70, 46], [40, 10, 64, 40], [110, -6, 70, 38], [190, -18, 80, 40], [280, -24, 70, 34], [130, 60, 52, 32], [60, 92, 46, 30], [-30, 110, 54, 34], [210, 86, 44, 28], [270, 124, 36, 22], [350, -10, 54, 30]]
       .forEach(([x, y, rx, ry]) => add('fgtree', 'M' + f(x - rx) + ' ' + f(y) + ' C' + f(x - rx) + ' ' + f(y - ry * 1.1) + ' ' + f(x + rx * .2) + ' ' + f(y - ry * 1.3) + ' ' + f(x + rx * .5) + ' ' + f(y - ry * .7) + ' C' + f(x + rx * 1.2) + ' ' + f(y - ry * .6) + ' ' + f(x + rx * 1.1) + ' ' + f(y + ry * .8) + ' ' + f(x + rx * .3) + ' ' + f(y + ry * .9) + ' C' + f(x - rx * .2) + ' ' + f(y + ry * 1.2) + ' ' + f(x - rx) + ' ' + f(y + ry * .8) + ' ' + f(x - rx) + ' ' + f(y) + 'Z'));
-    add('stone', rect(-60, 872, 1780, 80)); add('stonetop', line([[-60, 873], [1720, 873]]), { stroke: 1 });
-    add('rail', line([[-60, 640], [1720, 640]]), { stroke: 1, w: 7 }); add('rail', line([[-60, 658], [1720, 658]]), { stroke: 1, w: 3 });
-    add('rail', line([[-60, 866], [1720, 866]]), { stroke: 1, w: 6 });
+    add('stone', rect(-260, 872, 2120, 80)); add('stonetop', line([[-260, 873], [1860, 873]]), { stroke: 1 });
+    add('rail', line([[-260, 640], [1860, 640]]), { stroke: 1, w: 7 }); add('rail', line([[-260, 658], [1860, 658]]), { stroke: 1, w: 3 });
+    add('rail', line([[-260, 866], [1860, 866]]), { stroke: 1, w: 6 });
     const iron = [];
     const heart = (cx, s, y0) => `M${f(cx)} ${f(y0 + 200 * s)} C${f(cx - 6 * s)} ${f(y0 + 182 * s)} ${f(cx - 52 * s)} ${f(y0 + 142 * s)} ${f(cx - 52 * s)} ${f(y0 + 84 * s)} C${f(cx - 52 * s)} ${f(y0 + 42 * s)} ${f(cx - 24 * s)} ${f(y0 + 26 * s)} ${f(cx - 6 * s)} ${f(y0 + 42 * s)} C${f(cx - 2 * s)} ${f(y0 + 46 * s)} ${f(cx)} ${f(y0 + 54 * s)} ${f(cx)} ${f(y0 + 62 * s)} C${f(cx)} ${f(y0 + 54 * s)} ${f(cx + 2 * s)} ${f(y0 + 46 * s)} ${f(cx + 6 * s)} ${f(y0 + 42 * s)} C${f(cx + 24 * s)} ${f(y0 + 26 * s)} ${f(cx + 52 * s)} ${f(y0 + 42 * s)} ${f(cx + 52 * s)} ${f(y0 + 84 * s)} C${f(cx + 52 * s)} ${f(y0 + 142 * s)} ${f(cx + 6 * s)} ${f(y0 + 182 * s)} ${f(cx)} ${f(y0 + 200 * s)}`;
     const curl = (x, y, r, dir) => `M${f(x)} ${f(y)} a${r} ${r} 0 1 ${dir > 0 ? 1 : 0} ${f(dir * r * 1.6)} ${f(-r * .6)} a${f(r * .55)} ${f(r * .55)} 0 1 ${dir > 0 ? 1 : 0} ${f(-dir * r * .9)} ${f(r * .2)}`;
-    [[-70, 330], [422, 1128], [1220, 1720]].forEach(([a, b]) => {
+    [[-306, -70], [-70, 330], [422, 1128], [1220, 1720], [1720, 1956]].forEach(([a, b]) => {
       const n = Math.max(1, Math.round((b - a) / 118)), mw = (b - a) / n;
       for (let k = 0; k < n; k++) {
         const cx = a + mw * (k + .5);
@@ -211,14 +221,15 @@ window.Scene = (function () {
         for (let q = 0; q < 4; q++) iron.push(ell(a + mw * k + mw * (q + .5) / 4, 649, 4, 4));
       }
     });
+    [-70, 1720].forEach(bx => iron.push(`M${bx} 660 V864`, `M${bx} 680 C${bx - 20} 680 ${bx - 24} 702 ${bx - 10} 706`, `M${bx} 680 C${bx + 20} 680 ${bx + 24} 702 ${bx + 10} 706`, `M${bx} 846 C${bx - 20} 846 ${bx - 24} 824 ${bx - 10} 820`, `M${bx} 846 C${bx + 20} 846 ${bx + 24} 824 ${bx + 10} 820`));
     iron.forEach(p => add('iron', p, { stroke: 1 }));
     [[330, 92], [1128, 92]].forEach(([x, w]) => {
       add('pillar', rect(x, 600, w, 272)); add('pillarside', rect(x + w * .7, 600, w * .3, 272));
       add('cap', poly([[x - 9, 602], [x - 9, 590], [x + w + 9, 590], [x + w + 9, 602]]));
       add('pillarline', line([[x + 4, 760], [x + w - 4, 760]]), { stroke: 1 });
     });
-    add('pave', rect(-60, 950, 1780, 80));
-    for (let r = 0; r < 2; r++) { let p = `M-80 ${966 + r * 34}`; for (let x = -80; x < 1720; x += 260) p += ` C${x + 70} ${940 + r * 34} ${x + 190} ${992 + r * 34} ${x + 260} ${966 + r * 34}`; add('pavewave', p, { stroke: 1, w: 15 }); }
+    add('pave', rect(-260, 950, 2120, 80));
+    for (let r = 0; r < 2; r++) { let p = `M-340 ${966 + r * 34}`; for (let x = -340; x < 1880; x += 260) p += ` C${x + 70} ${940 + r * 34} ${x + 190} ${992 + r * 34} ${x + 260} ${966 + r * 34}`; add('pavewave', p, { stroke: 1, w: 15 }); }
 
     // lantern on the right pillar and a string of lights across the view
     add('post', line([[1212, 590], [1212, 448]]), { stroke: 1, w: 7 });
@@ -313,8 +324,8 @@ window.Scene = (function () {
     // printed snow specks, wood grain in the sky, paper grain over everything
     const sp = el('g', { fill: '#efe7d2' }, svg);
     for (let i = 0; i < 260; i++) el('circle', { cx: f(R() * 1600), cy: f(R() * 1000), r: f(.7 + R() * 1.8), opacity: f(.5 + R() * .5) }, sp);
-    el('rect', { x: 0, y: 0, width: 1600, height: 420, filter: 'url(#w-wood)', opacity: .9 }, svg);
-    el('rect', { x: 0, y: 0, width: 1600, height: 1000, filter: 'url(#w-grain)', style: 'mix-blend-mode:multiply', opacity: .55 }, svg);
+    el('rect', { x: -200, y: 0, width: 2000, height: 420, filter: 'url(#w-wood)', opacity: .9 }, svg);
+    el('rect', { x: -200, y: -100, width: 2000, height: 1200, filter: 'url(#w-grain)', style: 'mix-blend-mode:multiply', opacity: .55 }, svg);
     // title slip and seal, like the cartouche on a shin-hanga print: upright letters, read top to bottom
     chrome(svg, (g, x0, y0, x1) => {
     const c = el('g', { class: 'cartouche', 'font-family': 'Shippori Mincho, serif', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g);
@@ -516,7 +527,8 @@ window.Scene = (function () {
     const tiles = el('g', { 'pointer-events': 'none', style: 'mix-blend-mode:multiply' }, svg);
     for (let y = 0; y < 1000; y += 80) for (let x = 0; x < 1600; x += 80) { const v = R(); if (v < .5) el('rect', { x, y, width: 80, height: 80, fill: v < .25 ? '#9a8f78' : '#fff', opacity: f(.02 + R() * .05) }, tiles); }
     for (let i = 0; i < 60; i++) { const x = R() * 1600, y = R() * 1000; el('path', { d: `M${f(x)} ${f(y)}l${f(R() * 30 - 15)} ${f(R() * 30 - 15)}l${f(R() * 26 - 13)} ${f(R() * 26 - 13)}`, stroke: '#7d7564', 'stroke-width': .6, fill: 'none', opacity: .35 }, tiles); }
-    el('rect', { x: 0, y: 0, width: 1600, height: 1000, fill: 'url(#a-tile)' }, tiles);
+    { let es = 77; const E = () => (es = (es * 16807) % 2147483647) / 2147483647; for (let y = 0; y < 1000; y += 80) for (const x of [-240, -160, -80, 1600, 1680, 1760]) { const v = E(); if (v < .5) el('rect', { x, y, width: 80, height: 80, fill: v < .25 ? '#9a8f78' : '#fff', opacity: f(.02 + E() * .05) }, tiles); } }
+    el('rect', { x: -240, y: -80, width: 2080, height: 1160, fill: 'url(#a-tile)' }, tiles);
     // baroque border
     chrome(svg, (bd, X0, Y0, X1, Y1) => {
     const B = 46, L = X0 + B, T = Y0 + B, Rr = X1 - B, Bt = Y1 - B;
@@ -531,7 +543,7 @@ window.Scene = (function () {
     el('rect', { x: f(L), y: f(T), width: f(Rr - L), height: f(Bt - T), fill: 'none', stroke: K, 'stroke-width': 4 }, bd);
     el('rect', { x: f(L + 6), y: f(T + 6), width: f(Rr - L - 12), height: f(Bt - T - 12), fill: 'none', stroke: O, 'stroke-width': 2 }, bd);
     });
-    el('rect', { x: 0, y: 0, width: 1600, height: 1000, fill: 'url(#a-gloss)', 'pointer-events': 'none' }, svg);
+    chrome(svg, (g, x0, y0, x1, y1) => el('rect', { x: f(x0), y: f(y0), width: f(x1 - x0), height: f(y1 - y0), fill: 'url(#a-gloss)' }, g));
     return svg;
   }
 
@@ -1123,7 +1135,7 @@ window.Scene = (function () {
       out = { svg: style === 'sketch' ? sketch(host, { S: sc.S, notes: NOTES[place] || [], label: sc.label }) : flat(host, sc, THEMES[style]), jb: sc.jb };
     }
     // wide windows show more of the scene at the sides (where it is drawn) instead of cutting off the top and bottom
-    out.svg._xpad = place === 'lisbon' ? 0 : 200;
+    out.svg._xpad = 200;
     return out;
   }
   function fit(svg) {

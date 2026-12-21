@@ -120,7 +120,7 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 .hint{position:absolute;left:0;right:0;bottom:calc(7vh + env(safe-area-inset-bottom));margin:0;text-align:center;color:#f4ead6;font-size:22px;opacity:.85;animation:breathe 2.4s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.45}}
 #intro.reading .hint{opacity:0;animation:none}
-.letter{position:fixed;left:50%;top:50%;width:min(380px,88vw);max-height:92vh;overflow:auto;padding:34px 30px 0;background:#fbf6ea;color:#2b2420;border-radius:3px;box-shadow:0 26px 60px rgba(0,0,0,.5);transform:translate(-50%,-40%) rotate(-1.5deg) scale(.92);opacity:0;pointer-events:none;transition:transform .9s cubic-bezier(.3,.8,.3,1),opacity .7s;font-size:clamp(20px,5.4vw,23px);line-height:1.38;text-align:left;scrollbar-width:none}
+.letter{position:fixed;left:50%;top:50%;width:min(340px,86vw);max-height:92vh;overflow:auto;padding:34px 30px 0;background:#fbf6ea;color:#2b2420;border-radius:3px;box-shadow:0 26px 60px rgba(0,0,0,.5);transform:translate(-50%,-40%) rotate(-1.5deg) scale(.92);opacity:0;pointer-events:none;transition:transform .9s cubic-bezier(.3,.8,.3,1),opacity .7s;font-size:clamp(20px,5.4vw,23px);line-height:1.38;text-align:left;scrollbar-width:none}
 .letter::-webkit-scrollbar{display:none}
 #intro.reading .letter{transform:translate(-50%,-50%) rotate(-1.5deg);opacity:1;pointer-events:auto}
 .tape{position:absolute;left:50%;top:-10px;width:96px;height:26px;margin-left:-48px;background:rgba(231,179,194,.75);transform:rotate(3deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -128,7 +128,8 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 .tape::before{left:-6px;transform:scaleX(-1)}.tape::after{right:-6px}
 .letter p{margin:0 0 .55em}
 .letter .date{position:absolute;top:12px;right:16px;margin:0;font-size:.72em;opacity:.55}
-.letter .warm{color:#a8322c;margin-top:.8em}
+.letter .wish{color:#a8322c;font-size:1.3em;line-height:1.5;text-align:center;margin:.5em 0 .7em}
+.letter .sign{justify-content:flex-end;margin-right:70px!important}
 .letter .sign{display:flex;align-items:center;gap:8px;margin:.1em 0 .4em}
 .letter .sign svg{width:22px;height:20px}
 .peek{position:absolute;right:16px;bottom:96px;width:64px;opacity:.9;pointer-events:none}
@@ -180,9 +181,7 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
     <button id="closeLetter" aria-label="Close the note">×</button>
     <p class="date">24.12</p>
     <p>Jennie,</p>
-    <p>a few of our places, for the nights we’re far apart.</p>
-    <p>Everyone’s here. Even Mr Miaou gets to go out, just tonight.</p>
-    <p class="warm">Joyeux Noël · Giáng sinh vui vẻ</p>
+    <p class="wish">Joyeux Noël<br>Merry Christmas<br>Giáng sinh vui vẻ</p>
     <p class="sign">Thomas <svg viewBox="0 0 22 20" aria-hidden="true"><path d="M11 18C4 13 1 9 2.5 5.5S9 2 11 6c2-4 7-4 8.5-.5S18 13 11 18z" fill="none" stroke="#a8322c" stroke-width="1.8" stroke-linejoin="round"/></svg></p>
     <svg class="peek" viewBox="0 0 64 40" aria-hidden="true"><path d="M6 40C6 26 10 16 14 10L19 2 25 13Q32 11 39 13L45 2 50 10C54 16 58 26 58 40" fill="#8f877c" stroke="#2b2420" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 8l3 6M47 8l-3 6" stroke="#c9a9a0" stroke-width="2.4" stroke-linecap="round"/><path d="M28 16v5M32 15v6M36 16v5" stroke="#5e574e" stroke-width="1.6" stroke-linecap="round"/><path d="M19 28q4 3 8 0M37 28q4 3 8 0" fill="none" stroke="#2b2420" stroke-width="1.8" stroke-linecap="round"/><path d="M30 33l2 2 2-2" fill="#d99a96" stroke="#2b2420" stroke-width="1.2" stroke-linejoin="round"/></svg>
     <div class="tfoot"><button class="ticket" id="go"><span class="main"><b>ADMIT TWO</b><span>Lisbon · Chicago · Easton · Home</span></span><span class="stub">come in</span></button></div>
@@ -223,6 +222,11 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 .sleeve .rm{position:absolute;top:-6px;right:-6px;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;background:#3a2a1c;color:#e7d6b8;font-size:13px;line-height:22px;z-index:2}
 .sleeve.add .cover{background:transparent;border:2px dashed rgba(58,42,28,.55);box-shadow:none;justify-content:center;gap:4px}
 .sleeve.add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sleeve.his .cover b{font-size:13px}
+.sleeve.his .tag{position:absolute;left:-7px;top:-8px;z-index:2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#b8322c;color:#f7ecd8;font:14px/1 'Patrick Hand',Caveat,cursive;transform:rotate(-10deg);box-shadow:1px 2px 0 rgba(58,42,28,.3)}
+#ytbox{display:none;width:min(356px,100%);aspect-ratio:16/9;margin:8px auto 0;border-radius:4px;overflow:hidden;background:#1a1612;box-shadow:2px 3px 0 rgba(58,42,28,.25)}
+#crate.yt #ytbox{display:block}
+#ytbox iframe{width:100%;height:100%;display:block;border:0}
 .cfoot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:17px;opacity:.85}
 .cfoot details{position:relative}
 .cfoot summary{cursor:pointer;list-style:none}
@@ -241,8 +245,9 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
   <div class="chead"><span class="now" id="now">pick a record, any record</span>
     <button class="hand" id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path id="ppIcon" d="M8 5v14l11-7z"/></svg></button>
     <button class="hand x" id="closeJb" aria-label="Close">×</button></div>
+  <div id="ytbox"><div id="yt"></div></div>
   <div class="sleeves" id="sleeves"></div>
-  <div class="cfoot"><span id="hint">records written for J.</span>
+  <div class="cfoot"><span id="hint">records for J., and a few from T.</span>
     <details><summary>our real songs, on YouTube</summary><div class="ours" id="ours"></div></details></div>
 </div>
 <audio id="aud" preload="auto"></audio>
@@ -413,27 +418,63 @@ const COVERS = {
   waltz: ['#d98a4a', '#3a2418', -3, 'M24 8a16 16 0 1 0 16 16a5 5 0 0 1-6-6a5 5 0 0 1-5-5a5 5 0 0 1-5-5zM17 20h.1M22 30h.1M30 27h.1M17 34h.1M28 35h.1'],
   snow: ['#9fb6d6', '#26304f', 2, 'M24 6v36M8.4 15l31.2 18M8.4 33l31.2-18M19 9l5 4 5-4M19 39l5-4 5 4']
 };
+const THOMAS = [
+  { key: 'yt-mayer', title: 'John Mayer', cover: ['#e2c27a', '#3a2418', -3, 'M24 17a7 7 0 1 0 .1 0M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4 4M33.5 33.5l4 4M37.5 10.5l-4 4M14.5 33.5l-4 4'],
+    songs: [['2PH7dK6SLC8', 'New Light'], ['ZzqLtnBc1dg', 'Love on the Weekend'], ['ob-jS7bqYgI', 'In the Blood'], ['Np7A1bT3lrg', 'Rosie'], ['BiauudJxdGY', 'Belief (Live)'], ['yOYlQbNyqB8', 'Gravity (Live)'], ['v_aNvUD4f-M', 'Slow Dancing in a Burning Room (Acoustic)'], ['eXBNx9JL-_w', 'Neon']] },
+  { key: 'yt-misch', title: 'Tom Misch', cover: ['#e8a07a', '#2b2420', 3, 'M24 5v6M20 11h8M21 11l-5 28M27 11l5 28M18 27h12M12 39h24M19 39a5 6 0 0 1 10 0'],
+    songs: [['Iu9MVgMYrEY', 'Before Paris'], ['QBL2m1PNqJM', 'Lost in Paris'], ['nEJk2FJJ18c', 'South of the River'], ['DUzEYcR2VtM', 'Movie'], ['oMIC0HSkcdk', 'Tick Tock'], ['M1N_wbhAfQ4', 'It Runs Through Me'], ['uLzCmn2tZSg', "Isn't She Lovely"], ['EXWOJvlDwbU', 'Disco Yes'], ['vfhedBxja5g', 'Man Like You'], ['Tj-4gZ9fuGE', 'Water Baby'], ['0t9beWP_2Tw', "You're On My Mind"], ['ZscBW9g21GY', 'Cos I Love You'], ['rTIBWYjmiE0', "We've Come So Far"]] },
+  { key: 'yt-billie', title: 'Billie Eilish', cover: ['#b9cf8e', '#1f2a1a', -2, 'M29 8a14 14 0 1 0 11 21a11 11 0 1 1-11-21zM37 9l1.2 3 3 1.2-3 1.2L37 17.4l-1.2-3-3-1.2 3-1.2z'],
+    songs: [['GB_S2qFh5lU', 'No Time To Die'], ['dpnTd9Dx2OM', 'What Was I Made For?'], ['b6WNdcZpDhQ', "when the party's over"]] },
+  { key: 'yt-olivia', title: 'Olivia Rodrigo', cover: ['#b9a3d6', '#2b2440', 4, 'M6 31h36v6H6zM11 31l5-10h16l5 10M14 40a3 3 0 1 0 .1 0M34 40a3 3 0 1 0 .1 0M21 21v10'],
+    songs: [['ZmDBbnmKpqQ', 'drivers license'], ['ZQFmRXgeR-s', 'happier']] },
+  { key: 'yt-noah', title: 'Noah Kahan', cover: ['#7f9c84', '#f4e6cf', -4, 'M5 39l13-22 8 12 6-8 11 18zM14 39l4-8 4 8M34 9l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z'],
+    songs: [['X2ImEvbY6qY', 'End of August'], ['wRzEvqbrn2c', 'The Great Divide']] }
+];
+THOMAS.forEach(t => { COVERS[t.key] = t.cover; });
 const items = () => Jukebox.TRACKS.map(t => ({ key: t.id, kind: 'gen', title: t.title, sub: t.sub, color: t.color }))
+  .concat(THOMAS.map(t => ({ key: t.key, kind: 'yt', title: t.title, color: t.cover[0], songs: t.songs })))
   .concat(mine.map(m => ({ key: 'f' + m.id, kind: 'file', title: m.name, sub: 'one of yours', color: '#cdbfa8', blob: m.blob, id: m.id })));
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function render() {
   const all = items(), it = all.find(x => x.key === cur);
   $('#sleeves').innerHTML = all.map((x, i) => {
-    const c = COVERS[x.key], cls = 'sleeve' + (x.kind === 'file' ? ' mine' : '') + (cur === x.key ? ' cur' : '') + (cur === x.key && playing ? ' spinning' : '');
+    const c = COVERS[x.key], cls = 'sleeve' + (x.kind === 'file' ? ' mine' : '') + (x.kind === 'yt' ? ' his' : '') + (cur === x.key ? ' cur' : '') + (cur === x.key && playing ? ' spinning' : '');
     const r = c ? c[2] : ((i * 37) % 7) - 3;
     return `<button class="${cls}" data-k="${esc(x.key)}" style="--r:${r}deg;--lab:${x.color};${c ? `--bg:${c[0]};--ink:${c[1]}` : ''}" aria-label="${esc(x.title)}${cur === x.key && playing ? ', playing' : ''}">
-      <span class="vinyl"></span><span class="cover">${c ? `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${c[3]}"/></svg>` : '<span></span>'}<b>${esc(x.title)}</b></span>${x.kind === 'file' ? `<span class="rm" data-del="${x.id}" role="button" aria-label="Remove ${esc(x.title)}">×</span>` : ''}</button>`;
+      <span class="vinyl"></span><span class="cover">${c ? `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${c[3]}"/></svg>` : '<span></span>'}<b>${esc(x.title)}</b></span>${x.kind === 'yt' ? '<span class="tag">from T.</span>' : ''}${x.kind === 'file' ? `<span class="rm" data-del="${x.id}" role="button" aria-label="Remove ${esc(x.title)}">×</span>` : ''}</button>`;
   }).join('') + `<label class="sleeve add" style="--r:3deg"><span class="cover"><b style="font-size:26px">+</b><b>add your own songs</b></span><input type="file" id="files" accept="audio/*" multiple aria-label="Add songs from this device"></label>`;
-  $('#now').innerHTML = it ? (playing ? '♪ now playing: <b>' + esc(it.title) + '</b>' : 'paused: <b>' + esc(it.title) + '</b>') : 'pick a record, any record';
+  const name = it ? (it.kind === 'yt' && ytSong ? it.title + ' · ' + ytSong : it.title) : '';
+  $('#now').innerHTML = it ? (playing ? '♪ now playing: <b>' + esc(name) + '</b>' : (it.kind === 'yt' && !ytSong ? 'loading <b>' + esc(name) + '</b>…' : 'paused: <b>' + esc(name) + '</b>')) : 'pick a record, any record';
+  jb.classList.toggle('yt', !!it && it.kind === 'yt');
   $('#ppIcon').setAttribute('d', playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z');
   $('#pp').setAttribute('aria-label', playing ? 'Pause' : 'Play');
   $('#jbBtn').classList.toggle('playing', playing); document.body.classList.toggle('is-playing', playing);
   $('#files').addEventListener('change', addFiles);
 }
+/* the records from T. play the artists' own uploads through YouTube's player, shown in the crate */
+let yt = null, ytApi = null, ytSong = '';
+const ytLoad = () => ytApi || (ytApi = new Promise(res => { window.onYouTubeIframeAPIReady = res; const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc); }));
+function ytName() { const it = items().find(x => x.key === cur); if (!it || it.kind !== 'yt' || !yt || !yt.getVideoData) return ''; const id = (yt.getVideoData() || {}).video_id, s = it.songs.find(q => q[0] === id); return s ? s[1] : ''; }
+function ytState(e) {
+  if (!cur || !cur.startsWith('yt-')) return;
+  ytSong = ytName() || ytSong;
+  if (e.data === 1 || e.data === 3) playing = true; else if (e.data === 2 || e.data === 0) playing = false;
+  render();
+}
+async function ytPlay(it) {
+  ytSong = ''; render();
+  await ytLoad();
+  const ids = it.songs.map(q => q[0]);
+  if (!yt) await new Promise(res => { yt = new YT.Player('yt', { width: '100%', height: '100%', videoId: ids[0], playerVars: { playlist: ids.slice(1).join(','), autoplay: 1, playsinline: 1, rel: 0 }, events: { onReady: e => { e.target.playVideo(); res(); }, onStateChange: ytState, onError: () => { try { yt.nextVideo(); } catch (er) {} } } }); });
+  else yt.loadPlaylist(ids, 0);
+}
+function ytStop() { if (yt && yt.stopVideo) try { yt.stopVideo(); } catch (e) {} }
 async function playKey(key) {
   const it = items().find(x => x.key === key); if (!it) return;
   cur = key; playing = false; render();
   try {
+    if (it.kind === 'yt') { Jukebox.stop(); aud.pause(); await ytPlay(it); return; }
+    ytStop();
     if (it.kind === 'gen') { aud.pause(); $('#now').textContent = 'putting the needle down…'; await Jukebox.start(it.key); }
     else { Jukebox.stop(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(it.blob); aud.src = url; await aud.play(); }
     if (cur === key) playing = true;
@@ -443,11 +484,12 @@ async function playKey(key) {
 function toggle() {
   const it = items().find(x => x.key === cur);
   if (!it) return playKey(FIRST.x);
+  if (it.kind === 'yt') { if (yt) playing ? yt.pauseVideo() : yt.playVideo(); return; }
   if (playing) { it.kind === 'gen' ? Jukebox.pause() : aud.pause(); playing = false; }
   else { if (it.kind === 'gen') Jukebox.resume(); else aud.play().catch(() => {}); playing = true; }
   render();
 }
-function step(d) { const all = items(); const i = all.findIndex(x => x.key === cur); playKey(all[(i + d + all.length) % all.length].key); }
+function step(d) { const all = items().filter(x => x.kind !== 'yt'); const i = all.findIndex(x => x.key === cur); playKey(all[(i + d + all.length) % all.length].key); }
 aud.addEventListener('ended', () => step(1));
 $('#pp').addEventListener('click', toggle);
 jb.addEventListener('click', e => {
