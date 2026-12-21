@@ -36,6 +36,15 @@ body.s-azul{background:#0a1436;font-family:'Cormorant Garamond',serif}
 #stage{position:fixed;inset:0}
 .host{position:absolute;inset:0;display:none}
 .host.on{display:block}
+.swipe{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;padding:6px 14px;border-radius:999px;background:var(--ui-bg);color:var(--ui-ink);font:18px Gaegu,Caveat,cursive;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+.swipe.on{opacity:.95}
+@media (max-aspect-ratio:1/1){
+  .host{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .host::-webkit-scrollbar{display:none}
+  .host .view{height:100%;width:calc(100vh * 1.6);width:calc(100dvh * 1.6);max-width:none}
+}
+
+
 .view{width:100%;height:100%;display:block}
 .view *{pointer-events:none}
 .view [data-cat],.view [data-cat] *{pointer-events:auto}
@@ -75,6 +84,7 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 </style>
 
 <div id="stage"></div>
+<div class="swipe" id="swipe" aria-hidden="true">← swipe to look around →</div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <nav id="nav" aria-label="Places and styles"><div class="pill" id="places"></div><div class="pill" id="styles"></div></nav>
 
@@ -151,6 +161,8 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 .cfoot .ours{position:absolute;right:0;bottom:28px;width:260px;padding:10px 12px;background:#f3e9d6;border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.25);transform:rotate(1deg)}
 .cfoot .ours a{display:block;color:#3a2a1c;padding:3px 0;text-decoration:none}
 .cfoot .ours a:hover{text-decoration:underline}
+
+
 </style>
 
 <button id="jbBtn" aria-controls="crate" aria-expanded="false"><span>Jukebox</span></button>
@@ -174,6 +186,39 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 </style>
 <div id="toast" role="status"></div>
 
+<style>
+/* small screens: last so they win */
+@media (max-width:600px){
+  #nav{top:calc(6px + env(safe-area-inset-top));gap:4px}
+  .pill{padding:3px}
+  .pill button{padding:4px 9px;font-size:14px;min-height:34px}
+  #styles{transform:none}
+  #styles button{font-size:13px;min-height:30px;padding:3px 9px}
+  #toast{top:calc(96px + env(safe-area-inset-top));font-size:17px}
+  #jbBtn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:44px;height:44px;min-height:44px}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  #nav{flex-direction:row;top:6px}
+  .pill button{min-height:32px;padding:3px 10px;font-size:14px}
+  #styles{transform:none}
+}
+@media (max-width:600px){
+  #crate{width:calc(100% - 12px);bottom:calc(8px + env(safe-area-inset-bottom));padding:8px 10px 10px;font-size:18px}
+  .sleeves{gap:10px;padding-top:38px}
+  .sleeve{width:76px;height:76px;min-height:76px}
+  .vinyl{width:66px;height:66px}
+  .sleeve.cur .vinyl{transform:translateY(-32px)}
+  @keyframes lift-spin{from{transform:translateY(-32px) rotate(0)}to{transform:translateY(-32px) rotate(360deg)}}
+  .cover svg{width:34px;height:34px}.cover b{font-size:12.5px}
+  .cfoot{font-size:15px}
+  .cfoot .ours{right:-4px;width:min(260px,80vw)}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  #crate{padding:6px 12px 8px}
+  .sleeves{padding-top:30px}
+  .sleeve{width:62px;height:62px;min-height:62px}.vinyl{width:54px;height:54px}.cover svg{width:26px;height:26px}.cover b{font-size:11px}
+}
+</style>
 <script src="lib/rough.js"></script>
 <script src="lib/tone.js"></script>
 <script src="scene.js"></script>
@@ -182,10 +227,10 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PLACES = {
-  lisbon: { name: 'Lisbon', styles: [['wood', 'Woodblock'], ['sketch', 'Sketchbook'], ['azul', 'Azulejo']], track: 'fado', intro: 'One more night at our miradouro. Sound on.', thing: 'the little record player on the pillar' },
-  chicago: { name: 'Chicago', styles: [['deco', 'Art Deco poster'], ['riso', 'Risograph']], track: 'bossa', intro: 'Back on the river, under one blanket. Sound on.', thing: 'the radio on the boat' },
-  easton: { name: 'Easton', styles: [['card', 'Christmas card'], ['sketch', 'Sketchbook']], track: 'waltz', intro: 'The candle is lit. Come and look. Sound on.', thing: 'the jukebox in the café window' },
-  home: { name: 'Home', styles: [['paper', 'Paper cut'], ['water', 'Watercolour']], track: 'tram', intro: 'Everyone is home tonight. Sound on.', thing: 'the record player by the lamp' }
+  lisbon: { focus: .5, name: 'Lisbon', styles: [['wood', 'Woodblock'], ['sketch', 'Sketchbook'], ['azul', 'Azulejo']], track: 'fado', intro: 'One more night at our miradouro. Sound on.', thing: 'the little record player on the pillar' },
+  chicago: { focus: .5, name: 'Chicago', styles: [['deco', 'Art Deco poster'], ['riso', 'Risograph']], track: 'bossa', intro: 'Back on the river, under one blanket. Sound on.', thing: 'the radio on the boat' },
+  easton: { focus: .56, name: 'Easton', styles: [['card', 'Christmas card'], ['sketch', 'Sketchbook']], track: 'waltz', intro: 'The candle is lit. Come and look. Sound on.', thing: 'the jukebox in the café window' },
+  home: { focus: .52, name: 'Home', styles: [['paper', 'Paper cut'], ['water', 'Watercolour']], track: 'tram', intro: 'Everyone is home tonight. Sound on.', thing: 'the record player by the lamp' }
 };
 const LEGACY = { '#woodblock': ['lisbon', 'wood'], '#sketchbook': ['lisbon', 'sketch'], '#azulejo': ['lisbon', 'azul'] };
 const FIRST = new Proxy({}, { get: () => PLACES[place].track });
@@ -229,12 +274,15 @@ function show(p, st) {
     svg.appendChild(notes);
     built[key] = svg;
   }
-  $('#h-' + key).classList.add('on');
+  const hostEl = $('#h-' + key); hostEl.classList.add('on');
+  requestAnimationFrame(() => { if (hostEl.scrollWidth > hostEl.clientWidth + 4 && !hostEl.dataset.centred) { hostEl.scrollLeft = hostEl.scrollWidth * PLACES[place].focus - hostEl.clientWidth / 2; hostEl.dataset.centred = 1; if (!swiped) showSwipe(); } });
   if (key === 'lisbon-azul') { const v = built[key]; v.classList.remove('night'); setTimeout(() => v.classList.add('night'), 900); }
   navUI(); renderTracks();
   const ip = document.querySelector('#intro p'); if (ip) ip.textContent = PLACES[place].intro;
   const h = '#' + key; if (location.hash !== h) history.replaceState(null, '', h);
 }
+let swiped = false;
+function showSwipe() { const h = $('#swipe'); h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3200); swiped = true; }
 $('#places').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && b.dataset.p !== place) show(b.dataset.p); });
 $('#styles').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b && b.dataset.s !== style) show(place, b.dataset.s); });
 function fromHash() {
@@ -243,6 +291,7 @@ function fromHash() {
   return PLACES[p] && PLACES[p].styles.some(x => x[0] === st) ? [p, st] : ['lisbon', 'wood'];
 }
 show(...fromHash());
+addEventListener('resize', () => { const h = document.querySelector('.host.on'); if (h && h.scrollWidth > h.clientWidth + 4) h.scrollLeft = h.scrollWidth * PLACES[place].focus - h.clientWidth / 2; });
 addEventListener('hashchange', () => { const [p, st] = fromHash(); if (p !== place || st !== style) show(p, st); });
 
 /* ---- toast + cats ---- */
