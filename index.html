@@ -234,12 +234,13 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 .sleeve.add input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .sleeve.his .cover b{font-size:13px}
 .sleeve.his .tag{position:absolute;left:-7px;top:-8px;z-index:2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#b8322c;color:#f7ecd8;font:14px/1 'Patrick Hand',Caveat,cursive;transform:rotate(-10deg);box-shadow:1px 2px 0 rgba(58,42,28,.3)}
-#ytbox{display:none;width:min(356px,100%);aspect-ratio:16/9;margin:8px auto 0;border-radius:4px;overflow:hidden;background:#1a1612;box-shadow:2px 3px 0 rgba(58,42,28,.25)}
-#crate.yt #ytbox{display:block}
-#spbox{display:none;margin:8px 0 0}#crate.sp #spbox{display:block}
-#spbox iframe{width:100%;height:152px;border:0;border-radius:12px;display:block}
-#spbox a{display:block;width:max-content;margin:8px auto 0;padding:5px 16px;border-radius:999px;background:#2f7d4f;color:#f7ecd8;text-decoration:none}
-#ytbox iframe{width:100%;height:100%;display:block;border:0}
+#spbox{display:none;margin:8px 0 2px}#crate.sp #spbox{display:block}
+#spframe{border-radius:12px;overflow:hidden;background:rgba(58,42,28,.12)}#spframe iframe{display:block;width:100%;border:0}
+#spsongs{display:flex;flex-wrap:wrap;gap:5px 7px;margin:9px 0 0}
+#spsongs button{min-height:0;padding:3px 11px;border-radius:999px;border:1.5px solid rgba(58,42,28,.45);background:none;color:#3a2a1c;font:17px/1.25 Gaegu,Caveat,cursive;cursor:pointer}
+#spsongs button[aria-pressed=true]{background:#3a2a1c;border-color:#3a2a1c;color:#f3e9d6}
+#splink{display:block;width:max-content;max-width:100%;margin:9px auto 0;padding:5px 16px;border-radius:999px;background:#2f7d4f;color:#f7ecd8;text-decoration:none;text-align:center}
+@media (max-width:600px){#spsongs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#spsongs button{flex:none}}
 .cfoot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:17px;opacity:.85}
 .cfoot details{position:relative}
 .cfoot summary{cursor:pointer;list-style:none}
@@ -258,11 +259,10 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
   <div class="chead"><span class="now" id="now">pick a record, any record</span>
     <button class="hand" id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path id="ppIcon" d="M8 5v14l11-7z"/></svg></button>
     <button class="hand x" id="closeJb" aria-label="Close">×</button></div>
-  <div id="ytbox"><div id="yt"></div></div>
-  <div id="spbox"></div>
+  <div id="spbox"><div id="spframe"></div><div id="spsongs"></div><a id="splink" target="_blank" rel="noopener"></a></div>
   <div class="sleeves" id="sleeves"></div>
   <div class="cfoot"><span id="hint">records for J., and a few from T.</span>
-    <details><summary>our real songs, on YouTube</summary><div class="ours" id="ours"></div></details></div>
+    <details><summary>more of our songs, on Spotify</summary><div class="ours" id="ours"></div></details></div>
 </div>
 <audio id="aud" preload="auto"></audio>
 
@@ -338,8 +338,8 @@ const ICON = {
   snow: 'M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2'
 };
 const OURS = [['so american', 'Olivia Rodrigo'], ['12 to 12', 'sombr'], ['City of Angels', 'Em Beihold'], ['BIRDS OF A FEATHER', 'Billie Eilish'], ['New Light', 'John Mayer'], ['Lost in Paris', 'Tom Misch'], ['Watashi no Uso', 'Your Lie in April OST']];
-$('#ours').innerHTML = OURS.map(([t, a]) => `<a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t + ' ' + a)}">${t} · ${a} ↗</a>`).join('') +
-  `<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=QZr8rhp5y7s">Beautiful Relaxing Music · Coffee, Cappuccino ↗</a>`;
+$('#ours').innerHTML = OURS.map(([t, a]) => `<a target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(t + ' ' + a)}">${t} · ${a} ↗</a>`).join('') +
+  `<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=QZr8rhp5y7s">Beautiful Relaxing Music · Coffee, Cappuccino (YouTube) ↗</a>`;
 
 let style = 'wood', place = 'lisbon';
 const built = {};
@@ -435,70 +435,79 @@ const COVERS = {
   waltz: ['#d98a4a', '#3a2418', -3, 'M24 8a16 16 0 1 0 16 16a5 5 0 0 1-6-6a5 5 0 0 1-5-5a5 5 0 0 1-5-5zM17 20h.1M22 30h.1M30 27h.1M17 34h.1M28 35h.1'],
   snow: ['#9fb6d6', '#26304f', 2, 'M24 6v36M8.4 15l31.2 18M8.4 33l31.2-18M19 9l5 4 5-4M19 39l5-4 5 4']
 };
-const SPOTIFY = ''; // paste the playlist link here, e.g. https://open.spotify.com/playlist/xxxxxxxx
+const SPOTIFY = ''; // optional: a public or collaborative playlist link, e.g. https://open.spotify.com/playlist/xxxxxxxx
 const spId = (SPOTIFY.match(/playlist[/:]([A-Za-z0-9]+)/) || [])[1];
 const THOMAS = [
-  { key: 'yt-mayer', title: 'John Mayer', cover: ['#e2c27a', '#3a2418', -3, 'M24 17a7 7 0 1 0 .1 0M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4 4M33.5 33.5l4 4M37.5 10.5l-4 4M14.5 33.5l-4 4'],
-    songs: [['2PH7dK6SLC8', 'New Light'], ['ZzqLtnBc1dg', 'Love on the Weekend'], ['ob-jS7bqYgI', 'In the Blood'], ['Np7A1bT3lrg', 'Rosie'], ['BiauudJxdGY', 'Belief (Live)'], ['yOYlQbNyqB8', 'Gravity (Live)'], ['v_aNvUD4f-M', 'Slow Dancing in a Burning Room (Acoustic)'], ['eXBNx9JL-_w', 'Neon']] },
-  { key: 'yt-misch', title: 'Tom Misch', cover: ['#e8a07a', '#2b2420', 3, 'M24 5v6M20 11h8M21 11l-5 28M27 11l5 28M18 27h12M12 39h24M19 39a5 6 0 0 1 10 0'],
-    songs: [['Iu9MVgMYrEY', 'Before Paris'], ['QBL2m1PNqJM', 'Lost in Paris'], ['nEJk2FJJ18c', 'South of the River'], ['DUzEYcR2VtM', 'Movie'], ['oMIC0HSkcdk', 'Tick Tock'], ['M1N_wbhAfQ4', 'It Runs Through Me'], ['uLzCmn2tZSg', "Isn't She Lovely"], ['EXWOJvlDwbU', 'Disco Yes'], ['vfhedBxja5g', 'Man Like You'], ['Tj-4gZ9fuGE', 'Water Baby'], ['0t9beWP_2Tw', "You're On My Mind"], ['ZscBW9g21GY', 'Cos I Love You'], ['rTIBWYjmiE0', "We've Come So Far"]] },
-  { key: 'yt-billie', title: 'Billie Eilish', cover: ['#b9cf8e', '#1f2a1a', -2, 'M29 8a14 14 0 1 0 11 21a11 11 0 1 1-11-21zM37 9l1.2 3 3 1.2-3 1.2L37 17.4l-1.2-3-3-1.2 3-1.2z'],
-    songs: [['GB_S2qFh5lU', 'No Time To Die'], ['dpnTd9Dx2OM', 'What Was I Made For?'], ['b6WNdcZpDhQ', "when the party's over"]] },
-  { key: 'yt-olivia', title: 'Olivia Rodrigo', cover: ['#b9a3d6', '#2b2440', 4, 'M6 31h36v6H6zM11 31l5-10h16l5 10M14 40a3 3 0 1 0 .1 0M34 40a3 3 0 1 0 .1 0M21 21v10'],
-    songs: [['ZmDBbnmKpqQ', 'drivers license'], ['ZQFmRXgeR-s', 'happier']] },
-  { key: 'yt-noah', title: 'Noah Kahan', cover: ['#7f9c84', '#f4e6cf', -4, 'M5 39l13-22 8 12 6-8 11 18zM14 39l4-8 4 8M34 9l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z'],
-    songs: [['X2ImEvbY6qY', 'End of August'], ['wRzEvqbrn2c', 'The Great Divide']] }
+  { key: 'sp-mayer', title: 'John Mayer', cover: ['#e2c27a', '#3a2418', -3, 'M24 17a7 7 0 1 0 .1 0M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4 4M33.5 33.5l4 4M37.5 10.5l-4 4M14.5 33.5l-4 4'],
+    songs: [['4T6FWA703h6H7zk1FoSARw', 'New Light'], ['0oiCeOPwm4zhwfyIpAE37y', 'Love on the Weekend'], ['77Y57qRJBvkGCUw9qs0qMg', 'In the Blood'], ['5KsLlcmWDoHUoJFzRw14wD', 'Rosie'], ['2vFYhHS8ycUITvZYownH5K', 'Belief (live)'], ['68KdvPllp9Pug8ZG6AByFY', 'Gravity (live)'], ['3PSMcb1gU5A8DveqU2K4z2', 'Slow Dancing in a Burning Room (acoustic)'], ['7Kohy4v3KLWfUXlv9N3feB', 'Neon']] },
+  { key: 'sp-misch', title: 'Tom Misch', cover: ['#e8a07a', '#2b2420', 3, 'M24 5v6M20 11h8M21 11l-5 28M27 11l5 28M18 27h12M12 39h24M19 39a5 6 0 0 1 10 0'],
+    uri: 'album/0hDnsNkxpMDZrpBlGjldtW' },
+  { key: 'sp-billie', title: 'Billie Eilish', cover: ['#b9cf8e', '#1f2a1a', -2, 'M29 8a14 14 0 1 0 11 21a11 11 0 1 1-11-21zM37 9l1.2 3 3 1.2-3 1.2L37 17.4l-1.2-3-3-1.2 3-1.2z'],
+    songs: [['73SpzrcaHk0RQPFP73vqVR', 'No Time To Die'], ['6wf7Yu7cxBSPrRlWeSeK0Q', 'What Was I Made For?'], ['43zdsphuZLzwA9k4DJhU0I', "when the party's over"]] },
+  { key: 'sp-olivia', title: 'Olivia Rodrigo', cover: ['#b9a3d6', '#2b2440', 4, 'M6 31h36v6H6zM11 31l5-10h16l5 10M14 40a3 3 0 1 0 .1 0M34 40a3 3 0 1 0 .1 0M21 21v10'],
+    songs: [['5wANPM4fQCJwkGd4rN57mH', 'drivers license'], ['2tGvwE8GcFKwNdAXMnlbfl', 'happier']] },
+  { key: 'sp-noah', title: 'Noah Kahan', cover: ['#7f9c84', '#f4e6cf', -4, 'M5 39l13-22 8 12 6-8 11 18zM14 39l4-8 4 8M34 9l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z'],
+    songs: [['4fEUmNN8KK5sNqvKjBstKg', 'End of August'], ['77zqs8ucHCSk5jh9TYec4b', 'The Great Divide']] }
 ];
 THOMAS.forEach(t => { COVERS[t.key] = t.cover; });
-COVERS.sp = ['#2f7d4f', '#f7ecd8', 3, 'M12 19q12-6 25 1M14 26q10-4 20 1M16 32q8-3 15 1M24 5a19 19 0 1 0 .1 0'];
+COVERS['sp-ours'] = ['#2f7d4f', '#f7ecd8', 3, 'M12 19q12-6 25 1M14 26q10-4 20 1M16 32q8-3 15 1M24 5a19 19 0 1 0 .1 0'];
 const items = () => Jukebox.TRACKS.map(t => ({ key: t.id, kind: 'gen', title: t.title, sub: t.sub, color: t.color }))
-  .concat(spId ? [{ key: 'sp', kind: 'sp', title: 'our playlist', color: '#2f7d4f' }] : [])
-  .concat(THOMAS.map(t => ({ key: t.key, kind: 'yt', title: t.title, color: t.cover[0], songs: t.songs })))
+  .concat(spId ? [{ key: 'sp-ours', kind: 'sp', title: 'our playlist', color: '#2f7d4f', uri: 'playlist/' + spId }] : [])
+  .concat(THOMAS.map(t => ({ key: t.key, kind: 'sp', title: t.title, color: t.cover[0], songs: t.songs, uri: t.uri })))
   .concat(mine.map(m => ({ key: 'f' + m.id, kind: 'file', title: m.name, sub: 'one of yours', color: '#cdbfa8', blob: m.blob, id: m.id })));
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function render() {
   const all = items(), it = all.find(x => x.key === cur);
   $('#sleeves').innerHTML = all.map((x, i) => {
-    const c = COVERS[x.key], cls = 'sleeve' + (x.kind === 'file' ? ' mine' : '') + (x.kind === 'yt' ? ' his' : '') + (cur === x.key ? ' cur' : '') + (cur === x.key && playing ? ' spinning' : '');
+    const c = COVERS[x.key], cls = 'sleeve' + (x.kind === 'file' ? ' mine' : '') + (x.kind === 'sp' ? ' his' : '') + (cur === x.key ? ' cur' : '') + (cur === x.key && playing ? ' spinning' : '');
     const r = c ? c[2] : ((i * 37) % 7) - 3;
     return `<button class="${cls}" data-k="${esc(x.key)}" style="--r:${r}deg;--lab:${x.color};${c ? `--bg:${c[0]};--ink:${c[1]}` : ''}" aria-label="${esc(x.title)}${cur === x.key && playing ? ', playing' : ''}">
-      <span class="vinyl"></span><span class="cover">${c ? `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${c[3]}"/></svg>` : '<span></span>'}<b>${esc(x.title)}</b></span>${x.kind === 'yt' ? '<span class="tag" title="from Thomas">T.</span>' : ''}${x.kind === 'file' ? `<span class="rm" data-del="${x.id}" role="button" aria-label="Remove ${esc(x.title)}">×</span>` : ''}</button>`;
+      <span class="vinyl"></span><span class="cover">${c ? `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${c[3]}"/></svg>` : '<span></span>'}<b>${esc(x.title)}</b></span>${x.kind === 'sp' && x.key !== 'sp-ours' ? '<span class="tag" title="from Thomas">T.</span>' : ''}${x.kind === 'file' ? `<span class="rm" data-del="${x.id}" role="button" aria-label="Remove ${esc(x.title)}">×</span>` : ''}</button>`;
   }).join('') + `<label class="sleeve add" style="--r:3deg"><span class="cover"><b style="font-size:26px">+</b><b>add your own songs</b></span><input type="file" id="files" accept="audio/*" multiple aria-label="Add songs from this device"></label>`;
-  const name = it ? (it.kind === 'yt' && ytSong ? it.title + ' · ' + ytSong : it.title) : '';
-  $('#now').innerHTML = it ? (playing ? '♪ now playing: <b>' + esc(name) + '</b>' : (it.kind === 'yt' && !ytSong ? 'loading <b>' + esc(name) + '</b>…' : it.kind === 'yt' && !ytPaused ? '♪ <b>' + esc(name) + '</b>' : 'paused: <b>' + esc(name) + '</b>')) : 'pick a record, any record';
-  jb.classList.toggle('yt', !!it && it.kind === 'yt'); jb.classList.toggle('sp', !!it && it.kind === 'sp');
-  if (it && it.kind === 'sp') $('#now').innerHTML = '<b>our playlist</b>, press play';
+  const isSp = !!it && it.kind === 'sp', name = it ? (isSp && it.songs ? it.title + ' · ' + it.songs[spI][1] : it.title) : '';
+  $('#now').innerHTML = !it ? 'pick a record, any record' : playing ? '♪ now playing: <b>' + esc(name) + '</b>' : isSp && !spOn ? '<b>' + esc(name) + '</b>, press play' : 'paused: <b>' + esc(name) + '</b>';
+  jb.classList.toggle('sp', isSp);
   $('#ppIcon').setAttribute('d', playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z');
   $('#pp').setAttribute('aria-label', playing ? 'Pause' : 'Play');
   $('#jbBtn').classList.toggle('playing', playing); document.body.classList.toggle('is-playing', playing);
   $('#files').addEventListener('change', addFiles);
 }
-/* the records from T. play the artists' own uploads through YouTube's player, shown in the crate */
-let yt = null, ytApi = null, ytSong = '', ytPaused = false;
-const ytLoad = () => ytApi || (ytApi = new Promise(res => { window.onYouTubeIframeAPIReady = res; const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc); }));
-function ytName() { const it = items().find(x => x.key === cur); if (!it || it.kind !== 'yt' || !yt || !yt.getVideoData) return ''; const id = (yt.getVideoData() || {}).video_id, s = it.songs.find(q => q[0] === id); return s ? s[1] : ''; }
-function ytState(e) {
-  if (!cur || !cur.startsWith('yt-')) return;
-  ytSong = ytName() || ytSong;
-  ytPaused = e.data === 2;
-  if (e.data === 1 || e.data === 3) playing = true; else if (e.data === 2 || e.data === 0) playing = false;
-  render();
+/* the records from T. play in Spotify's own player. Songs she starts there play in full with Premium on a computer;
+   phones often only get a preview, so there is always a button to the same song in the app. */
+let sp = null, spApi = null, spI = 0, spOn = false, spPos = 0, spDur = 0, spCut = false;
+const spLoad = () => spApi || (spApi = new Promise((res, rej) => { window.onSpotifyIframeApiReady = res; const sc = document.createElement('script'); sc.src = 'https://open.spotify.com/embed/iframe-api/v1'; sc.async = true; sc.onerror = () => { spApi = null; rej(new Error('Spotify did not load')); }; document.head.appendChild(sc); }));
+const spPath = it => it.uri || 'track/' + it.songs[spI][0], spUri = it => 'spotify:' + spPath(it).replace('/', ':');
+function spUI(it) {
+  $('#spsongs').innerHTML = it.songs ? it.songs.map(([, n], i) => `<button data-sp="${i}" aria-pressed="${i === spI}">${esc(n)}</button>`).join('') : '';
+  const l = $('#splink'); l.href = 'https://open.spotify.com/' + spPath(it);
+  l.textContent = spCut ? 'That was only a preview. Hear all of it in Spotify' : 'open in Spotify';
 }
-async function ytPlay(it) {
-  ytSong = ''; ytPaused = false; render();
-  await ytLoad();
-  const ids = it.songs.map(q => q[0]);
-  if (!yt) await new Promise(res => { yt = new YT.Player('yt', { width: '100%', height: '100%', playerVars: { autoplay: 1, playsinline: 1, rel: 0 }, events: { onReady: e => { e.target.loadPlaylist(ids, 0); res(); }, onStateChange: ytState, onError: e => { if ([100, 101, 150, 153].includes(e.data)) try { yt.nextVideo(); } catch (er) {} } } }); });
-  else yt.loadPlaylist(ids, 0);
+function spUpdate(it, d) {
+  if (cur !== it.key) return;
+  const was = playing, cut = d.duration > 0 && d.duration <= 31000, ended = spOn && d.isPaused && spDur > 0 && spPos > spDur - 2500;
+  playing = !d.isPaused; if (playing) spOn = true;
+  if (cut !== spCut) { spCut = cut; spUI(it); }
+  spPos = d.position; spDur = d.duration;
+  if (ended && !cut && it.songs && spI < it.songs.length - 1) { spSong(it, spI + 1); try { sp.play(); } catch (e) {} return; }
+  if (was !== playing) render();
 }
-function ytStop() { if (yt && yt.stopVideo) try { yt.stopVideo(); } catch (e) {} }
+function spSong(it, i) { spI = i; spOn = false; spPos = spDur = 0; spCut = false; playing = false; spUI(it); render(); if (sp) (sp.loadEntity || sp.loadUri).call(sp, spUri(it)); }
+function spStop() { if (sp) { try { sp.destroy(); } catch (e) {} sp = null; } $('#spframe').innerHTML = ''; }
+async function spPlay(it) {
+  spStop(); spI = 0; spOn = false; spPos = spDur = 0; spCut = false; spUI(it); render();
+  const h = it.songs || innerHeight < 720 ? 152 : 352; $('#spframe').style.height = h + 'px';
+  try {
+    const api = await spLoad(); if (cur !== it.key) return;
+    const d = document.createElement('div'); $('#spframe').replaceChildren(d);
+    api.createController(d, { uri: spUri(it), width: '100%', height: h }, c => { if (cur !== it.key) { c.destroy(); return; } sp = c; c.addListener('playback_update', e => spUpdate(it, e.data)); });
+  } catch (e) { $('#spframe').style.height = '0'; $('#splink').textContent = 'The player did not load here. Open it in Spotify'; }
+}
 async function playKey(key) {
   const it = items().find(x => x.key === key); if (!it) return;
   cur = key; playing = false; render();
   try {
-    if (it.kind === 'yt') { $('#spbox').innerHTML = ''; Jukebox.stop(); aud.pause(); await ytPlay(it); return; }
-    ytStop(); if (it.kind !== 'sp') $('#spbox').innerHTML = '';
-    if (it.kind === 'sp') { Jukebox.stop(); aud.pause(); $('#spbox').innerHTML = `<iframe title="Our playlist on Spotify" src="https://open.spotify.com/embed/playlist/${spId}?theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe><a href="https://open.spotify.com/playlist/${spId}" target="_blank" rel="noopener">open in Spotify</a>`; return; }
+    if (it.kind === 'sp') { Jukebox.stop(); aud.pause(); await spPlay(it); return; }
+    spStop();
     if (it.kind === 'gen') { aud.pause(); $('#now').textContent = 'putting the needle down…'; await Jukebox.start(it.key); }
     else { Jukebox.stop(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(it.blob); aud.src = url; await aud.play(); }
     if (cur === key) playing = true;
@@ -508,17 +517,17 @@ async function playKey(key) {
 function toggle() {
   const it = items().find(x => x.key === cur);
   if (!it) return playKey(FIRST.x);
-  if (it.kind === 'sp') return;
-  if (it.kind === 'yt') { if (yt) playing ? yt.pauseVideo() : yt.playVideo(); return; }
+  if (it.kind === 'sp') { if (sp) playing ? sp.pause() : spOn ? sp.resume() : say('', 'Press play on the Spotify player to start it.'); return; }
   if (playing) { it.kind === 'gen' ? Jukebox.pause() : aud.pause(); playing = false; }
   else { if (it.kind === 'gen') Jukebox.resume(); else aud.play().catch(() => {}); playing = true; }
   render();
 }
-function step(d) { const all = items().filter(x => x.kind !== 'yt' && x.kind !== 'sp'); const i = all.findIndex(x => x.key === cur); playKey(all[(i + d + all.length) % all.length].key); }
+function step(d) { const all = items().filter(x => x.kind !== 'sp'); const i = all.findIndex(x => x.key === cur); playKey(all[(i + d + all.length) % all.length].key); }
 aud.addEventListener('ended', () => step(1));
 $('#pp').addEventListener('click', toggle);
 jb.addEventListener('click', e => {
   const del = e.target.closest('[data-del]'); if (del) { e.preventDefault(); removeSong(+del.dataset.del); return; }
+  const q = e.target.closest('[data-sp]'); if (q) { const it = items().find(x => x.key === cur); if (it && it.songs) spSong(it, +q.dataset.sp); return; }
   const b = e.target.closest('.sleeve[data-k]'); if (!b) return;
   if (b.dataset.k === cur) toggle(); else playKey(b.dataset.k);
 });
