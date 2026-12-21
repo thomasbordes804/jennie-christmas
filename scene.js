@@ -1069,24 +1069,6 @@ window.Scene = (function () {
         });
       }
     },
-    riso: {
-      cls: 'riso', bg: '#f3ede2', glow: 'rings', grain: .55, offset: 1, fog: ['#c86aa6', .5],
-      defs: `<linearGradient id="riso-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="470"><stop offset="0" stop-color="#2b2f7a"/><stop offset=".55" stop-color="#4b3b94"/><stop offset=".85" stop-color="#c2479a"/><stop offset="1" stop-color="#ff6fa8"/></linearGradient>
-        <linearGradient id="riso-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6fa8"/><stop offset=".22" stop-color="#4b4aa8"/><stop offset="1" stop-color="#262a70"/></linearGradient>
-        <pattern id="riso-dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="3.5" cy="3.5" r="1.2" fill="#ff48b0"/></pattern>`,
-      k: { sky: 'url(#riso-sky)', star: '#ffe14d', moon: '#ffe14d', glow: '#ffe14d', light: '#ffe14d', unlit: '#33409a', dark: '#262a70', mid: '#4560b5', pale: '#f7c3d8', water: 'url(#riso-water)', line: '#262a70', red: '#ff4f7a', green: '#1f9e8a', wood: '#c4466e', hair: '#1f1b55', skin: '#f6a48c', snow: '#f3ede2' },
-      c: Object.assign(chars({ coat: '#2f3c9a', jcoat: '#f7c3d8', red: '#ff4f7a', skin: '#f6a48c', hair: '#1f1b55', sheen: '#4a3f8a', pip: '#c4466e', pipline: '#262a70', green: '#1f9e8a', miaou: '#8d86b8', miaouline: '#262a70', line: '#262a70', white: '#f3ede2', dog: '#ff8a5c', dogline: '#262a70', glass: '#f3ede2' }), {
-        far: '#262a70', cloud: '#5a4aa8', cornice: s => mix('#7a8ad8', '#4d68bf', s.shade), window: s => s.lit ? (s.warm ? '#ffe14d' : '#fff6b0') : undefined, valance: s => s.k === 'red' ? '#ff4f7a' : '#f7c3d8', valanceline: '#262a70', poleline: '#ffe14d', gunline: '#ffe14d', cside: s => mix('#4d68bf', '#2b3488', s.shade), bank: '#2b3488', marina: '#f7c3d8', marinapark: '#c86aa6', ama: '#1f1b55', amagrid: '#4560b5', glass: s => mix('#5a78d0', '#3f56b0', s.shade * 4), glassedge: '#ffe14d', glassfacet: '#262a70', carlight: '#ffe14d', wrigley: '#fff4d6', tribune: '#f7c3d8', jewel: '#3f56b0', mather: s => s.k === 'pale' ? '#f7c3d8' : '#3a4aa8', london: '#f7c3d8', column: '#c4466e', aon: '#fff4d6', aonline: '#c4466e', pru: '#2b3488', spire: '#ffe14d', wheel: '#ffe14d', dome: '#ffe14d', clockface: '#ffe14d', bridge: '#ff4f7a', bhouse: '#f7c3d8', broof: '#ff4f7a', canopy: '#1f1b55', canopyedge: '#ff48b0', pole: '#262a70', rail: '#ffe14d', gunwale: '#8f3a6e', bench: '#c4466e', deck: '#6a2a5e', blanket: '#ff4f7a', radio: '#1f9e8a', dial: '#ffe14d', ripple: '#ff8ac0', refl: '#ffe14d', truss: '#262a70', wreath: '#1f9e8a', lamppost: '#262a70', bankline: '#ff8ac0', roofline: '#262a70'
-      }),
-      after(svg) {
-        el('rect', { x: -200, y: -100, width: 2000, height: 560, fill: 'url(#riso-dots)', opacity: .22, style: 'mix-blend-mode:multiply', 'pointer-events': 'none' }, svg);
-        chrome(svg, (g, x0, y0) => {
-          const ty = Math.max(48, y0 + 42);
-          txt(g, x0 + 93, ty + 3, 'CHICAGO RIVER', { 'font-family': "'Rubik Mono One', 'Bowlby One', sans-serif", 'font-size': 30, fill: '#ff48b0', opacity: .9 });
-          txt(g, x0 + 90, ty, 'CHICAGO RIVER', { 'font-family': "'Rubik Mono One', 'Bowlby One', sans-serif", 'font-size': 30, fill: '#ffe14d' });
-        });
-      }
-    },
     paper: {
       cls: 'paper', bg: '#e9dcc8', glow: 'blur', blur: 24, grain: .45, shadow: 1, lightGlow: 1,
       defs: `<filter id="paper-sh" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="3.5" stdDeviation="3" flood-color="#1e140e" flood-opacity=".38"/></filter>
@@ -1118,21 +1100,55 @@ window.Scene = (function () {
     }
   };
 
-  const NOTES = {
-    chicago: [[70, 140, 'Chicago River · architecture boat tour', 34, 0, -1], [74, 176, 'Dec. · cold hands, warm blanket', 24, 1, -1],
-      [260, 230, 'Marina City (the corncobs)', 26, 0, -3, 'M380 238 C410 250 420 262 430 276'], [560, 190, 'the clock tower', 26, 0, -3, 'M650 196 C670 206 680 220 690 236'],
-      [1110, 700, 'us, under one blanket', 30, 1, -2, 'M1108 708 C1060 730 1000 760 960 790'], [1090, 900, 'the radio (our jukebox)', 26, 1, -2, 'M1088 892 C1070 870 1060 856 1050 846']],
-    easton: [[70, 92, 'Easton, PA · Centre Square', 36, 0, -1.5], [74, 126, 'the Peace Candle, all lit up', 26, 1, -1.5],
-      [800, 262, 'the Peace Candle', 28, 1, -4, 'M798 256 C784 244 776 232 772 218'], [1150, 560, 'a jukebox in the café window', 26, 1, -3, 'M1240 568 C1260 590 1270 620 1280 650'],
-      [520, 950, 'us, looking up at it', 28, 0, -2, 'M720 940 C750 930 770 912 786 892']]
+  /* ---- the two paintings: Chicago printed in three inks, Easton in pen and wash ----
+     The artwork is a picture; tap areas, lettering and the moving light are drawn over it. */
+  const PAINTED = {
+    'chicago-riso': {
+      src: 'art/chicago-riso.webp', bg: '#2a3f63', jb: [1031, 800],
+      label: 'Sunset on the Chicago River from a tour boat, printed in three inks: Marina City, the AMA slab, the glass tower and the floodlit Wrigley clock on the left, the St. Regis, Mather Tower and the domed Jewelers Building on the right, and two people on a bench under one blanket',
+      hits: [['jukebox', 'M978 780H1092V915H978Z'], ['us', 'M640 560H970V900H640Z']],
+      glow: [[800, 470, 210, '#ffd27a', .22, 7]],
+      glints: [[772, 548, 9], [823, 566, 11], [790, 590, 8], [842, 540, 7], [806, 612, 10], [760, 624, 7], [936, 640, 9], [650, 668, 8]],
+      draw(g, x0, y0) {
+        const F = { 'font-family': "Caprasimo, 'IM Fell English', serif" }, y = Math.max(74, y0 + 66), x = x0 + 58;
+        txt(g, x + 2.5, y + 2, 'Chicago', { ...F, 'font-size': 58, fill: '#ff5854' }); txt(g, x, y, 'Chicago', { ...F, 'font-size': 58, fill: '#f7f0e2' });
+      }
+    },
+    'easton-sketch': {
+      src: 'art/easton-sketchbook.webp', bg: '#f6eede', jb: [1382, 668],
+      label: 'A sketchbook page in pen and watercolour: Centre Square in Easton, Pennsylvania on a snowy night, the Peace Candle burning between two rows of lit brick shops, a cider stall, two people looking up at the flame and a grey cat in a Santa hat',
+      hits: [['jukebox', 'M1345 655H1420V752H1345Z'], ['us', 'M795 670H1062V1000H795Z'], ['miaou', 'M1075 830H1200V975H1075Z'], ['pip', 'M248 390H298V452H248Z']],
+      glow: [[740, 196, 200, '#ffc861', .34, 3.1], [740, 205, 70, '#fff1c4', .5, 1.9]],
+      draw(g, x0, y0, x1, y1) {
+        const F = { 'font-family': 'Caveat, cursive', fill: '#2b2421' }, x = Math.max(40, x0 + 30);
+        txt(g, 228, 838, 'hot cider', { ...F, 'font-size': 31, 'font-weight': 700, 'text-anchor': 'middle', transform: 'rotate(-1.5 228 838)' });
+        if (y1 > 992) txt(g, x, 984, 'Centre Square, Easton. The candle is lit.', { ...F, 'font-size': 32, transform: `rotate(-.6 ${f(x)} 984)` });
+      }
+    }
   };
+  function painted(host, key) {
+    const o = PAINTED[key], svg = baseSvg(host, 'painted', o.label);
+    el('rect', { x: -200, y: -100, width: 2000, height: 1200, fill: o.bg }, svg);
+    const im = el('image', { x: -200, y: -100, width: 2000, height: 1200, preserveAspectRatio: 'none', class: 'art' }, svg);
+    im.addEventListener('load', () => im.classList.add('in')); im.setAttribute('href', o.src);
+    const df = el('defs', {}, svg);
+    (o.glow || []).forEach(([cx, cy, r, c, a, t], i) => {
+      const id = key + '-g' + i, rg = el('radialGradient', { id }, df); el('stop', { offset: 0, 'stop-color': c, 'stop-opacity': a }, rg); el('stop', { offset: 1, 'stop-color': c, 'stop-opacity': 0 }, rg);
+      el('circle', { cx, cy, r, fill: `url(#${id})`, class: 'flick', style: `animation-duration:${t}s` }, svg);
+    });
+    (o.glints || []).forEach(([x, y, w], i) => el('ellipse', { cx: x, cy: y, rx: w, ry: 1.5, fill: '#fff0c0', class: 'glint', style: `animation-delay:${f(i * .55)}s` }, svg));
+    chrome(svg, o.draw);
+    o.hits.forEach(([k, d]) => el('path', { d, fill: '#fff', 'fill-opacity': 0 }, el('g', { 'data-cat': k, class: k === 'us' ? '' : 'cat' }, svg)));
+    return { svg, jb: o.jb };
+  }
 
   function render(place, style, host) {
     let out;
-    if (place === 'lisbon') out = { svg: style === 'azul' ? azul(host) : style === 'sketch' ? sketch(host) : wood(host), jb: [1163, 548] };
+    if (PAINTED[place + '-' + style]) out = painted(host, place + '-' + style);
+    else if (place === 'lisbon') out = { svg: style === 'azul' ? azul(host) : style === 'sketch' ? sketch(host) : wood(host), jb: [1163, 548] };
     else {
       const sc = place === 'chicago' ? chicago() : place === 'easton' ? easton() : home();
-      out = { svg: style === 'sketch' ? sketch(host, { S: sc.S, notes: NOTES[place] || [], label: sc.label }) : flat(host, sc, THEMES[style]), jb: sc.jb };
+      out = { svg: flat(host, sc, THEMES[style]), jb: sc.jb };
     }
     // wide windows show more of the scene at the sides (where it is drawn) instead of cutting off the top and bottom
     out.svg._xpad = 200;
@@ -1146,5 +1162,5 @@ window.Scene = (function () {
     (svg._chrome || []).forEach(fn => fn(x0, y0, x0 + w, y0 + h));
   }
 
-  return { wood, sketch, azul, render, fit };
+  return { render, fit, ART: Object.values(PAINTED).map(o => o.src) };
 })();
