@@ -1048,8 +1048,8 @@ window.Scene = (function () {
         chrome(svg, (g, x0, y0, x1, y1) => {
           // the canopy band is y 0..62; when the top is cropped the titles sit on the valance's dark band instead
           const ty = Math.max(46, y0 + 40);
-          txt(g, x0 + 90, ty, 'CHICAGO', { 'font-family': "Limelight, 'Poiret One', serif", 'font-size': 40, 'letter-spacing': 14, fill: '#e9c77a', style: 'paint-order:stroke', stroke: '#08122a', 'stroke-width': 6 });
-          txt(g, x1 - 90, ty - 2, 'ON THE RIVER  ·  DECEMBER', { 'text-anchor': 'end', 'font-family': "'Poiret One', sans-serif", 'font-size': 15, 'letter-spacing': 6, fill: '#e9d6b0', opacity: .85, style: 'paint-order:stroke', stroke: '#08122a', 'stroke-width': 4 });
+          if (x1 - x0 >= 1280) txt(g, x0 + 90, ty, 'CHICAGO', { 'font-family': "Limelight, 'Poiret One', serif", 'font-size': 40, 'letter-spacing': 14, fill: '#e9c77a', style: 'paint-order:stroke', stroke: '#08122a', 'stroke-width': 6 });
+          if (x1 - x0 >= 1280) txt(g, x1 - 90, ty - 2, 'ON THE RIVER  ·  DECEMBER', { 'text-anchor': 'end', 'font-family': "'Poiret One', sans-serif", 'font-size': 15, 'letter-spacing': 6, fill: '#e9d6b0', opacity: .85, style: 'paint-order:stroke', stroke: '#08122a', 'stroke-width': 4 });
           el('rect', { x: f(x0 + 14), y: f(y0 + 14), width: f(x1 - x0 - 28), height: f(y1 - y0 - 28), fill: 'none', stroke: '#e9c77a', 'stroke-width': 2, opacity: .7 }, g);
         });
       }
@@ -1062,8 +1062,8 @@ window.Scene = (function () {
       }),
       after(svg) {
         chrome(svg, (g, x0, y0, x1, y1) => {
-          txt(g, x0 + 70, y0 + 92, 'Christmas in Easton', { 'font-family': "'IM Fell English', Georgia, serif", 'font-style': 'italic', 'font-size': 46, fill: '#efe6d2' });
-          txt(g, x0 + 74, y0 + 124, 'Centre Square  ·  the Peace Candle', { 'font-family': "'IM Fell English', Georgia, serif", 'font-size': 19, fill: '#efe6d2', opacity: .85, 'letter-spacing': 1 });
+          if (x1 - x0 >= 1280) txt(g, x0 + 70, y0 + 92, 'Christmas in Easton', { 'font-family': "'IM Fell English', Georgia, serif", 'font-style': 'italic', 'font-size': 46, fill: '#efe6d2' });
+          if (x1 - x0 >= 1280) txt(g, x0 + 74, y0 + 124, 'Centre Square  ·  the Peace Candle', { 'font-family': "'IM Fell English', Georgia, serif", 'font-size': 19, fill: '#efe6d2', opacity: .85, 'letter-spacing': 1 });
           el('rect', { x: f(x0 + 18), y: f(y0 + 18), width: f(x1 - x0 - 36), height: f(y1 - y0 - 36), fill: 'none', stroke: '#efe6d2', 'stroke-width': 10 }, g);
           el('rect', { x: f(x0 + 30), y: f(y0 + 30), width: f(x1 - x0 - 60), height: f(y1 - y0 - 60), fill: 'none', stroke: '#14161c', 'stroke-width': 2 }, g);
         });
@@ -1109,7 +1109,8 @@ window.Scene = (function () {
       hits: [['jukebox', 'M978 780H1092V915H978Z'], ['us', 'M640 560H970V900H640Z']],
       glow: [[800, 470, 210, '#ffd27a', .22, 7]],
       glints: [[772, 548, 9], [823, 566, 11], [790, 590, 8], [842, 540, 7], [806, 612, 10], [760, 624, 7], [936, 640, 9], [650, 668, 8]],
-      draw(g, x0, y0) {
+      draw(g, x0, y0, x1) {
+        if (x1 - x0 < 1280) return; // no room beside the menu
         const F = { 'font-family': "Caprasimo, 'IM Fell English', serif" }, y = Math.max(74, y0 + 66), x = x0 + 58;
         txt(g, x + 2.5, y + 2, 'Chicago', { ...F, 'font-size': 58, fill: '#ff5854' }); txt(g, x, y, 'Chicago', { ...F, 'font-size': 58, fill: '#f7f0e2' });
       }
