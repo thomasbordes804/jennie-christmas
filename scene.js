@@ -315,13 +315,21 @@ window.Scene = (function () {
     for (let i = 0; i < 260; i++) el('circle', { cx: f(R() * 1600), cy: f(R() * 1000), r: f(.7 + R() * 1.8), opacity: f(.5 + R() * .5) }, sp);
     el('rect', { x: 0, y: 0, width: 1600, height: 420, filter: 'url(#w-wood)', opacity: .9 }, svg);
     el('rect', { x: 0, y: 0, width: 1600, height: 1000, filter: 'url(#w-grain)', style: 'mix-blend-mode:multiply', opacity: .55 }, svg);
-    // cartouche and seal, like a print's title slip
-    const c = el('g', { class: 'cartouche' }, svg);
-    el('rect', { x: 1470, y: 40, width: 62, height: 330, fill: '#ece2c8', stroke: '#11141f', 'stroke-width': 2 }, c);
-    el('rect', { x: 1477, y: 47, width: 48, height: 316, fill: 'none', stroke: '#11141f', 'stroke-width': .8 }, c);
-    const t = el('text', { x: 1501, y: 64, 'writing-mode': 'vertical-rl', 'font-family': 'Shippori Mincho, serif', 'font-size': 24, fill: '#11141f', 'letter-spacing': 2 }, c); t.textContent = 'Lisbon, Christmas night';
-    el('rect', { x: 1478, y: 384, width: 46, height: 46, fill: '#b3322e', rx: 3 }, c);
-    const s1 = el('text', { x: 1501, y: 414, 'text-anchor': 'middle', 'font-family': 'Shippori Mincho, serif', 'font-weight': 700, 'font-size': 19, fill: '#f3e7cf' }, c); s1.textContent = 'J♥T';
+    // title slip and seal, like the cartouche on a shin-hanga print: upright letters, read top to bottom
+    chrome(svg, (g, x0, y0, x1) => {
+    const c = el('g', { class: 'cartouche', 'font-family': 'Shippori Mincho, serif', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g);
+    const cx = Math.min(1500, x1 - 70), top = y0 + 62, H = 238;
+    el('rect', { x: cx - 36 + 3, y: top + 3, width: 72, height: H, fill: '#11141f', opacity: .35 }, c);
+    el('rect', { x: cx - 36, y: top, width: 72, height: H, fill: '#ece2c8', stroke: '#11141f', 'stroke-width': 2 }, c);
+    el('rect', { x: cx - 30, y: top + 6, width: 60, height: H - 12, fill: 'none', stroke: '#11141f', 'stroke-width': .8 }, c);
+    el('line', { x1: cx - 8, y1: top + 14, x2: cx - 8, y2: top + H - 14, stroke: '#11141f', 'stroke-width': .6, opacity: .5 }, c);
+    [...'LISBOA'].forEach((ch, i) => { const t = el('text', { x: cx + 11, y: top + 30 + i * 35.6, 'font-size': 26, 'font-weight': 500, fill: '#11141f' }, c); t.textContent = ch; });
+    [...'NATAL'].forEach((ch, i) => { const t = el('text', { x: cx - 20, y: top + 30 + i * 22, 'font-size': 14, fill: '#11141f', opacity: .8 }, c); t.textContent = ch; });
+    const sy = top + H + 10;
+    el('rect', { x: cx - 22, y: sy, width: 44, height: 44, fill: '#b3322e', rx: 2 }, c);
+    el('rect', { x: cx - 18, y: sy + 4, width: 36, height: 36, fill: 'none', stroke: '#f3e7cf', 'stroke-width': 1, rx: 1, opacity: .85 }, c);
+    const s1 = el('text', { x: cx, y: sy + 22.5, 'font-size': 15, 'font-weight': 700, fill: '#f3e7cf' }, c); s1.textContent = 'J♥T';
+    });
     return svg;
   }
 
@@ -341,7 +349,7 @@ window.Scene = (function () {
     </defs>`;
     el('rect', { x: -200, y: -100, width: 2000, height: 1200, fill: P }, svg);
     if (o.grid) { const gg = el('g', { stroke: o.ink, opacity: .09, 'stroke-width': 1 }, svg); for (let x = 0; x <= 1600; x += 40) el('path', { d: `M${x} 0V1000` }, gg); for (let y = 0; y <= 1000; y += 40) el('path', { d: `M0 ${y}H1600` }, gg); }
-    el('rect', { x: 0, y: 0, width: 1600, height: 1000, filter: 'url(#k-paper)', opacity: .07 }, svg);
+    el('rect', { x: -200, y: -100, width: 2000, height: 1200, filter: 'url(#k-paper)', opacity: .07 }, svg);
     const rc = rough.svg(svg), W = o.ink, G = o.gold;
     const glowG = el('g', { filter: 'url(#k-glow)' }, svg);
     const ink = el('g', {}, svg);
@@ -440,9 +448,12 @@ window.Scene = (function () {
       else shape(s, ink);
     });
     // sketcher's notes
-    const note = (x, y, txt, size, col, rot) => { const t = el('text', { x, y, 'font-family': o.font, 'font-size': size, fill: col || W, stroke: P, 'stroke-width': 7, 'paint-order': 'stroke', 'stroke-linejoin': 'round', transform: `rotate(${rot || 0} ${x} ${y})` }, ink); t.textContent = txt; return t; };
-    (o.notes || []).forEach(([x, y, txt, size, gold, rot, arrow]) => { note(x, y, txt, size, gold ? G : W, rot); if (arrow) rp(arrow, { strokeWidth: 1.1, stroke: gold ? G : W }); });
-    if (!o.grid) el('rect', { x: 0, y: 0, width: 1600, height: 1000, fill: 'url(#k-vig)', 'pointer-events': 'none' }, svg);
+    const note = (x, y, txt, size, col, rot, par) => { const t = el('text', { x, y, 'font-family': o.font, 'font-size': size, fill: col || W, stroke: P, 'stroke-width': 7, 'paint-order': 'stroke', 'stroke-linejoin': 'round', transform: `rotate(${rot || 0} ${x} ${y})` }, par || ink); t.textContent = txt; return t; };
+    const edge = (o.notes || []).filter(n => n[0] < 160 && !n[6]);
+    (o.notes || []).forEach(n => { const [x, y, txt, size, gold, rot, arrow] = n; if (edge.includes(n)) return; note(x, y, txt, size, gold ? G : W, rot); if (arrow) rp(arrow, { strokeWidth: 1.1, stroke: gold ? G : W }); });
+    // captions by the left edge stay on screen when a narrower window crops the sides
+    if (edge.length) chrome(svg, (g, x0) => edge.forEach(([x, y, txt, size, gold, rot]) => note(f(Math.max(x, x0 + 34)), y, txt, size, gold ? G : W, rot, g)), ink);
+    if (!o.grid) chrome(svg, (g, x0, y0, x1, y1) => el('rect', { x: f(x0), y: f(y0), width: f(x1 - x0), height: f(y1 - y0), fill: 'url(#k-vig)' }, g));
     return svg;
   }
 
@@ -507,22 +518,31 @@ window.Scene = (function () {
     for (let i = 0; i < 60; i++) { const x = R() * 1600, y = R() * 1000; el('path', { d: `M${f(x)} ${f(y)}l${f(R() * 30 - 15)} ${f(R() * 30 - 15)}l${f(R() * 26 - 13)} ${f(R() * 26 - 13)}`, stroke: '#7d7564', 'stroke-width': .6, fill: 'none', opacity: .35 }, tiles); }
     el('rect', { x: 0, y: 0, width: 1600, height: 1000, fill: 'url(#a-tile)' }, tiles);
     // baroque border
-    const bd = el('g', {}, svg), B = 46;
-    el('path', { d: `M-200 -200H1800V1200H-200Z M${B} ${B}V${1000 - B}H${1600 - B}V${B}Z`, fill: Gz, 'fill-rule': 'evenodd' }, bd);
-    const motif = (x, y, rot) => { const g = el('g', { transform: `translate(${x} ${y}) rotate(${rot})` }, bd);
+    chrome(svg, (bd, X0, Y0, X1, Y1) => {
+    const B = 46, L = X0 + B, T = Y0 + B, Rr = X1 - B, Bt = Y1 - B;
+    el('path', { d: `M-400 -400H2000V1400H-400Z M${f(L)} ${f(T)}V${f(Bt)}H${f(Rr)}V${f(T)}Z`, fill: Gz, 'fill-rule': 'evenodd' }, bd);
+    const motif = (x, y, rot) => { const g = el('g', { transform: `translate(${f(x)} ${f(y)}) rotate(${rot})` }, bd);
       el('path', { d: 'M-34 6 C-34 -14 -12 -18 -6 -6 C-2 2 -12 8 -16 2 M34 6 C34 -14 12 -18 6 -6 C2 2 12 8 16 2 M-20 14 C-8 4 8 4 20 14', fill: 'none', stroke: Cb, 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
       el('path', { d: 'M0 -16 C8 -8 8 4 0 10 C-8 4 -8 -8 0 -16Z', fill: O, stroke: K, 'stroke-width': 1.2 }, g); };
-    for (let x = 60; x < 1560; x += 80) { motif(x + 20, B / 2, 0); motif(x + 20, 1000 - B / 2, 180); }
-    for (let y = 60; y < 960; y += 80) { motif(B / 2, y + 20, -90); motif(1600 - B / 2, y + 20, 90); }
-    [[B / 2, B / 2], [1600 - B / 2, B / 2], [B / 2, 1000 - B / 2], [1600 - B / 2, 1000 - B / 2]].forEach(([x, y]) => { el('circle', { cx: x, cy: y, r: 16, fill: O, stroke: K, 'stroke-width': 2 }, bd); el('circle', { cx: x, cy: y, r: 6, fill: Cb }, bd); });
-    el('rect', { x: B, y: B, width: 1600 - 2 * B, height: 1000 - 2 * B, fill: 'none', stroke: K, 'stroke-width': 4 }, bd);
-    el('rect', { x: B + 6, y: B + 6, width: 1600 - 2 * B - 12, height: 1000 - 2 * B - 12, fill: 'none', stroke: O, 'stroke-width': 2 }, bd);
+    const nx = Math.max(1, Math.round((Rr - L) / 80)), ny = Math.max(1, Math.round((Bt - T) / 80)), sx = (Rr - L) / nx, sy = (Bt - T) / ny;
+    for (let i = 0; i < nx; i++) { motif(L + (i + .5) * sx, Y0 + B / 2, 0); motif(L + (i + .5) * sx, Y1 - B / 2, 180); }
+    for (let j = 0; j < ny; j++) { motif(X0 + B / 2, T + (j + .5) * sy, -90); motif(X1 - B / 2, T + (j + .5) * sy, 90); }
+    [[X0 + B / 2, Y0 + B / 2], [X1 - B / 2, Y0 + B / 2], [X0 + B / 2, Y1 - B / 2], [X1 - B / 2, Y1 - B / 2]].forEach(([x, y]) => { el('circle', { cx: f(x), cy: f(y), r: 16, fill: O, stroke: K, 'stroke-width': 2 }, bd); el('circle', { cx: f(x), cy: f(y), r: 6, fill: Cb }, bd); });
+    el('rect', { x: f(L), y: f(T), width: f(Rr - L), height: f(Bt - T), fill: 'none', stroke: K, 'stroke-width': 4 }, bd);
+    el('rect', { x: f(L + 6), y: f(T + 6), width: f(Rr - L - 12), height: f(Bt - T - 12), fill: 'none', stroke: O, 'stroke-width': 2 }, bd);
+    });
     el('rect', { x: 0, y: 0, width: 1600, height: 1000, fill: 'url(#a-gloss)', 'pointer-events': 'none' }, svg);
     return svg;
   }
 
 
   /* ================= more places ================= */
+  // frames, titles and borders: redrawn against the visible edges whenever the window changes shape
+  function chrome(svg, draw, parent) {
+    const g = el('g', { class: 'chrome', 'pointer-events': 'none' }, parent || svg);
+    const fn = (x0, y0, x1, y1) => { while (g.firstChild) g.firstChild.remove(); draw(g, x0, y0, x1, y1); };
+    (svg._chrome = svg._chrome || []).push(fn); fn(0, 0, 1600, 1000); return g;
+  }
   const addTo = S => (role, d, k, o) => { const s = Object.assign({ role, d, k }, o || {}); S.push(s); return s; };
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const wavy = (x0, x1, y, amp, step) => { let p = `M${f(x0)} ${f(y)}`; for (let x = x0; x < x1; x += step) p += ` Q${f(x + step / 2)} ${f(y + (R() < .5 ? -amp : amp * .6))} ${f(Math.min(x1, x + step))} ${f(y)}`; return p; };
@@ -549,7 +569,7 @@ window.Scene = (function () {
     A('spire', line([[819, VY - 156], [819, VY - 176]]), 'light', { stroke: 1, w: 1.5 });
     A('wheel', `M${746} ${VY - 16} m-13 0 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0` + Array.from({ length: 8 }, (_, i) => `M746 ${VY - 16}l${f(13 * Math.cos(i * Math.PI / 4))} ${f(13 * Math.sin(i * Math.PI / 4))}`).join(''), 'light', { stroke: 1, w: 1.2 });
     // the river
-    A('river', poly([[-200, 742], [VX - 6, VY + 2], [VX + 6, VY + 2], [1800, 742], [1800, 1100], [-200, 1100]]), 'water');
+    A('river', poly([[-200, VY + 190], [VX - 6, VY + 2], [VX + 6, VY + 2], [1800, VY + 190], [1800, 1100], [-200, 1100]]), 'water');
     for (let i = 0; i < 26; i++) { const y = VY + 14 + Math.pow(R(), 1.6) * 300, sp = (y - VY) * 3.2, x = VX + (R() - .5) * sp; A('ripple', line([[x, y], [x + 8 + (y - VY) * .25, y]]), 'line', { stroke: 1, w: 1.2, op: .35 }); }
     [[712, 80, .8], [690, 60, .6], [452, 90, .5], [1056, 70, .55], [905, 60, .5], [600, 50, .45], [800, 30, .7]].forEach(([x, len, o]) => {
       for (let j = 0; j < 7; j++) { const y = VY + 18 + j * len / 7; A('refl', line([[x - 6 + R() * 12, y], [x - 2 + R() * 12, y + 3]]), 'light', { stroke: 1, w: 3 + R() * 3, op: o * (1 - j / 9) }); }
@@ -566,9 +586,9 @@ window.Scene = (function () {
         D = D1;
       }
       for (const Dl of [1.6, 2.4, 3.6, 5.2, 7.5, 11]) parts.push({ D: Dl - .01, side, kind: 'lamp' });
-      parts.push({ D: 1.01, side, kind: 'bank' });
+      [[1, 3], [3, 6.9], [6.9, 40]].forEach(([a, b]) => parts.push({ D: a + .01, side, kind: 'bank', a, b }));
     });
-    parts.push({ D: 2.05, kind: 'marina' }, { D: 2.6, kind: 'marina' }, { D: 3.35, kind: 'ama' }, { D: 4.4, kind: 'glass' }, { D: 7.4, kind: 'wrigley' }, { D: 9.6, kind: 'tribune' },
+    parts.push({ D: 2.05, kind: 'marina' }, { D: 2.6, kind: 'marina', xf: .8 }, { D: 3.35, kind: 'ama' }, { D: 4.4, kind: 'glass' }, { D: 7.4, kind: 'wrigley' }, { D: 9.6, kind: 'tribune' },
       { D: 3.15, kind: 'jewel' }, { D: 4.7, kind: 'mather' }, { D: 6.5, kind: 'london' }, { D: 3.0, kind: 'bridge' }, { D: 6.9, kind: 'bridge', dusable: 1 });
     parts.sort((a, b) => b.D - a.D);
     const front = (side, D, xf) => VX + side * 1000 / D * xf;
@@ -589,10 +609,10 @@ window.Scene = (function () {
             A('window', poly([q(u0, v0), q(u1, v0), q(u1, v1), q(u0, v1)]), 'light', { lit, warm: office ? 0 : 1 });
           }
         }
-        for (let k = 0; k < 3; k++) { const u = R(), bx = lerp(n0, f0, u)[0], byy = lerp(n0, f0, u)[1] + 30 / p.D; A('refl', line([[bx, byy + 4], [bx + 1, byy + 20 + R() * 50 / p.D]]), 'light', { stroke: 1, w: 2 + 6 / p.D, op: .22 + R() * .2 }); }
+        for (let k = 0; k < 3; k++) { const u = R(), bx = lerp(n0, f0, u)[0], byy = lerp(n0, f0, u)[1] + 30 / p.D, gap = 6 + 9 / p.D, o = .2 + R() * .2; for (let j = 0; j < 4; j++) { const y = byy + 6 + j * gap, hw = 2 + j * 1.2 + 4 / p.D; A('refl', line([[bx - hw + R() * 2, y], [bx + hw, y + 1.5]]), 'light', { stroke: 1, w: 1.6 + 2 / p.D, op: o * (1 - j / 5) }); } }
       } else if (p.kind === 'bank') {
         const top = [], bot = [];
-        for (const d of [1, 1.3, 1.8, 2.5, 3.5, 5, 7, 10, 15, 25, 40]) { top.push(P(p.side, d, 0)); bot.push(P(p.side, d, -30)); }
+        for (const d of [1, 1.3, 1.8, 2.5, 3, 3.5, 5, 6.9, 7, 10, 15, 25, 40].filter(d => d >= p.a && d <= p.b)) { top.push(P(p.side, d, 0)); bot.push(P(p.side, d, -30)); }
         A('bank', poly([...top, ...bot.reverse()]), 'mid', { shade: .85 });
         A('bankline', line(top), 'line', { stroke: 1, w: 2, op: .5 });
       } else if (p.kind === 'lamp') {
@@ -602,15 +622,19 @@ window.Scene = (function () {
         A('lamplight', ell(x, y, 10 * s + 1, 10 * s + 1), 'light');
       } else if (p.kind === 'marina') {
         // Marina City: the two corncobs, parking spiralling up the bottom, scalloped balconies above
-        const cx = front(-1, D, .86), w = 230 * s, h = 1150 * s, fl = 40, fh = h / fl;
-        let path = `M${f(cx - w / 2)} ${f(by)}`;
-        for (let i = 0; i < fl; i++) path += ` Q${f(cx - w / 2 - fh * .7)} ${f(by - (i + .5) * fh)} ${f(cx - w / 2)} ${f(by - (i + 1) * fh)}`;
-        path += ` Q${f(cx)} ${f(by - h - w * .1)} ${f(cx + w / 2)} ${f(by - h)}`;
-        for (let i = fl - 1; i >= 0; i--) path += ` Q${f(cx + w / 2 + fh * .7)} ${f(by - (i + .5) * fh)} ${f(cx + w / 2)} ${f(by - i * fh)}`;
-        A('marina', path + 'Z', 'pale'); refl(cx, w, 7, .55);
-        A('marinapark', rect(cx - w / 2 + 1, by - 17 * fh, w - 2, 17 * fh), 'mid', { shade: .55 });
-        for (let i = 0; i < 17; i += 2) A('ramp', line([[cx - w / 2 + 2, by - i * fh], [cx + w / 2 - 2, by - (i + 1.5) * fh]]), 'line', { stroke: 1, w: .8, op: .4 });
-        for (let i = 18; i < fl; i++) {
+        const cx = front(-1, D, p.xf || .86), w = 230 * s, h = 1150 * s, fl = 40, fh = h / fl;
+        const cob = (i0, i1, roof) => {
+          let d = `M${f(cx - w / 2)} ${f(by - i0 * fh)}`;
+          for (let i = i0; i < i1; i++) d += ` Q${f(cx - w / 2 - fh * .7)} ${f(by - (i + .5) * fh)} ${f(cx - w / 2)} ${f(by - (i + 1) * fh)}`;
+          d += roof ? ` Q${f(cx)} ${f(by - h - w * .1)} ${f(cx + w / 2)} ${f(by - h)}` : ` H${f(cx + w / 2)}`;
+          for (let i = i1 - 1; i >= i0; i--) d += ` Q${f(cx + w / 2 + fh * .7)} ${f(by - (i + .5) * fh)} ${f(cx + w / 2)} ${f(by - i * fh)}`;
+          return d + 'Z';
+        };
+        A('marina', cob(0, fl, 1), 'pale'); refl(cx, w, 7, .55);
+        A('marinapark', cob(0, 12), 'mid', { shade: .55 });
+        for (let i = 1; i < 12; i++) A('ramp', `M${f(cx - w / 2 - 1)} ${f(by - i * fh)} Q${f(cx)} ${f(by - i * fh + fh * .7)} ${f(cx + w / 2 + 1)} ${f(by - i * fh - fh * .35)}`, 'line', { stroke: 1, w: Math.max(.6, 2.4 * s), op: .45 });
+        for (let i = 1; i < 11; i++) for (let c = 0; c < 5; c++) if (R() < .18) A('carlight', rect(cx - w / 2 + w * (c + .4) / 5, by - (i + .55) * fh, w / 22, fh * .22), 'light', { op: .7 });
+        for (let i = 13; i < fl; i++) {
           const y = by - i * fh;
           A('slab', `M${f(cx - w / 2 - 2)} ${f(y)} Q${f(cx)} ${f(y + fh * .7)} ${f(cx + w / 2 + 2)} ${f(y)}`, 'line', { stroke: 1, w: Math.max(.8, 4 * s), op: .75 });
           for (let c = 0; c < 6; c++) if (R() < .45) A('window', rect(cx - w / 2 + w * (c + .3) / 6, y - fh * .72, w / 13, fh * .42), 'light', { lit: 1 });
@@ -628,14 +652,14 @@ window.Scene = (function () {
         tiers.forEach(([w, h0, h1], i) => {
           A('glass', rect(cx - w * s / 2, by - h1 * s, w * s, (h1 - h0) * s), 'mid', { shade: .05 + i * .03 });
           A('glassedge', line([[cx - w * s / 2, by - h1 * s], [cx + w * s / 2, by - h1 * s]]), 'light', { stroke: 1, w: 1.6, op: .8 });
-          A('glasssheen', rect(cx + w * s * .12, by - h1 * s, w * s * .12, (h1 - h0) * s), 'pale', { op: .18 });
+          A('glassfacet', rect(cx + w * s * .3, by - h1 * s, w * s * .2, (h1 - h0) * s), 'dark', { op: .28 });
           for (let r = 0; r < (h1 - h0) / 34; r++) for (let c = 0; c < w / 32; c++) if (R() < .22) A('window', rect(cx - w * s / 2 + c * 32 * s + 4 * s, by - h1 * s + r * 34 * s + 6 * s, 18 * s, 14 * s), 'light', { lit: 1 });
         });
         A('spire', line([[cx, by - 1960 * s], [cx, by - 2400 * s]]), 'pale', { stroke: 1, w: 2.2 });
       } else if (p.kind === 'wrigley') {
         // the Wrigley Building: white terracotta, floodlit, clock tower on the south tower
         const cx = front(-1, D, .6);
-        A('glow', ell(cx, by - 900 * s, 110, 110), 'glow', { cx, cy: by - 900 * s, r: 120, big: 1 }); refl(cx, 40, 8, .8);
+        refl(cx, 40, 8, .8);
         A('wrigley', rect(cx - 640 * s, by - 760 * s, 420 * s, 760 * s), 'pale');
         A('wrigley', rect(cx - 220 * s, by - 900 * s, 440 * s, 900 * s), 'pale');
         A('wrigley', rect(cx - 80 * s, by - 1500 * s, 160 * s, 620 * s), 'pale');
@@ -664,7 +688,9 @@ window.Scene = (function () {
       } else if (p.kind === 'mather') {
         // Mather Tower: the skinniest one, an octagonal crown and a spire
         const cx = front(1, D, .58);
-        A('mather', rect(cx - 150 * s, by - 720 * s, 300 * s, 720 * s), 'mid', { shade: .35 });
+        A('mather', rect(cx - 150 * s, by - 720 * s, 300 * s, 720 * s), 'pale', { shade: .45 });
+        A('mather', rect(cx - 156 * s, by - 726 * s, 312 * s, 14 * s), 'pale', { shade: .2 });
+        for (let r = 0; r < 11; r++) for (let c = 0; c < 6; c++) if (R() < .45) A('window', rect(cx - 130 * s + c * 46 * s, by - 690 * s + r * 60 * s, 20 * s, 32 * s), 'light', { lit: 1 });
         A('mather', rect(cx - 64 * s, by - 1260 * s, 128 * s, 560 * s), 'pale', { shade: .2 });
         A('mather', rect(cx - 46 * s, by - 1400 * s, 92 * s, 140 * s), 'pale', { shade: .2 });
         A('mather', poly([[cx - 34 * s, by - 1400 * s], [cx + 34 * s, by - 1400 * s], [cx + 26 * s, by - 1500 * s], [cx - 26 * s, by - 1500 * s]]), 'light', { big: 1 });
@@ -682,18 +708,18 @@ window.Scene = (function () {
       }
       if (p.kind === 'bridge') {
         // bascule bridges; the DuSable bridge at Michigan Avenue has its four stone bridge houses
-        const y = VY + 182 / D, xl = VX - 1080 / D, xr = VX + 1080 / D, top = y - 92 * s, bot = top + 26 * s;
+        const y = VY + 182 / D, xl = VX - (p.dusable ? 1080 : 1000) / D, xr = VX + 1080 / D, top = y - 92 * s, bot = top + 26 * s;
         A('bridge', rect(xl, top, xr - xl, bot - top), 'red');
         if (p.dusable) A('bridge', rect(xl, top - 26 * s, xr - xl, 12 * s), 'red');
         A('truss', `M${f(xl)} ${f(top + 4 * s)} H${f(xr)}` + Array.from({ length: 14 }, (_, i) => ` M${f(xl + (xr - xl) * i / 14)} ${f(bot)} L${f(xl + (xr - xl) * (i + .5) / 14)} ${f(top)}`).join(''), 'line', { stroke: 1, w: Math.max(.6, 3 * s), op: .6 });
         for (let i = 0; i <= 24; i++) A('bulb', ell(xl + (xr - xl) * i / 24, top - (p.dusable ? 16 : 2) * s, 2.4 * s + .6, 2.4 * s + .6), 'light');
-        const houses = p.dusable ? [xl - 60 * s, xl + 90 * s, xr - 170 * s, xr - 20 * s] : [xl - 50 * s, xr - 70 * s];
+        const houses = p.dusable ? [xl - 60 * s, xl + 90 * s, xr - 170 * s, xr - 20 * s] : [xr - 70 * s];
         houses.forEach(hx => {
           const hw = p.dusable ? 90 : 120, hh = p.dusable ? 220 : 110;
           A('bhouse', rect(hx, top - hh * s, hw * s, (hh + 26) * s), 'pale');
           if (p.dusable) A('bhouse', rect(hx - 6 * s, top - hh * s - 14 * s, (hw + 12) * s, 14 * s), 'pale');
           else A('broof', poly([[hx - 12 * s, top - hh * s], [hx + (hw + 12) * s, top - hh * s], [hx + hw / 2 * s, top - (hh + 60) * s]]), 'red');
-          A('wreath', `M${f(hx + hw / 2 * s)} ${f(top - hh * .45 * s)} m${f(-14 * s)} 0 a${f(14 * s)} ${f(14 * s)} 0 1 0 ${f(28 * s)} 0 a${f(14 * s)} ${f(14 * s)} 0 1 0 ${f(-28 * s)} 0`, 'green', { stroke: 1, w: 6 * s });
+          A('window', rect(hx + hw * .28 * s, top - hh * .78 * s, hw * .44 * s, hh * (p.dusable ? .26 : .36) * s), 'light', { lit: 1 });
         });
       }
       const fg = fogOf(D); for (let i = n0; i < S.length; i++) { const t = S[i]; if (t.k !== 'light' && t.k !== 'glow' && t.role !== 'refl' && !(t.role === 'window' && t.lit)) t.fog = fg; }
@@ -834,6 +860,13 @@ window.Scene = (function () {
     A('wire', 'M520 84 Q800 150 1080 84', 'line', { stroke: 1, w: 1.4 });
     for (let i = 1; i < 14; i++) { const t = i / 14, x = 520 + 560 * t, y = 84 + 4 * 66 * t * (1 - t) * 1; A('glow', ell(x, y + 6, 16, 16), 'glow', { cx: x, cy: y + 6, r: 18 }); A('bulb', ell(x, y + 6, 4, 5), 'light'); }
     // wall shelf: manga, a plant, a photo
+    A('lanternstring', 'M262 -20 V116', 'line', { stroke: 1, w: 1.6 });
+    A('glow', ell(262, 160, 90, 90), 'glow', { cx: 262, cy: 160, r: 95 });
+    A('vlcap', rect(250, 114, 24, 8), 'wood', { shade: .9 });
+    A('vlantern', 'M246 122 C214 136 210 178 246 198 L278 198 C314 178 310 136 278 122 Z', 'red');
+    A('vlrib', 'M262 122 V198 M252 123 C240 145 240 175 252 197 M272 123 C284 145 284 175 272 197', 'light', { stroke: 1, w: 1.3, op: .7 });
+    A('vlcap', rect(250, 198, 24, 7), 'wood', { shade: .9 });
+    A('vltassel', 'M262 205 V214 M257 214 L256 238 M262 214 V240 M267 214 L268 238', 'red', { stroke: 1, w: 2.2 });
     A('shelf', rect(140, 330, 360, 12), 'wood');
     const SP = ['red', 'green', 'pale', 'mid', 'red', 'pale', 'green', 'red', 'mid', 'pale', 'red'];
     SP.forEach((k, i) => A('spine', rect(160 + i * 15, 262 + (i % 3) * 6, 13, 68 - (i % 3) * 6), k, { shade: .3 }));
@@ -861,7 +894,11 @@ window.Scene = (function () {
     A('glow', ell(430, 500, 260, 260), 'glow', { cx: 430, cy: 500, r: 260, big: 1 });
     A('lampbase', ell(430, 600, 24, 6), 'dark'); A('lampstem', line([[430, 600], [430, 520]]), 'dark', { stroke: 1, w: 4 });
     A('shade', poly([[394, 522], [466, 522], [452, 468], [408, 468]]), 'light', { big: 1 });
-    A('mug', rect(446, 580, 22, 22), 'pale'); A('mughandle', 'M468 586 q10 0 10 7 q0 7 -10 7', 'pale', { stroke: 1, w: 3 });
+    A('phinglass', rect(446, 572, 22, 30), 'pale', { op: .55 });
+    A('phinmilk', rect(447, 590, 20, 11), 'pale');
+    A('phincoffee', rect(447, 578, 20, 12), 'wood', { shade: 1 });
+    A('phin', 'M443 572 H471 L468 558 H446 Z', 'pale', { shade: .5 });
+    A('phinlid', 'M447 558 H467 L465 552 H449 Z M455 552 h4 v-4 h-4 Z', 'pale', { shade: .6 });
     // bed
     A('headboard', 'M500 620 V452 Q500 430 522 430 H1238 Q1260 430 1260 452 V620 Z', 'wood', { shade: .1 });
     A('wire', 'M510 444 Q880 476 1250 444', 'line', { stroke: 1, w: 1.2 });
@@ -973,7 +1010,7 @@ window.Scene = (function () {
       else shape(s, art);
     });
     if (T.after) T.after(svg, scene);
-    if (T.grain) el('rect', { x: 0, y: 0, width: 1600, height: 1000, filter: `url(#${T.cls}-grain)`, style: 'mix-blend-mode:multiply', opacity: T.grain, 'pointer-events': 'none' }, svg);
+    if (T.grain) el('rect', { x: -200, y: -100, width: 2000, height: 1200, filter: `url(#${T.cls}-grain)`, style: 'mix-blend-mode:multiply', opacity: T.grain, 'pointer-events': 'none' }, svg);
     return svg;
   }
   const txt = (svg, x, y, t, a) => { const n = el('text', Object.assign({ x, y }, a), svg); n.textContent = t; return n; };
@@ -993,12 +1030,16 @@ window.Scene = (function () {
         <linearGradient id="deco-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3f7a"/><stop offset=".25" stop-color="#1b2a5a"/><stop offset="1" stop-color="#0b1630"/></linearGradient>`,
       k: { sky: 'url(#deco-sky)', star: '#f3e6c4', moon: '#f3e6c4', glow: '#ffcf6e', cool: '#8a7fd0', light: '#ffd27a', unlit: '#182958', dark: '#0b1630', mid: '#22376c', pale: '#ead9b8', water: 'url(#deco-water)', line: '#e9d6b0', red: '#c4453c', green: '#2e7a5a', wood: '#7a4a2e', hair: '#17110e', skin: '#d6a685', snow: '#f1e7d4' },
       c: Object.assign(chars({ coat: '#1d2c58', jcoat: '#ead9b8', red: '#c4453c', skin: '#d6a685', hair: '#17110e', thair: '#2c1f17', sheen: '#3a2e2a', pip: '#5a4636', pipline: '#2c2119', green: '#2e7a5a', miaou: '#7c766d', miaouline: '#45403a', line: '#0b1630', white: '#ead9b8', dog: '#c0834a', dogline: '#7a4c26', glass: '#e9d6b0' }), {
-        far: '#0b1630', cloud: '#2c3a78', cornice: s => mix('#4a5f9e', '#2a3a70', s.shade), window: s => s.lit ? (s.warm ? '#ffd27a' : '#fff0c4') : undefined, valance: s => s.k === 'red' ? '#b8403a' : '#ead9b8', valanceline: '#c9a25a', poleline: '#e9c77a', gunline: '#e9c77a', cside: s => mix('#2b4382', '#0f1d40', s.shade), bank: '#16264f', marina: '#cfc1a2', marinapark: '#7d7660', clockblock: '#f2ead8', clockface: '#ffd27a', ama: '#0a0f22', amagrid: '#3a4672', glass: s => mix('#3f63a8', '#2a4686', s.shade * 4), glassedge: '#ffd27a', glasssheen: '#9fb8e6', wrigley: '#f4ecda', tribune: '#cdbf9f', jewel: s => mix('#2f4a8e', '#1c2f66', s.shade * 3), mather: s => s.k === 'pale' ? '#c9b48a' : '#24396f', london: '#d8c8a6', column: '#8c7a58', aon: '#e7e0cf', aonline: '#9a9282', pru: '#1c2d60', spire: '#ffd27a', wheel: '#ffd27a', dome: '#e9c77a', bridge: '#9b3a34', bhouse: '#d9ccb0', broof: '#7a2c28', canopy: '#08122a', canopyedge: '#c9a25a', pole: '#141f40', rail: '#e9c77a', gunwale: '#4a2c22', bench: '#7a4a2e', deck: '#3a2218', blanket: '#b8403a', radio: '#2e7a5a', dial: '#ffd27a', roofline: '#0b1630', ripple: '#c9b8ff', refl: '#ffd27a', truss: '#5a1f1c', wreath: '#2e7a5a', lamppost: '#0b1630', bankline: '#ead9b8'
+        far: '#0b1630', cloud: '#2c3a78', cornice: s => mix('#4a5f9e', '#2a3a70', s.shade), window: s => s.lit ? (s.warm ? '#ffd27a' : '#fff0c4') : undefined, valance: s => s.k === 'red' ? '#b8403a' : '#ead9b8', valanceline: '#c9a25a', poleline: '#e9c77a', gunline: '#e9c77a', cside: s => mix('#2b4382', '#0f1d40', s.shade), bank: '#16264f', marina: '#cfc1a2', marinapark: '#7d7660', clockblock: '#f2ead8', clockface: '#ffd27a', ama: '#0a0f22', amagrid: '#3a4672', glass: s => mix('#3f63a8', '#2a4686', s.shade * 4), glassedge: '#ffd27a', glassfacet: '#0b1630', carlight: '#ffcf9a', mather: s => s.k === 'pale' ? (s.shade > .4 ? '#b9a47c' : '#c9b48a') : '#24396f', wrigley: '#f4ecda', tribune: '#cdbf9f', jewel: s => mix('#2f4a8e', '#1c2f66', s.shade * 3), london: '#d8c8a6', column: '#8c7a58', aon: '#e7e0cf', aonline: '#9a9282', pru: '#1c2d60', spire: '#ffd27a', wheel: '#ffd27a', dome: '#e9c77a', bridge: '#9b3a34', bhouse: '#d9ccb0', broof: '#7a2c28', canopy: '#08122a', canopyedge: '#c9a25a', pole: '#141f40', rail: '#e9c77a', gunwale: '#4a2c22', bench: '#7a4a2e', deck: '#3a2218', blanket: '#b8403a', radio: '#2e7a5a', dial: '#ffd27a', roofline: '#0b1630', ripple: '#c9b8ff', refl: '#ffd27a', truss: '#5a1f1c', wreath: '#2e7a5a', lamppost: '#0b1630', bankline: '#ead9b8'
       }),
       after(svg) {
-        txt(svg, 90, 46, 'CHICAGO', { 'font-family': "Limelight, 'Poiret One', serif", 'font-size': 40, 'letter-spacing': 14, fill: '#e9c77a' });
-        txt(svg, 1510, 44, 'ON THE RIVER  ·  DECEMBER', { 'text-anchor': 'end', 'font-family': "'Poiret One', sans-serif", 'font-size': 15, 'letter-spacing': 6, fill: '#e9d6b0', opacity: .85 });
-        el('rect', { x: 14, y: 14, width: 1572, height: 972, fill: 'none', stroke: '#e9c77a', 'stroke-width': 2, opacity: .7, 'pointer-events': 'none' }, svg);
+        chrome(svg, (g, x0, y0, x1, y1) => {
+          // the canopy band is y 0..62; when the top is cropped the titles sit on the valance's dark band instead
+          const ty = Math.max(46, y0 + 40);
+          txt(g, x0 + 90, ty, 'CHICAGO', { 'font-family': "Limelight, 'Poiret One', serif", 'font-size': 40, 'letter-spacing': 14, fill: '#e9c77a', style: 'paint-order:stroke', stroke: '#08122a', 'stroke-width': 6 });
+          txt(g, x1 - 90, ty - 2, 'ON THE RIVER  ·  DECEMBER', { 'text-anchor': 'end', 'font-family': "'Poiret One', sans-serif", 'font-size': 15, 'letter-spacing': 6, fill: '#e9d6b0', opacity: .85, style: 'paint-order:stroke', stroke: '#08122a', 'stroke-width': 4 });
+          el('rect', { x: f(x0 + 14), y: f(y0 + 14), width: f(x1 - x0 - 28), height: f(y1 - y0 - 28), fill: 'none', stroke: '#e9c77a', 'stroke-width': 2, opacity: .7 }, g);
+        });
       }
     },
     card: {
@@ -1008,10 +1049,12 @@ window.Scene = (function () {
         bld: s => mix(s.c, '#1c2738', .32), shop: '#1c2738', window: s => s.shop ? '#e9b453' : undefined, candle: '#f3ead6', candleshade: '#9aa0a8', flamecore: '#fbefc4', base: '#6f7781', steps: '#8b929b', plaza: '#e9e2d2', snowcap: '#f6f0e2', flake: '#f6f0e2', sill: '#f6f0e2', awnstripe: '#efe6d2', cornice: '#d8ccb2', cobble: '#14161c', counter: '#d8ccb2'
       }),
       after(svg) {
-        txt(svg, 70, 92, 'Christmas in Easton', { 'font-family': "'IM Fell English', Georgia, serif", 'font-style': 'italic', 'font-size': 46, fill: '#efe6d2' });
-        txt(svg, 74, 124, 'Centre Square  ·  the Peace Candle', { 'font-family': "'IM Fell English', Georgia, serif", 'font-size': 19, fill: '#efe6d2', opacity: .85, 'letter-spacing': 1 });
-        el('rect', { x: 18, y: 18, width: 1564, height: 964, fill: 'none', stroke: '#efe6d2', 'stroke-width': 10, 'pointer-events': 'none' }, svg);
-        el('rect', { x: 30, y: 30, width: 1540, height: 940, fill: 'none', stroke: '#14161c', 'stroke-width': 2, 'pointer-events': 'none' }, svg);
+        chrome(svg, (g, x0, y0, x1, y1) => {
+          txt(g, x0 + 70, y0 + 92, 'Christmas in Easton', { 'font-family': "'IM Fell English', Georgia, serif", 'font-style': 'italic', 'font-size': 46, fill: '#efe6d2' });
+          txt(g, x0 + 74, y0 + 124, 'Centre Square  ·  the Peace Candle', { 'font-family': "'IM Fell English', Georgia, serif", 'font-size': 19, fill: '#efe6d2', opacity: .85, 'letter-spacing': 1 });
+          el('rect', { x: f(x0 + 18), y: f(y0 + 18), width: f(x1 - x0 - 36), height: f(y1 - y0 - 36), fill: 'none', stroke: '#efe6d2', 'stroke-width': 10 }, g);
+          el('rect', { x: f(x0 + 30), y: f(y0 + 30), width: f(x1 - x0 - 60), height: f(y1 - y0 - 60), fill: 'none', stroke: '#14161c', 'stroke-width': 2 }, g);
+        });
       }
     },
     riso: {
@@ -1021,12 +1064,15 @@ window.Scene = (function () {
         <pattern id="riso-dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="3.5" cy="3.5" r="1.2" fill="#ff48b0"/></pattern>`,
       k: { sky: 'url(#riso-sky)', star: '#ffe14d', moon: '#ffe14d', glow: '#ffe14d', light: '#ffe14d', unlit: '#33409a', dark: '#262a70', mid: '#4560b5', pale: '#f7c3d8', water: 'url(#riso-water)', line: '#262a70', red: '#ff4f7a', green: '#1f9e8a', wood: '#c4466e', hair: '#1f1b55', skin: '#f6a48c', snow: '#f3ede2' },
       c: Object.assign(chars({ coat: '#2f3c9a', jcoat: '#f7c3d8', red: '#ff4f7a', skin: '#f6a48c', hair: '#1f1b55', sheen: '#4a3f8a', pip: '#c4466e', pipline: '#262a70', green: '#1f9e8a', miaou: '#8d86b8', miaouline: '#262a70', line: '#262a70', white: '#f3ede2', dog: '#ff8a5c', dogline: '#262a70', glass: '#f3ede2' }), {
-        far: '#262a70', cloud: '#5a4aa8', cornice: s => mix('#7a8ad8', '#4d68bf', s.shade), window: s => s.lit ? (s.warm ? '#ffe14d' : '#fff6b0') : undefined, valance: s => s.k === 'red' ? '#ff4f7a' : '#f7c3d8', valanceline: '#262a70', poleline: '#ffe14d', gunline: '#ffe14d', cside: s => mix('#4d68bf', '#2b3488', s.shade), bank: '#2b3488', marina: '#f7c3d8', marinapark: '#c86aa6', ama: '#1f1b55', amagrid: '#4560b5', glass: s => mix('#5a78d0', '#3f56b0', s.shade * 4), glassedge: '#ffe14d', glasssheen: '#f7c3d8', wrigley: '#fff4d6', tribune: '#f7c3d8', jewel: '#3f56b0', mather: s => s.k === 'pale' ? '#f7c3d8' : '#3a4aa8', london: '#f7c3d8', column: '#c4466e', aon: '#fff4d6', aonline: '#c4466e', pru: '#2b3488', spire: '#ffe14d', wheel: '#ffe14d', dome: '#ffe14d', clockface: '#ffe14d', bridge: '#ff4f7a', bhouse: '#f7c3d8', broof: '#ff4f7a', canopy: '#1f1b55', canopyedge: '#ff48b0', pole: '#262a70', rail: '#ffe14d', gunwale: '#8f3a6e', bench: '#c4466e', deck: '#6a2a5e', blanket: '#ff4f7a', radio: '#1f9e8a', dial: '#ffe14d', ripple: '#ff8ac0', refl: '#ffe14d', truss: '#262a70', wreath: '#1f9e8a', lamppost: '#262a70', bankline: '#ff8ac0', roofline: '#262a70'
+        far: '#262a70', cloud: '#5a4aa8', cornice: s => mix('#7a8ad8', '#4d68bf', s.shade), window: s => s.lit ? (s.warm ? '#ffe14d' : '#fff6b0') : undefined, valance: s => s.k === 'red' ? '#ff4f7a' : '#f7c3d8', valanceline: '#262a70', poleline: '#ffe14d', gunline: '#ffe14d', cside: s => mix('#4d68bf', '#2b3488', s.shade), bank: '#2b3488', marina: '#f7c3d8', marinapark: '#c86aa6', ama: '#1f1b55', amagrid: '#4560b5', glass: s => mix('#5a78d0', '#3f56b0', s.shade * 4), glassedge: '#ffe14d', glassfacet: '#262a70', carlight: '#ffe14d', wrigley: '#fff4d6', tribune: '#f7c3d8', jewel: '#3f56b0', mather: s => s.k === 'pale' ? '#f7c3d8' : '#3a4aa8', london: '#f7c3d8', column: '#c4466e', aon: '#fff4d6', aonline: '#c4466e', pru: '#2b3488', spire: '#ffe14d', wheel: '#ffe14d', dome: '#ffe14d', clockface: '#ffe14d', bridge: '#ff4f7a', bhouse: '#f7c3d8', broof: '#ff4f7a', canopy: '#1f1b55', canopyedge: '#ff48b0', pole: '#262a70', rail: '#ffe14d', gunwale: '#8f3a6e', bench: '#c4466e', deck: '#6a2a5e', blanket: '#ff4f7a', radio: '#1f9e8a', dial: '#ffe14d', ripple: '#ff8ac0', refl: '#ffe14d', truss: '#262a70', wreath: '#1f9e8a', lamppost: '#262a70', bankline: '#ff8ac0', roofline: '#262a70'
       }),
       after(svg) {
         el('rect', { x: -200, y: -100, width: 2000, height: 560, fill: 'url(#riso-dots)', opacity: .22, style: 'mix-blend-mode:multiply', 'pointer-events': 'none' }, svg);
-        txt(svg, 92, 50, 'CHICAGO RIVER', { 'font-family': "'Rubik Mono One', 'Bowlby One', sans-serif", 'font-size': 34, fill: '#262a70', opacity: .9 });
-        txt(svg, 88, 47, 'CHICAGO RIVER', { 'font-family': "'Rubik Mono One', 'Bowlby One', sans-serif", 'font-size': 34, fill: '#ff48b0', style: 'mix-blend-mode:multiply' });
+        chrome(svg, (g, x0, y0) => {
+          const ty = Math.max(48, y0 + 42);
+          txt(g, x0 + 93, ty + 3, 'CHICAGO RIVER', { 'font-family': "'Rubik Mono One', 'Bowlby One', sans-serif", 'font-size': 30, fill: '#ff48b0', opacity: .9 });
+          txt(g, x0 + 90, ty, 'CHICAGO RIVER', { 'font-family': "'Rubik Mono One', 'Bowlby One', sans-serif", 'font-size': 30, fill: '#ffe14d' });
+        });
       }
     },
     paper: {
@@ -1037,11 +1083,11 @@ window.Scene = (function () {
         <radialGradient id="paper-vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#1e140e" stop-opacity="0"/><stop offset="1" stop-color="#1e140e" stop-opacity=".45"/></radialGradient>`,
       k: { sky: 'url(#paper-night)', star: '#fff1d0', moon: '#f7ecd2', glow: '#ffc36e', cool: '#8fa6d8', light: '#ffd98a', unlit: '#22324f', dark: '#273a56', mid: '#3e5566', pale: '#efe3cf', water: '#3e5566', line: '#2a1c14', red: '#c4643f', green: '#6f9470', wood: '#8a5a3c', hair: '#221a18', skin: '#f0c4a3', snow: '#f7f1e6' },
       c: Object.assign(chars({ coat: '#273a56', jcoat: '#efe3cf', red: '#c4643f', skin: '#f0c4a3', jskin: '#dba886', hair: '#221a18', thair: '#3b2a22', sheen: '#3b302c', pip: '#7a5a42', pipline: '#3b2a1e', green: '#6f9470', miaou: '#8f8a84', miaouline: '#5a554f', line: '#2a1c14', white: '#f7efe2', dog: '#c98a4c', dogline: '#8a5a30', glass: '#e8a6b4' }), {
-        wall: '#3e5566', floor: '#8a5a3c', plank: '#6a4329', skirting: '#efe3cf', wframe: '#efe3cf', mullion: '#efe3cf', sill: '#efe3cf', roofs: '#16203a', curtain: '#c4643f', rod: '#2a1c14', shelf: '#8a5a3c', spine: s => ({ red: '#c4643f', green: '#6f9470', pale: '#efe3cf', mid: '#d9a441' })[s.k], cabinet: '#9a6a48', sleeve: s => ({ red: '#c4643f', green: '#6f9470', pale: '#efe3cf', mid: '#d9a441' })[s.k], ttbase: '#3b2a22', record: '#1a1412', reclabel: '#d9a441', arm: '#efe3cf', headboard: '#8a5a3c', pillow: '#f7efe2', blanket: '#d9a441', blanketline: '#a8782a', bedframe: '#6a4329', rug: '#b85a3a', rugin: '#efe3cf', guitar: '#d08a4c', gneck: '#3b2a22', ghead: '#3b2a22', ghole: '#221a18', gbridge: '#221a18', strings: '#f7efe2', poster: '#efe3cf', posterin: '#8fb0c8', tram: '#d9a441', tramwin: '#3e5566', shade: '#ffd98a', mug: '#f7efe2', mughandle: '#f7efe2', photo: '#f7efe2', photoin: '#8fb0c8', drawer: '#6a4329', blush: '#e08a7a', leaf: '#6f9470', pot: '#c4643f', jstripe: s => s.k === 'red' ? '#b8443a' : '#273a56', knob: '#ffd98a', gboard: '#2e211b', gfret: '#d9c7a0', gdot: '#efe3cf', gpeg: '#e8d9b8', gbinding: '#f3e6cc', grosette: '#f3e6cc', gguard: '#5a3420', gsaddle: '#efe3cf', guitar: '#d6914f', gneck: '#6a4329', ghead: '#6a4329', ghole: '#1e1512', gbridge: '#3b2a22', strings: '#f3ead8', xtree: '#4f7a55', xtrunk: '#6a4329', present: s => s.k === 'red' ? '#c4643f' : '#efe3cf', ribbon: '#d9a441', ornament: s => s.k === 'red' ? '#c4643f' : '#ffd98a', xstar: '#ffd98a'
+        wall: '#3e5566', floor: '#8a5a3c', plank: '#6a4329', skirting: '#efe3cf', wframe: '#efe3cf', mullion: '#efe3cf', sill: '#efe3cf', roofs: '#16203a', curtain: '#c4643f', rod: '#2a1c14', shelf: '#8a5a3c', spine: s => ({ red: '#c4643f', green: '#6f9470', pale: '#efe3cf', mid: '#d9a441' })[s.k], cabinet: '#9a6a48', sleeve: s => ({ red: '#c4643f', green: '#6f9470', pale: '#efe3cf', mid: '#d9a441' })[s.k], ttbase: '#3b2a22', record: '#1a1412', reclabel: '#d9a441', arm: '#efe3cf', headboard: '#8a5a3c', pillow: '#f7efe2', blanket: '#d9a441', blanketline: '#a8782a', bedframe: '#6a4329', rug: '#b85a3a', rugin: '#efe3cf', guitar: '#d08a4c', gneck: '#3b2a22', ghead: '#3b2a22', ghole: '#221a18', gbridge: '#221a18', strings: '#f7efe2', poster: '#efe3cf', posterin: '#8fb0c8', tram: '#d9a441', tramwin: '#3e5566', shade: '#ffd98a', mug: '#f7efe2', mughandle: '#f7efe2', photo: '#f7efe2', photoin: '#8fb0c8', drawer: '#6a4329', blush: '#e08a7a', leaf: '#6f9470', pot: '#c4643f', jstripe: s => s.k === 'red' ? '#b8443a' : '#273a56', knob: '#ffd98a', gboard: '#2e211b', gfret: '#d9c7a0', gdot: '#efe3cf', gpeg: '#e8d9b8', gbinding: '#f3e6cc', grosette: '#f3e6cc', gguard: '#5a3420', gsaddle: '#efe3cf', guitar: '#d6914f', gneck: '#6a4329', ghead: '#6a4329', ghole: '#1e1512', gbridge: '#3b2a22', strings: '#f3ead8', vlantern: '#c8433a', vlrib: '#ffd98a', vlcap: '#3b2a22', vltassel: '#c8433a', lanternstring: '#2a1c14', phin: '#b9b6b0', phinlid: '#a19d96', phinglass: '#dfe8ec', phinmilk: '#efe0c4', phincoffee: '#4a2e22', xtree: '#4f7a55', xtrunk: '#6a4329', present: s => s.k === 'red' ? '#c4643f' : '#efe3cf', ribbon: '#d9a441', ornament: s => s.k === 'red' ? '#c4643f' : '#ffd98a', xstar: '#ffd98a'
       }),
       after(svg) {
         el('rect', { x: -200, y: -100, width: 2000, height: 1200, fill: 'url(#paper-warm)', style: 'mix-blend-mode:screen', 'pointer-events': 'none' }, svg);
-        el('rect', { x: 0, y: 0, width: 1600, height: 1000, fill: 'url(#paper-vig)', 'pointer-events': 'none' }, svg);
+        chrome(svg, (g, x0, y0, x1, y1) => el('rect', { x: f(x0), y: f(y0), width: f(x1 - x0), height: f(y1 - y0), fill: 'url(#paper-vig)' }, g));
       }
     },
     water: {
@@ -1051,11 +1097,11 @@ window.Scene = (function () {
         <radialGradient id="water-warm" cx="430" cy="520" r="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd08a" stop-opacity=".45"/><stop offset=".6" stop-color="#ffb07a" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`,
       k: { sky: 'url(#water-night)', star: '#fff6dd', moon: '#fff6dd', glow: '#ffcc80', cool: '#9fb2e6', light: '#ffd98a', unlit: '#33427a', dark: '#3a3f6a', mid: '#5d6a9c', pale: '#f3e6d8', water: '#5d6a9c', line: '#3d3734', red: '#d0736a', green: '#7aa58a', wood: '#a8735a', hair: '#2a2430', skin: '#f2cdb0', snow: '#fbf8f2' },
       c: Object.assign(chars({ coat: '#3f4f86', jcoat: '#f3e6d8', red: '#d0736a', skin: '#f2cdb0', jskin: '#e0b08c', hair: '#2a2430', thair: '#4a3428', sheen: '#5a4a60', pip: '#8a6a52', pipline: '#4a3628', green: '#7aa58a', miaou: '#9c968f', miaouline: '#6a645e', line: '#3d3734', white: '#fbf3ea', dog: '#d79a5c', dogline: '#9a6a3a', glass: '#e8a6b4' }), {
-        wall: '#56639a', floor: '#9a7464', plank: '#7a5848', skirting: '#f3e6d8', wframe: '#f3e6d8', mullion: '#f3e6d8', sill: '#f3e6d8', night: 'url(#water-night)', roofs: '#232a52', curtain: '#c96f72', rod: '#3d3734', shelf: '#a8735a', spine: s => ({ red: '#d0736a', green: '#7aa58a', pale: '#f3e6d8', mid: '#e0b45a' })[s.k], cabinet: '#a8735a', sleeve: s => ({ red: '#d0736a', green: '#7aa58a', pale: '#f3e6d8', mid: '#e0b45a' })[s.k], ttbase: '#4a3a34', record: '#26222a', reclabel: '#e0b45a', arm: '#f3e6d8', headboard: '#9a6a52', pillow: '#fbf3ea', blanket: '#e7a59a', blanketline: '#b86e66', bedframe: '#7a5848', rug: '#c96f72', rugin: '#fbf3ea', guitar: '#d9965a', gneck: '#4a3428', ghead: '#4a3428', ghole: '#2a2024', gbridge: '#2a2024', strings: '#fbf3ea', poster: '#f3e6d8', posterin: '#9fb2e6', tram: '#e8b84a', tramwin: '#56639a', shade: '#ffd98a', mug: '#fbf3ea', mughandle: '#fbf3ea', photo: '#fbf3ea', photoin: '#9fb2e6', drawer: '#7a5848', blush: '#e88a8a', leaf: '#7aa58a', pot: '#d0736a', jstripe: s => s.k === 'red' ? '#c4505a' : '#3f4f86', knob: '#ffd98a', gboard: '#3a2a26', gfret: '#e6d6b8', gdot: '#fbf3ea', gpeg: '#efe0c4', gbinding: '#fbefd9', grosette: '#fbefd9', gguard: '#6a3e2a', gsaddle: '#fbf3ea', guitar: '#df9b5c', gneck: '#6e4a36', ghead: '#6e4a36', ghole: '#2a2024', gbridge: '#4a3428', strings: '#fbf3ea', xtree: '#5f8f6f', xtrunk: '#7a5848', present: s => s.k === 'red' ? '#d0736a' : '#f3e6d8', ribbon: '#e0b45a', ornament: s => s.k === 'red' ? '#d0736a' : '#ffd98a', xstar: '#ffd98a'
+        wall: '#56639a', floor: '#9a7464', plank: '#7a5848', skirting: '#f3e6d8', wframe: '#f3e6d8', mullion: '#f3e6d8', sill: '#f3e6d8', night: 'url(#water-night)', roofs: '#232a52', curtain: '#c96f72', rod: '#3d3734', shelf: '#a8735a', spine: s => ({ red: '#d0736a', green: '#7aa58a', pale: '#f3e6d8', mid: '#e0b45a' })[s.k], cabinet: '#a8735a', sleeve: s => ({ red: '#d0736a', green: '#7aa58a', pale: '#f3e6d8', mid: '#e0b45a' })[s.k], ttbase: '#4a3a34', record: '#26222a', reclabel: '#e0b45a', arm: '#f3e6d8', headboard: '#9a6a52', pillow: '#fbf3ea', blanket: '#e7a59a', blanketline: '#b86e66', bedframe: '#7a5848', rug: '#c96f72', rugin: '#fbf3ea', guitar: '#d9965a', gneck: '#4a3428', ghead: '#4a3428', ghole: '#2a2024', gbridge: '#2a2024', strings: '#fbf3ea', poster: '#f3e6d8', posterin: '#9fb2e6', tram: '#e8b84a', tramwin: '#56639a', shade: '#ffd98a', mug: '#fbf3ea', mughandle: '#fbf3ea', photo: '#fbf3ea', photoin: '#9fb2e6', drawer: '#7a5848', blush: '#e88a8a', leaf: '#7aa58a', pot: '#d0736a', jstripe: s => s.k === 'red' ? '#c4505a' : '#3f4f86', knob: '#ffd98a', gboard: '#3a2a26', gfret: '#e6d6b8', gdot: '#fbf3ea', gpeg: '#efe0c4', gbinding: '#fbefd9', grosette: '#fbefd9', gguard: '#6a3e2a', gsaddle: '#fbf3ea', guitar: '#df9b5c', gneck: '#6e4a36', ghead: '#6e4a36', ghole: '#2a2024', gbridge: '#4a3428', strings: '#fbf3ea', vlantern: '#d35a4e', vlrib: '#ffe0a0', vlcap: '#4a3428', vltassel: '#d35a4e', lanternstring: '#3d3734', phin: '#c4c1bb', phinlid: '#aca8a1', phinglass: '#e6eef2', phinmilk: '#f3e6cc', phincoffee: '#5a3a2c', xtree: '#5f8f6f', xtrunk: '#7a5848', present: s => s.k === 'red' ? '#d0736a' : '#f3e6d8', ribbon: '#e0b45a', ornament: s => s.k === 'red' ? '#d0736a' : '#ffd98a', xstar: '#ffd98a'
       }),
       after(svg) {
         el('rect', { x: -200, y: -100, width: 2000, height: 1200, fill: 'url(#water-warm)', style: 'mix-blend-mode:screen', 'pointer-events': 'none' }, svg);
-        el('rect', { x: 0, y: 0, width: 1600, height: 1000, filter: 'url(#water-gran)', style: 'mix-blend-mode:multiply', opacity: .35, 'pointer-events': 'none' }, svg);
+        el('rect', { x: -200, y: -100, width: 2000, height: 1200, filter: 'url(#water-gran)', style: 'mix-blend-mode:multiply', opacity: .35, 'pointer-events': 'none' }, svg);
       }
     }
   };
@@ -1070,11 +1116,23 @@ window.Scene = (function () {
   };
 
   function render(place, style, host) {
-    if (place === 'lisbon') return { svg: style === 'azul' ? azul(host) : style === 'sketch' ? sketch(host) : wood(host), jb: [1163, 548] };
-    const sc = place === 'chicago' ? chicago() : place === 'easton' ? easton() : home();
-    if (style === 'sketch') return { svg: sketch(host, { S: sc.S, notes: NOTES[place] || [], label: sc.label }), jb: sc.jb };
-    return { svg: flat(host, sc, THEMES[style]), jb: sc.jb };
+    let out;
+    if (place === 'lisbon') out = { svg: style === 'azul' ? azul(host) : style === 'sketch' ? sketch(host) : wood(host), jb: [1163, 548] };
+    else {
+      const sc = place === 'chicago' ? chicago() : place === 'easton' ? easton() : home();
+      out = { svg: style === 'sketch' ? sketch(host, { S: sc.S, notes: NOTES[place] || [], label: sc.label }) : flat(host, sc, THEMES[style]), jb: sc.jb };
+    }
+    // wide windows show more of the scene at the sides (where it is drawn) instead of cutting off the top and bottom
+    out.svg._xpad = place === 'lisbon' ? 0 : 200;
+    return out;
+  }
+  function fit(svg) {
+    const r = svg.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const A = r.width / r.height, W = Math.min(Math.max(1600, 1000 * A), 1600 + 2 * (svg._xpad || 0)), vx = (1600 - W) / 2;
+    const vb = `${f(vx)} 0 ${f(W)} 1000`; if (svg.getAttribute('viewBox') !== vb) svg.setAttribute('viewBox', vb);
+    const k = Math.max(r.width / W, r.height / 1000), w = r.width / k, h = r.height / k, x0 = vx + (W - w) / 2, y0 = (1000 - h) / 2;
+    (svg._chrome || []).forEach(fn => fn(x0, y0, x0 + w, y0 + h));
   }
 
-  return { wood, sketch, azul, render };
+  return { wood, sketch, azul, render, fit };
 })();
