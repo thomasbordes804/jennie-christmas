@@ -205,7 +205,8 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 .hand{width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center;background:none;color:#3a2a1c;border:2px solid #3a2a1c;border-radius:52% 48% 55% 45%/46% 55% 45% 54%}
 .hand svg{width:16px;height:16px;fill:currentColor}
 .hand.x{border:0;font-size:24px}
-.sleeves{display:flex;gap:14px;overflow-x:auto;overflow-y:visible;padding:44px 4px 10px;scroll-snap-type:x proximity}
+.sleeves{display:flex;gap:14px;overflow-x:auto;overflow-y:visible;padding:44px 4px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(58,42,28,.35) transparent}
+.sleeves::-webkit-scrollbar{height:6px}.sleeves::-webkit-scrollbar-track{background:transparent}.sleeves::-webkit-scrollbar-thumb{background:rgba(58,42,28,.3);border-radius:3px}
 .sleeve{position:relative;flex:none;width:88px;height:88px;min-height:88px;padding:0;border:0;background:none;cursor:pointer;transform:rotate(var(--r));transition:transform .25s;scroll-snap-align:start}
 .sleeve:hover{transform:rotate(var(--r)) translateY(-4px)}
 .sleeve:focus-visible{outline:2px dashed #3a2a1c;outline-offset:4px}
@@ -444,7 +445,7 @@ function render() {
       <span class="vinyl"></span><span class="cover">${c ? `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${c[3]}"/></svg>` : '<span></span>'}<b>${esc(x.title)}</b></span>${x.kind === 'yt' ? '<span class="tag" title="from Thomas">T.</span>' : ''}${x.kind === 'file' ? `<span class="rm" data-del="${x.id}" role="button" aria-label="Remove ${esc(x.title)}">×</span>` : ''}</button>`;
   }).join('') + `<label class="sleeve add" style="--r:3deg"><span class="cover"><b style="font-size:26px">+</b><b>add your own songs</b></span><input type="file" id="files" accept="audio/*" multiple aria-label="Add songs from this device"></label>`;
   const name = it ? (it.kind === 'yt' && ytSong ? it.title + ' · ' + ytSong : it.title) : '';
-  $('#now').innerHTML = it ? (playing ? '♪ now playing: <b>' + esc(name) + '</b>' : (it.kind === 'yt' && !ytSong ? 'loading <b>' + esc(name) + '</b>…' : 'paused: <b>' + esc(name) + '</b>')) : 'pick a record, any record';
+  $('#now').innerHTML = it ? (playing ? '♪ now playing: <b>' + esc(name) + '</b>' : (it.kind === 'yt' && !ytSong ? 'loading <b>' + esc(name) + '</b>…' : it.kind === 'yt' && !ytPaused ? '♪ <b>' + esc(name) + '</b>' : 'paused: <b>' + esc(name) + '</b>')) : 'pick a record, any record';
   jb.classList.toggle('yt', !!it && it.kind === 'yt');
   $('#ppIcon').setAttribute('d', playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z');
   $('#pp').setAttribute('aria-label', playing ? 'Pause' : 'Play');
@@ -452,20 +453,21 @@ function render() {
   $('#files').addEventListener('change', addFiles);
 }
 /* the records from T. play the artists' own uploads through YouTube's player, shown in the crate */
-let yt = null, ytApi = null, ytSong = '';
+let yt = null, ytApi = null, ytSong = '', ytPaused = false;
 const ytLoad = () => ytApi || (ytApi = new Promise(res => { window.onYouTubeIframeAPIReady = res; const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc); }));
 function ytName() { const it = items().find(x => x.key === cur); if (!it || it.kind !== 'yt' || !yt || !yt.getVideoData) return ''; const id = (yt.getVideoData() || {}).video_id, s = it.songs.find(q => q[0] === id); return s ? s[1] : ''; }
 function ytState(e) {
   if (!cur || !cur.startsWith('yt-')) return;
   ytSong = ytName() || ytSong;
+  ytPaused = e.data === 2;
   if (e.data === 1 || e.data === 3) playing = true; else if (e.data === 2 || e.data === 0) playing = false;
   render();
 }
 async function ytPlay(it) {
-  ytSong = ''; render();
+  ytSong = ''; ytPaused = false; render();
   await ytLoad();
   const ids = it.songs.map(q => q[0]);
-  if (!yt) await new Promise(res => { yt = new YT.Player('yt', { width: '100%', height: '100%', videoId: ids[0], playerVars: { playlist: ids.slice(1).join(','), autoplay: 1, playsinline: 1, rel: 0 }, events: { onReady: e => { e.target.playVideo(); res(); }, onStateChange: ytState, onError: () => { try { yt.nextVideo(); } catch (er) {} } } }); });
+  if (!yt) await new Promise(res => { yt = new YT.Player('yt', { width: '100%', height: '100%', videoId: ids[0], playerVars: { playlist: ids.slice(1).join(','), autoplay: 1, playsinline: 1, rel: 0 }, events: { onReady: e => { e.target.playVideo(); res(); }, onStateChange: ytState, onError: e => { if ([100, 101, 150, 153].includes(e.data)) try { yt.nextVideo(); } catch (er) {} } } }); });
   else yt.loadPlaylist(ids, 0);
 }
 function ytStop() { if (yt && yt.stopVideo) try { yt.stopVideo(); } catch (e) {} }
