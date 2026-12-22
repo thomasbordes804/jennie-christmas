@@ -103,7 +103,7 @@ window.Life = (function () {
     },
     'chicago-riso': {
       amb: '#8c80a4', sway: 1, us: 'translate(34 70) scale(.98)', st: { mode: 'fill', key: null, ink: '#2a2440', gold: '#ffc766', off: '#2b3557', cloud: '#7a5a74', smoke: '#b58a86', snow: '#f7f0e2', wake: '#ffd9a0', hull: '#e0564e', cabin: '#f3dfc0', gull: '#2e2748', train: '#6d5f7c', trainline: '#ff7a5e', shade: '#1d2340' },
-      pools: [[800, 440, 620, '#ffe6c4', 1, .9], [800, 600, 330, '#fff0d4', .9, 1.2], [800, 812, 860, '#ffd29a', .5, .16], [1031, 850, 150, '#ffd9b0', .7], [790, 940, 330, '#ffc4a4', .6, .5], [380, 330, 260, '#f0cdb4', .6], [1040, 240, 170, '#ffdcb0', .7]],
+      pools: [[800, 440, 620, '#ffe6c4', 1, .9], [800, 600, 330, '#fff0d4', .9, 1.2], [800, 812, 860, '#ffd29a', .5, .16], [1031, 850, 150, '#ffd9b0', .7], [790, 940, 330, '#ffc4a4', .6, .5], [380, 330, 260, '#f0cdb4', .6], [1040, 240, 170, '#ffdcb0', .7], [175, 66, 230, '#ffffff', .6, .5]],
       glows: bank.map(([x, y, r]) => [x, y, r, '#ffbe5c', .55, .35, 1.6]).concat(railBulbs.map(([x, y]) => [x, y, 24, '#ffcf7e', .55, .3, 1.2])).concat([[800, 470, 200, '#ffcf7a', .2, .25, .6], [1040, 185, 60, '#ffbe5c', .4, .3, .7], [714, 348, 20, '#ffe0a0', .5, .2, .8]]),
       boxes: 'c', windows: [90, 0], gulls: [[290, 60, 7], [180, 150, 4]], train: [501, 592, 1008, .52, null], water: [[[606, 524], [0, 672], [-200, 722], [-200, 822], [0, 800], [300, 776], [640, 764], [960, 764], [1300, 776], [1600, 800], [1800, 822], [1800, 722], [1600, 672], [1000, 524]], 524, 822, 5], boat: [1, 'fg'], shimmer: [530, 760, 46], snow: 60
     },
@@ -210,7 +210,7 @@ window.Life = (function () {
     const o = v.o, b = o.water ? [v.x0, o.water[1], v.w, o.water[2] - o.water[1]] : [o.warp[0] - o.warp[2], o.warp[1] - o.warp[3], o.warp[2] * 2, o.warp[3] * 2], c = cnv(b[2] * v.k, b[3] * v.k), x = c.getContext('2d'), P = v.pic, fx = P.naturalWidth / 2000, fy = P.naturalHeight / 1200;
     x.drawImage(P, (b[0] + 200) * fx, (b[1] + 100) * fy, b[2] * fx, b[3] * fy, 0, 0, c.width, c.height);
     x.globalCompositeOperation = 'multiply'; const q = v.dim.width / v.w; x.drawImage(v.dim, (b[0] - v.x0) * q, (b[1] - v.y0) * q, b[2] * q, b[3] * q, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
-    v.cut = { c, b }; v.soft = null; if (o.water) { v.river = new Path2D(); o.water[0].forEach(([X, Y], i) => i ? v.river.lineTo(X, Y) : v.river.moveTo(X, Y)); v.river.closePath(); }
+    v.cut = { c, b }; v.soft = null; if (v.born == null) v.born = clock; if (o.water) { v.river = new Path2D(); o.water[0].forEach(([X, Y], i) => i ? v.river.lineTo(X, Y) : v.river.moveTo(X, Y)); v.river.closePath(); }
   }
   /* draw something that passes behind whatever the stencil covers; b is the part of the scene it needs */
   function behind(v, name, b, draw) {
@@ -232,6 +232,8 @@ window.Life = (function () {
   function paint(v, dt) {
     const x = v.x, o = v.o, st = v.st, t = clock, X0 = v.x0, X1 = v.x0 + v.w; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, v.cv.width, v.cv.height); view(v, x);
     if (o.clip) { x.save(); x.beginPath(); x.rect(X0 + o.clip, v.y0 + o.clip, v.w - o.clip * 2, v.h - o.clip * 2); x.clip(); }
+    // the moving pieces of painting are already dimmed: they take over once the dark has settled on the rest
+    const settled = v.born == null ? 0 : clamp((t - v.born - 1.9) / .9, 0, 1);
     // sky
     if (o.sky) behind(v, 'sky', [X0, v.y0, v.w, 520], q => {
       v.sky.forEach(s => { const a = Math.max(0, Math.sin(t * s.v + s.p)) ** 5; if (a < .03) return; q.globalAlpha = a; q.strokeStyle = st.snow; q.lineWidth = 1.1; const r = 3 + a * 4; q.beginPath(); q.moveTo(s.x - r, s.y); q.lineTo(s.x + r, s.y); q.moveTo(s.x, s.y - r); q.lineTo(s.x, s.y + r); q.stroke(); });
@@ -242,8 +244,8 @@ window.Life = (function () {
     if (v.flock) v.flock.forEach(f => { f.x += dt * 34; if (f.x > 2400) f.x = -500 - rnd(0, 1500); f.birds.forEach(b => gull(x, f.x + b.dx, f.y + b.dy + Math.sin(t * .5 + b.p) * 6 + Math.sin(f.x * .004) * f.dy, .8 * b.s, t * 5.2 * (Math.sin(t * .6 + b.p) > -.2 ? 1 : 0) + b.p, st.gull)); });
     if (v.smoke.length) behind(v, 'fg', [X0, 0, v.w, 640], q => v.smoke.forEach(p => puffs(q, t, p)));
     // water
-    if (v.cut && o.water) behind(v, 'fg', [X0, o.water[1], v.w, o.water[2] - o.water[1]], q => {
-      q.clip(v.river); const { c, b } = v.cut, n = Math.ceil(b[3] / 3.4), sh = c.height / n, dh = b[3] / n; for (let i = 0; i < n; i++) { const y = i * dh, d = (y + 26) / b[3], s = (Math.sin(y * .23 - t * 1.9) + Math.sin(y * .09 - t * 1.05) * .8) * o.water[3] * .55 * Math.min(1, d + .12); q.drawImage(c, 0, i * sh, c.width, sh, b[0] + s, b[1] + y, b[2], dh + .35); }
+    if (v.cut && o.water && settled) behind(v, 'fg', [X0, o.water[1], v.w, o.water[2] - o.water[1]], q => {
+      q.globalAlpha = settled; q.clip(v.river); const { c, b } = v.cut, n = Math.ceil(b[3] / 3.4), sh = c.height / n, dh = b[3] / n; for (let i = 0; i < n; i++) { const y = i * dh, d = (y + 26) / b[3], s = (Math.sin(y * .23 - t * 1.9) + Math.sin(y * .09 - t * 1.05) * .8) * o.water[3] * .55 * Math.min(1, d + .12); q.drawImage(c, 0, i * sh, c.width, sh, b[0] + s, b[1] + y, b[2], dh + .35); }
     });
     if (o.shimmer) behind(v, 'fg', [X0, o.shimmer[0], v.w, o.shimmer[1] - o.shimmer[0]], q => {
       const [a, b, n] = o.shimmer; q.fillStyle = st.gold; if (v.river) q.clip(v.river); for (let i = 0; i < n; i++) { const T = 2.6 + (i % 7) * .5, ph = t / T + i * .618, c = Math.floor(ph), f = ph - c, r1 = Math.abs(Math.sin((c + i * 13.7) * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin((c * 3 + i * 7.3) * 78.233) * 12543.123) % 1, d = r1 ** 1.4, y = a + 6 + d * (b - a - 12), sp = 120 + d * 1050, X = 800 + (r2 - .5) * sp * 1.25, w = 7 + d * 34; q.globalAlpha = Math.sin(f * Math.PI) ** 2 * (.5 - d * .2); q.fillRect(X - w / 2 + Math.sin(t * 1.5 + i) * 4, y, w, 1 + d * 1.6); }
@@ -265,8 +267,8 @@ window.Life = (function () {
     }
     // flame
     if (v.flame && !still) { const b = wob(t * 3.1, 0), c = wob(t * 4.3, 4); x.save(); x.globalAlpha = 1; x.translate(720, 184); x.transform(1 + c * .03, 0, b * .11, 1 + c * .07 + .02, 0, 0); x.translate(-720, -184); x.fillStyle = '#f2b23e'; x.fill(v.flame[0]); x.strokeStyle = st.key; x.lineWidth = 1.6; x.stroke(v.flame[0]); x.translate(720, 172); x.transform(1, 0, -b * .06, 1 + b * .1, 0, 0); x.translate(-720, -172); x.fillStyle = '#fdf0c4'; x.fill(v.flame[1]); x.restore(); }
-    if (v.cut && o.warp && !still) { const { c, b } = v.cut, n = 60, sh = c.height / n, foot = (o.warp[4] - b[1]) / b[3], tall = (o.warp[4] - o.warp[5]) / b[3]; if (!v.soft) { const s = v.soft = cnv(c.width, c.height), q = s.getContext('2d'); q.save(); q.scale(c.width / 128, c.height / 128); const g = q.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#000'); g.addColorStop(.74, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(0, 0, 128, 128); q.restore(); v.fl = cnv(c.width, c.height); v.flx = v.fl.getContext('2d'); }
-      const q = v.flx; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, c.width, c.height); const lift = 1 + wob(t * 3.7, 2) * .05; for (let i = 0; i < n; i++) { const u = clamp((foot - i / n) / tall, 0, 1.25), amp = u * u * 8 * v.k, s = (Math.sin(t * 5.2 - u * 4.4) * .6 + Math.sin(t * 8.3 - u * 7) * .3 + Math.sin(t * 2.1) * .4) * amp, yy = u ? c.height * foot - (c.height * foot - i * sh) * lift : i * sh; q.drawImage(c, 0, i * sh, c.width, sh, s, yy, c.width, sh * (u ? lift : 1) + 1); } q.globalCompositeOperation = 'destination-in'; q.drawImage(v.soft, 0, 0); x.globalAlpha = 1; x.drawImage(v.fl, b[0], b[1], b[2], b[3]); }
+    if (v.cut && o.warp && !still && settled) { const { c, b } = v.cut, n = 60, sh = c.height / n, foot = (o.warp[4] - b[1]) / b[3], tall = (o.warp[4] - o.warp[5]) / b[3]; if (!v.soft) { const s = v.soft = cnv(c.width, c.height), q = s.getContext('2d'); q.save(); q.scale(c.width / 128, c.height / 128); const g = q.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#000'); g.addColorStop(.74, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(0, 0, 128, 128); q.restore(); v.fl = cnv(c.width, c.height); v.flx = v.fl.getContext('2d'); }
+      const q = v.flx; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, c.width, c.height); const lift = 1 + wob(t * 3.7, 2) * .05; for (let i = 0; i < n; i++) { const u = clamp((foot - i / n) / tall, 0, 1.25), amp = u * u * 8 * v.k, s = (Math.sin(t * 5.2 - u * 4.4) * .6 + Math.sin(t * 8.3 - u * 7) * .3 + Math.sin(t * 2.1) * .4) * amp, yy = u ? c.height * foot - (c.height * foot - i * sh) * lift : i * sh; q.drawImage(c, 0, i * sh, c.width, sh, s, yy, c.width, sh * (u ? lift : 1) + 1); } q.globalCompositeOperation = 'destination-in'; q.drawImage(v.soft, 0, 0); x.globalAlpha = settled; x.drawImage(v.fl, b[0], b[1], b[2], b[3]); }
     // night outside the bedroom window
     if (o.panes) behind(v, 'panes', [588, 110, 424, 352], q => { q.beginPath(); q.rect(588, 110, 424, 352); q.clip(); flakes(v, q, dt, 0, 9, 580, 1020, 100, 466, .62); });
     // all the small lights, breathing
@@ -291,7 +293,7 @@ window.Life = (function () {
     slow = slow * .96 + (performance.now() - a) * .04; if (slow > 17 && quality > .55 && clock > 4) { quality -= .2; slow = 6; layout(cur);}
   }
   function rest(v) { // a place nobody is looking at gives its pictures back
-    clearTimeout(v.t); if (!v.size) return; v.size = null; v.ready = false; Object.values(v.masks || {}).concat([v.pad, v.soft, v.fl, v.cut && v.cut.c, v.dim, v.cv]).forEach(c => { if (c) c.width = c.height = 1; }); v.masks = {}; v.pad = v.soft = v.fl = v.cut = null; v.dim.classList.remove('in');
+    clearTimeout(v.t); if (!v.size) return; v.size = null; v.ready = false; Object.values(v.masks || {}).concat([v.pad, v.soft, v.fl, v.cut && v.cut.c, v.dim, v.cv]).forEach(c => { if (c) c.width = c.height = 1; }); v.masks = {}; v.pad = v.soft = v.fl = v.cut = v.born = null; v.dim.classList.remove('in');
   }
   function show(key) { const old = cur; cur = views[key] || null; if (old && old !== cur) rest(old); if (!cur) return; const v = cur; clearTimeout(v.t); v.t = setTimeout(() => { if (cur !== v) return; const s = v.cam.clientWidth + 'x' + v.cam.clientHeight + v.svg.getAttribute('viewBox'); if (v.size !== s) { v.size = s; layout(v); } if (still) paint(v, 0); }, 30); }
   function lamp() { if (!cur) return; cur.dim.classList.toggle('up'); return cur.dim.classList.contains('up'); }
