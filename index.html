@@ -48,11 +48,26 @@ body.s-azul{background:#0a1436;font-family:'Cormorant Garamond',serif}
 @media (max-aspect-ratio:1/1){
   .host{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   .host::-webkit-scrollbar{display:none}
-  .host .view{height:100%;width:calc(100vh * 1.6);width:calc(100dvh * 1.6);max-width:none}
+  .host .cam{height:100%;width:calc(100vh * 1.6);width:calc(100dvh * 1.6);max-width:none}
 }
 
 
+.cam{position:relative;width:100%;height:100%;overflow:hidden}
 .view{width:100%;height:100%;display:block}
+/* the dark, and everything that moves in it (life.js) */
+.dim,.life{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.dim{mix-blend-mode:multiply;opacity:0;transition:opacity 1.6s ease}.dim.in{opacity:1}.dim.in.up{opacity:.25}
+.bit{position:absolute;overflow:visible;pointer-events:none}.bit [data-cat],.bit [data-cat] *{pointer-events:auto;cursor:pointer}
+.alive .fk,.alive .fl{display:none}
+.alive .bit-pip,.alive .bit-miaou,.alive .bit-fluffy{transform-origin:50% 96%;will-change:transform;animation:breathing 4.2s ease-in-out infinite}
+.alive .bit-pip{animation-duration:3.6s}.alive .bit-fluffy{animation-duration:5.4s;animation-name:sleeping}
+@keyframes breathing{50%{transform:scale(1.006,1.022)}}@keyframes sleeping{45%{transform:scale(1.008,1.034)}60%{transform:scale(1.008,1.032)}}
+.alive .bit-lantern{will-change:transform;animation:swing 6.4s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.6deg)}}
+.alive .tail{animation:tail 7s ease-in-out infinite}.alive .bit-miaou .tail{animation-duration:5s}
+@keyframes tail{0%,46%,100%{transform:rotate(0)}54%{transform:rotate(9deg)}62%{transform:rotate(-7deg)}70%{transform:rotate(8deg)}80%{transform:rotate(-3deg)}}
+.cam.sway{animation:afloat 9s ease-in-out infinite}
+@keyframes afloat{0%,100%{transform:scale(1.014) translateY(-.22%) rotate(-.16deg)}50%{transform:scale(1.014) translateY(.26%) rotate(.2deg)}}
 .view *{pointer-events:none}
 .view [data-cat],.view [data-cat] *{pointer-events:auto}
 .view .cat{cursor:pointer}
@@ -62,7 +77,6 @@ body.s-azul{background:#0a1436;font-family:'Cormorant Garamond',serif}
 .azul.night .fgn{opacity:1}
 .azul .gold>*{opacity:0;transition:opacity 1.8s ease}
 .azul.night .gold>*{opacity:1}
-#snow{position:fixed;inset:0;pointer-events:none}
 #nav{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:calc(100% - 16px)}
 .pill{display:flex;gap:2px;padding:4px;border-radius:999px;white-space:nowrap;background:var(--ui-bg);color:var(--ui-ink);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ui-ink) 35%,transparent),0 6px 18px rgba(0,0,0,.25);overflow-x:auto;max-width:100%}
 .pill button{padding:5px 14px;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:16px;min-height:38px}
@@ -94,7 +108,6 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 
 <div id="stage"></div>
 <div class="swipe" id="swipe" aria-hidden="true">← swipe to look around →</div>
-<canvas id="snow" aria-hidden="true"></canvas>
 <nav id="nav" aria-label="Places and styles"><div class="pill" id="places"></div><div class="pill" id="styles"></div></nav>
 
 <style>
@@ -344,7 +357,8 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 </style>
 <script src="lib/rough.js"></script>
 <script src="lib/tone.js"></script>
-<script src="scene.js?v=c09788b0"></script>
+<script src="scene.js?v=11133d13"></script>
+<script src="life.js?v=f99bcd20"></script>
 <script src="music.js?v=03641a31"></script>
 <script>
 {
@@ -384,7 +398,8 @@ function show(p, st) {
   $$('.host').forEach(h => h.classList.remove('on'));
   if (!built[key]) {
     const host = document.createElement('div'); host.className = 'host'; host.id = 'h-' + key; $('#stage').appendChild(host);
-    const res = Scene.render(place, style, host), svg = res.svg;
+    const cam = document.createElement('div'); cam.className = 'cam'; host.appendChild(cam);
+    const res = Scene.render(place, style, cam), svg = res.svg;
     svg.addEventListener('click', onScene);
     const [x, y] = res.jb, NS = 'http://www.w3.org/2000/svg';
     const halo = document.createElementNS(NS, 'circle');
@@ -392,18 +407,18 @@ function show(p, st) {
     const jbg = svg.querySelector('[data-cat=jukebox]'); if (jbg) jbg.after(halo);
     const notes = document.createElementNS(NS, 'g'); notes.setAttribute('class', 'jbnotes'); notes.setAttribute('pointer-events', 'none');
     [['♪', -14, 0, 26], ['♫', 6, -8, 22], ['♪', 22, 4, 20]].forEach(([c, dx, dy, fs]) => { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x + dx); t.setAttribute('y', y + dy); t.setAttribute('font-size', fs); t.setAttribute('fill', 'var(--ui-acc)'); t.setAttribute('style', 'paint-order:stroke;stroke:var(--ui-bg);stroke-width:3px'); t.textContent = c; notes.appendChild(t); });
-    svg.appendChild(notes);
+    svg.appendChild(notes); Life.mount(key, cam, svg, svg._S, onScene);
     built[key] = svg;
   }
   const hostEl = $('#h-' + key); hostEl.classList.add('on');
-  Scene.fit(built[key]);
+  Scene.fit(built[key]); Life.show(key);
   requestAnimationFrame(() => { if (hostEl.scrollWidth > hostEl.clientWidth + 4 && !hostEl.dataset.centred) { hostEl.scrollLeft = hostEl.scrollWidth * (({ 'chicago-riso': .513, 'easton-sketch': .544 })[key] || PLACES[place].focus) - hostEl.clientWidth / 2; hostEl.dataset.centred = 1; if (!swiped) { if (entered) showSwipe(); else pendingSwipe = true; } } });
   if (key === 'lisbon-azul') { const v = built[key]; v.classList.remove('night'); setTimeout(() => v.classList.add('night'), 900); }
   navUI(); renderTracks();
   const h = '#' + key; if (location.hash !== h) history.replaceState(null, '', h);
 }
 let swiped = false, entered = false, pendingSwipe = false;
-let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => built[place + '-' + style] && Scene.fit(built[place + '-' + style]), 60); });
+let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => built[place + '-' + style] && (Scene.fit(built[place + '-' + style]), Life.show(place + '-' + style)), 60); });
 function showSwipe() { const h = $('#swipe'); h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3200); swiped = true; }
 $('#places').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && b.dataset.p !== place) show(b.dataset.p); });
 $('#styles').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b && b.dataset.s !== style) show(place, b.dataset.s); });
@@ -448,6 +463,7 @@ function onScene(e) {
   const g = e.target.closest('[data-cat]'); if (!g) { openJb(false); return; }
   const k = g.dataset.cat;
   if (k === 'jukebox') { openJb(true); return; }
+  if (k === 'lantern') { say('', Life.lamp() ? 'A little more light.' : 'And low again. Better.'); return; }
   const L = (LINES[place] && LINES[place][k]) || LINES[k]; if (!L) return; const line = L[(Math.random() * L.length) | 0];
   if (k === 'miaou') meow();
   const i = line.indexOf(': '); if (i > 0 && i < 12) say(line.slice(0, i), line.slice(i + 2)); else say('', line);
@@ -462,7 +478,7 @@ const COVERS = {
   tram: ['#e9b44c', '#2b2f4a', -4, 'M8 34V18q0-4 4-4h24q4 0 4 4v16zM12 19h6v6h-6zM21 19h6v6h-6zM30 19h6v6h-6zM24 14l-4-8 10-3M11 34l-2 5M37 34l2 5M4 40h40'],
 };
 const THOMAS = [
-  { key: 'sp-monoman', title: 'Meditation', by: 'Monoman', songs: [['Meditation', 'FjHGZj2IjBk', 'track/3g5WzY6ed3Ts70ipWTpxZ0', 'monoman']], cover: ['#e9d7a8', '#4a3a5c', -2, 'M30 9a13 13 0 1 0 9 20a11 11 0 0 1-9-20zM8 38q8-5 16 0t16 0MM12 43q6-4 12 0t12 0'] },
+  { key: 'sp-monoman', title: 'Meditation', by: 'Monoman', songs: [['Meditation', 'FjHGZj2IjBk', 'track/3g5WzY6ed3Ts70ipWTpxZ0', 'monoman']], cover: ['#e9d7a8', '#4a3a5c', -2, 'M30 9a13 13 0 1 0 9 20a11 11 0 0 1-9-20zM8 38q8-5 16 0t16 0M12 43q6-4 12 0t12 0'] },
   { key: 'sp-april', title: 'Your Lie in April', songs: [['an hour of piano', 'H5ohDQ-umHM', '', 'shigatsu|your lie in april|kimi no uso']], cover: ['#f0c9b8', '#5a3140', 3, 'M20 35V12l17-4v22M20 17l17-4M20 35a5 4 0 1 1-.1-1M37 30a5 4 0 1 1-.1-1M9 9q3 1 3 4q-3 0-3-4M7 22q3-1 4 2q-3 1-4-2'] },
   { key: 'sp-mayer', title: 'John Mayer', cover: ['#e2c27a', '#3a2418', -3, 'M24 17a7 7 0 1 0 .1 0M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4 4M33.5 33.5l4 4M37.5 10.5l-4 4M14.5 33.5l-4 4'],
     songs: [['New Light', '2PH7dK6SLC8', 'track/4T6FWA703h6H7zk1FoSARw'], ['Love on the Weekend', 'ZzqLtnBc1dg', 'track/0oiCeOPwm4zhwfyIpAE37y'], ['In the Blood', 'ob-jS7bqYgI', 'track/77Y57qRJBvkGCUw9qs0qMg'], ['Rosie', 'Np7A1bT3lrg', 'track/5KsLlcmWDoHUoJFzRw14wD'], ['Belief (live)', 'BiauudJxdGY', 'track/2vFYhHS8ycUITvZYownH5K'], ['Gravity (live)', 'yOYlQbNyqB8', 'track/68KdvPllp9Pug8ZG6AByFY'], ['Slow Dancing in a Burning Room (acoustic)', 'v_aNvUD4f-M', 'track/3PSMcb1gU5A8DveqU2K4z2'], ['Neon', 'eXBNx9JL-_w', 'track/7Kohy4v3KLWfUXlv9N3feB']] },
@@ -824,17 +840,6 @@ $('#letterBtn').addEventListener('click', () => { intro.classList.remove('gone')
 })();
 
 
-/* ---- snow ---- */
-const cv = $('#snow'), cx = cv.getContext('2d'); let fl = [];
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-function size() { cv.width = innerWidth; cv.height = innerHeight; fl = Array.from({ length: 90 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .6 + Math.random() * 1.8, s: .2 + Math.random() * .6, p: Math.random() * 6 })); }
-addEventListener('resize', size); size();
-const COL = { wood: 'rgba(239,231,210,.85)', sketch: 'rgba(241,235,223,.7)', azul: 'rgba(255,240,205,.8)' }, CNT = { wood: 80, sketch: 50, azul: 45 };
-(function tick() {
-  cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = COL[style];
-  for (let i = 0; i < CNT[style]; i++) { const p = fl[i]; cx.beginPath(); if (style === 'sketch') cx.fillRect(p.x, p.y, p.r * 1.3, p.r * 1.3); else cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); p.y += p.s; p.p += .01; p.x += Math.sin(p.p) * .3; if (p.y > cv.height) { p.y = -4; p.x = Math.random() * cv.width; } }
-  if (!still) requestAnimationFrame(tick);
-})();
 }
 </script>
 </body>

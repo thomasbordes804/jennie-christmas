@@ -280,9 +280,10 @@ window.Scene = (function () {
 
   /* ---- 1. shin-hanga woodblock print ---- */
   function wood(host) {
-    const S = build(), svg = baseSvg(host, 'wood');
+    const S = build(), svg = baseSvg(host, 'wood'); svg._S = S;
     svg.innerHTML = `<defs>
       <linearGradient id="w-sky" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="380"><stop offset="0" stop-color="#121a30"/><stop offset=".5" stop-color="#20325a"/><stop offset=".82" stop-color="#4b6386"/><stop offset="1" stop-color="#8c97a4"/></linearGradient>
+      <linearGradient id="w-fg" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="420"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="w-fade" maskUnits="userSpaceOnUse" x="-200" y="0" width="2000" height="420"><rect x="-200" y="0" width="2000" height="420" fill="url(#w-fg)"/></mask>
       <filter id="w-carve" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
       <filter id="w-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 -.9 .62"/></filter>
       <filter id="w-wood" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency=".0025 .09" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .07  0 0 0 0 .12  0 0 0 -.6 .55"/></filter>
@@ -321,9 +322,9 @@ window.Scene = (function () {
       else shape(s, art);
     });
     // printed snow specks, wood grain in the sky, paper grain over everything
-    const sp = el('g', { fill: '#efe7d2' }, svg);
+    const sp = el('g', { fill: '#efe7d2', class: 'fk' }, svg);
     for (let i = 0; i < 260; i++) el('circle', { cx: f(R() * 1600), cy: f(R() * 1000), r: f(.7 + R() * 1.8), opacity: f(.5 + R() * .5) }, sp);
-    el('rect', { x: -200, y: 0, width: 2000, height: 420, filter: 'url(#w-wood)', opacity: .9 }, svg);
+    { const wg = el('g', { mask: 'url(#w-fade)' }, svg); el('rect', { x: -200, y: 0, width: 2000, height: 420, filter: 'url(#w-wood)', opacity: .9 }, wg); }
     el('rect', { x: -200, y: -100, width: 2000, height: 1200, filter: 'url(#w-grain)', style: 'mix-blend-mode:multiply', opacity: .55 }, svg);
     // title slip and seal, like the cartouche on a shin-hanga print: upright letters, read top to bottom
     chrome(svg, (g, x0, y0, x1) => {
@@ -351,7 +352,7 @@ window.Scene = (function () {
     [1072, 930, 'Mr Miaou, outside at last', 28, 0, -3, 'M1070 922 C1058 914 1052 908 1044 900'], [1250, 560, 'our jukebox', 26, 1, -4, 'M1248 566 C1236 572 1222 570 1212 562'], [1450, 975, 'T. ♥', 36, 1, -6]];
   function sketch(host, o) {
     o = Object.assign({ S: null, paper: '#161514', ink: '#f1ebdf', gold: '#e1a83f', font: 'Caveat, cursive', notes: LISBON_NOTES, cls: 'sketch', label: null, grid: false }, o || {});
-    const S = o.S || build(), svg = baseSvg(host, o.cls, o.label), P = o.paper;
+    const S = o.S || build(), svg = baseSvg(host, o.cls, o.label), P = o.paper; svg._S = S;
     svg.innerHTML = `<defs>
       <filter id="k-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.1 .62"/></filter>
       <filter id="k-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
@@ -469,7 +470,7 @@ window.Scene = (function () {
 
   /* ---- 3. azulejo panel that turns to night ---- */
   function azul(host) {
-    const S = build(), svg = baseSvg(host, 'azul');
+    const S = build(), svg = baseSvg(host, 'azul'); svg._S = S;
     const Cb = '#1f4296', K = '#132a6b', O = '#d39a2b', Gz = '#f3f0e7', AU = '#f1b544';
     svg.innerHTML = `<defs>
       <filter id="a-brush" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="3" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.55" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
@@ -871,13 +872,15 @@ window.Scene = (function () {
     A('wire', 'M520 84 Q800 150 1080 84', 'line', { stroke: 1, w: 1.4 });
     for (let i = 1; i < 14; i++) { const t = i / 14, x = 520 + 560 * t, y = 84 + 4 * 66 * t * (1 - t) * 1; A('glow', ell(x, y + 6, 16, 16), 'glow', { cx: x, cy: y + 6, r: 18 }); A('bulb', ell(x, y + 6, 4, 5), 'light'); }
     // wall shelf: manga, a plant, a photo
-    A('lanternstring', 'M262 -20 V116', 'line', { stroke: 1, w: 1.6 });
     A('glow', ell(262, 160, 90, 90), 'glow', { cx: 262, cy: 160, r: 95 });
-    A('vlcap', rect(250, 114, 24, 8), 'wood', { shade: .9 });
-    A('vlantern', 'M246 122 C214 136 210 178 246 198 L278 198 C314 178 310 136 278 122 Z', 'red');
-    A('vlrib', 'M262 122 V198 M252 123 C240 145 240 175 252 197 M272 123 C284 145 284 175 272 197', 'light', { stroke: 1, w: 1.3, op: .7 });
-    A('vlcap', rect(250, 198, 24, 7), 'wood', { shade: .9 });
-    A('vltassel', 'M262 205 V214 M257 214 L256 238 M262 214 V240 M267 214 L268 238', 'red', { stroke: 1, w: 2.2 });
+    S.push({ group: 'lantern', items: [
+      { role: 'lanternstring', k: 'line', d: 'M262 -20 V116', stroke: 1, w: 1.6 },
+      { role: 'vlcap', k: 'wood', shade: .9, d: rect(250, 114, 24, 8) },
+      { role: 'vlantern', k: 'red', d: 'M246 122 C214 136 210 178 246 198 L278 198 C314 178 310 136 278 122 Z' },
+      { role: 'vlrib', k: 'light', d: 'M262 122 V198 M252 123 C240 145 240 175 252 197 M272 123 C284 145 284 175 272 197', stroke: 1, w: 1.3, op: .7 },
+      { role: 'vlcap', k: 'wood', shade: .9, d: rect(250, 198, 24, 7) },
+      { role: 'vltassel', k: 'red', d: 'M262 205 V214 M257 214 L256 238 M262 214 V240 M267 214 L268 238', stroke: 1, w: 2.2 }
+    ] });
     A('shelf', rect(140, 330, 360, 12), 'wood');
     const SP = ['red', 'green', 'pale', 'mid', 'red', 'pale', 'green', 'red', 'mid', 'pale', 'red'];
     SP.forEach((k, i) => A('spine', rect(160 + i * 15, 262 + (i % 3) * 6, 13, 68 - (i % 3) * 6), k, { shade: .3 }));
@@ -985,7 +988,7 @@ window.Scene = (function () {
 
   /* ---- a flat, print-like renderer with themes ---- */
   function flat(host, scene, T) {
-    const svg = baseSvg(host, T.cls, scene.label);
+    const svg = baseSvg(host, T.cls, scene.label); svg._S = scene.S;
     svg.innerHTML = `<defs>${T.defs || ''}
       <filter id="${T.cls}-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="${T.blur || 16}"/></filter>
       <filter id="${T.cls}-carve" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="${T.carveFreq || .05}" numOctaves="2" seed="6"/><feDisplacementMap in="SourceGraphic" scale="${T.carve || 0}"/></filter>
@@ -1014,10 +1017,10 @@ window.Scene = (function () {
       }
       if (s.stroke) { el('path', { d: s.d, fill: 'none', stroke: col(s), 'stroke-width': s.w || 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: s.op, transform: s.t }, g); return; }
       const small = s.role === 'window' || s.role === 'star' || s.role === 'bulb' || s.role === 'flake';
-      el('path', { d: s.d, fill: col(s), opacity: s.op, 'fill-opacity': T.alpha && s.k !== 'light' && s.k !== 'sky' ? T.alpha : null, filter: T.shadow && !small && s.k !== 'sky' && s.role !== 'wall' && s.role !== 'floor' ? 'url(#paper-sh)' : null, transform: (T.offset && !small ? 'translate(1.5 1) ' : '') + (s.t || '') || null }, g);
+      el('path', { class: s.role === 'flake' ? 'fk' : /^flame/.test(s.role) ? 'fl' : null, d: s.d, fill: col(s), opacity: s.op, 'fill-opacity': T.alpha && s.k !== 'light' && s.k !== 'sky' ? T.alpha : null, filter: T.shadow && !small && s.k !== 'sky' && s.role !== 'wall' && s.role !== 'floor' ? 'url(#paper-sh)' : null, transform: (T.offset && !small ? 'translate(1.5 1) ' : '') + (s.t || '') || null }, g);
       if (T.lightGlow && s.k === 'light' && (s.big || s.role === 'bulb' || s.role === 'lamplight')) el('path', { d: s.d, fill: col(s), opacity: .55, filter: `url(#${T.cls}-blur)`, transform: s.t }, g);
       if (T.key && !NOKEY.has(s.k) && !(small && !T.keySmall)) el('path', { d: s.d, fill: 'none', stroke: T.key, 'stroke-width': T.kw ? T.kw(s) : 1.4, 'stroke-linejoin': 'round', opacity: T.keyOp, transform: s.t }, g);
-      else if (T.key && s.k === 'light' && (s.big || s.shop)) el('path', { d: s.d, fill: 'none', stroke: T.key, 'stroke-width': 1.6, transform: s.t }, g);
+      else if (T.key && s.k === 'light' && (s.big || s.shop)) el('path', { class: s.role === 'flame' ? 'fl' : null, d: s.d, fill: 'none', stroke: T.key, 'stroke-width': 1.6, transform: s.t }, g);
     }
     scene.S.forEach(s => {
       if (s.group) { const g = el('g', { 'data-cat': s.group, class: s.group === 'us' ? '' : 'cat', transform: s.tf }, art); s.items.forEach(it => shape(it, g)); }
@@ -1109,8 +1112,6 @@ window.Scene = (function () {
       src: 'art/chicago-riso.webp?v=40e9e969', bg: '#2a3f63', jb: [1031, 800],
       label: 'Sunset on the Chicago River from a tour boat, printed in three inks: Marina City, the AMA slab, the glass tower and the floodlit Wrigley clock on the left, the St. Regis, Mather Tower and the domed Jewelers Building on the right, and two people on a bench under one blanket',
       hits: [['jukebox', 'M978 780H1092V915H978Z'], ['us', 'M640 560H970V900H640Z']],
-      glow: [[800, 470, 210, '#ffd27a', .22, 7]],
-      glints: [[772, 548, 9], [823, 566, 11], [790, 590, 8], [842, 540, 7], [806, 612, 10], [760, 624, 7], [936, 640, 9], [650, 668, 8]],
       draw(g, x0, y0, x1) {
         if (x1 - x0 < 1280) return; // no room beside the menu
         const F = { 'font-family': "Caprasimo, 'IM Fell English', serif" }, y = Math.max(74, y0 + 66), x = x0 + 58;
@@ -1121,7 +1122,6 @@ window.Scene = (function () {
       src: 'art/easton-sketchbook.webp?v=5cc949a6', bg: '#f6eede', jb: [1382, 668],
       label: 'A sketchbook page in pen and watercolour: Centre Square in Easton, Pennsylvania on a snowy night, the Peace Candle burning between two rows of lit brick shops, a cider stall, two people looking up at the flame and a grey cat in a Santa hat',
       hits: [['jukebox', 'M1345 655H1420V752H1345Z'], ['us', 'M795 670H1062V1000H795Z'], ['miaou', 'M1075 830H1200V975H1075Z'], ['pip', 'M248 390H298V452H248Z']],
-      glow: [[740, 196, 200, '#ffc861', .34, 3.1], [740, 205, 70, '#fff1c4', .5, 1.9]],
       draw(g, x0, y0, x1, y1) {
         const F = { 'font-family': 'Caveat, cursive', fill: '#2b2421' }, x = Math.max(40, x0 + 30);
         txt(g, 228, 838, 'hot cider', { ...F, 'font-size': 31, 'font-weight': 700, 'text-anchor': 'middle', transform: 'rotate(-1.5 228 838)' });
@@ -1165,5 +1165,7 @@ window.Scene = (function () {
     (svg._chrome || []).forEach(fn => fn(x0, y0, x0 + w, y0 + h));
   }
 
-  return { render, fit, ART: Object.values(PAINTED).map(o => o.src) };
+  // where the street of a row of houses runs, for the tram
+  const street = (x, d) => { const r0 = ridge(x) + 40 + 48 * bump(x); return r0 + (800 - r0) * Math.pow(d, 1.25); };
+  return { render, fit, street, coupleBack, ART: Object.values(PAINTED).map(o => o.src) };
 })();
