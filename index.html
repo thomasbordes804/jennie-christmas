@@ -59,6 +59,19 @@ body.s-azul{background:#0a1436;font-family:'Cormorant Garamond',serif}
 .dim{mix-blend-mode:multiply;opacity:0;transition:opacity 1.6s ease}.dim.in{opacity:1}.dim.in.up{opacity:.25}
 .bit{position:absolute;overflow:visible;pointer-events:none}.bit [data-cat],.bit [data-cat] *{pointer-events:auto;cursor:pointer}
 .alive .fk,.alive .fl{display:none}
+.pane{position:absolute;overflow:hidden;pointer-events:none}.stroll{position:absolute;left:0;top:0;will-change:transform}
+.view [data-cat$=walk]{display:none}
+.stroll .bit{transition:opacity .4s}.bit-pipwalk,.bit-miaouwalk{opacity:0;visibility:hidden}.stroll.going .bit-pip,.stroll.going .bit-miaou{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}.stroll.going .bit-pipwalk,.stroll.going .bit-miaouwalk{opacity:1;visibility:visible}
+.film{position:absolute;background-size:900% 100%;background-repeat:no-repeat;background-position:0 0;transform-origin:50% 92%;pointer-events:none}.alive .paper:not(.going) .film{animation:breathing 4.2s ease-in-out infinite}
+.word{position:absolute;transform:translate(-50%,0) rotate(-4deg);color:#fbf1da;font-family:Gaegu,Caveat,cursive;font-weight:700;line-height:1;white-space:nowrap;text-shadow:0 0 3px rgba(20,18,30,.8),0 1px 2px rgba(20,18,30,.7);pointer-events:none;opacity:0;animation:word 3.5s ease-out both}
+@keyframes word{0%{opacity:0;transform:translate(-50%,6px) rotate(-4deg)}14%,58%{opacity:.88}100%{opacity:0;transform:translate(-50%,-16px) rotate(-2deg)}}
+.limb{animation:none}.stroll-pip{--step:1.75s}.stroll-miaou{--step:2.2s}
+.going .leg-a,.going .leg-b,.going .leg-a2,.going .leg-b2,.going .wtail,.going .nod{animation:stride var(--step) ease-in-out infinite}
+.going .leg-b,.going .leg-b2{animation-delay:calc(var(--step) * -.5)}.going .wtail{animation-name:sway;animation-duration:calc(var(--step) * 1.3)}.going .nod{animation-name:nod;animation-duration:calc(var(--step) * .5)}
+@keyframes stride{0%,100%{transform:rotate(-21deg)}50%{transform:rotate(21deg)}}@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}@keyframes nod{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(2deg)}}
+.alive .bit-fluffy .look{animation:look 41s ease-in-out infinite}.alive .bit-fluffy .wag{animation:wag 41s ease-in-out infinite}
+@keyframes look{0%,58%,79%,100%{transform:rotate(0)}61%,66%{transform:rotate(-13deg) translate(-3px,-7px)}69%,75%{transform:rotate(-8deg) translate(2px,-7px)}}
+@keyframes wag{0%,60%,76%,100%{transform:rotate(0)}62%{transform:rotate(9deg)}64%{transform:rotate(-4deg)}66%{transform:rotate(9deg)}68%{transform:rotate(-4deg)}70%{transform:rotate(9deg)}72%{transform:rotate(-3deg)}}
 .alive .bit-pip,.alive .bit-miaou,.alive .bit-fluffy{transform-origin:50% 96%;will-change:transform;animation:breathing 4.2s ease-in-out infinite}
 .alive .bit-pip{animation-duration:3.6s}.alive .bit-fluffy{animation-duration:5.4s;animation-name:sleeping}
 @keyframes breathing{50%{transform:scale(1.006,1.022)}}@keyframes sleeping{45%{transform:scale(1.008,1.034)}60%{transform:scale(1.008,1.032)}}
@@ -104,6 +117,8 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 .view [data-cat=jukebox]{cursor:pointer}
 .view .jbhalo{opacity:0;transition:opacity .6s}
 .view [data-cat=jukebox]:hover~.jbhalo,body.is-playing .view .jbhalo{opacity:.3}
+body.calling .view .jbhalo{animation:calling 3.4s ease-in-out infinite}@keyframes calling{0%,100%{opacity:.08}50%{opacity:.75}}
+.view [data-cat=jukebox]:focus{outline:none}.view [data-cat=jukebox]:focus-visible~.jbhalo{opacity:.9}
 </style>
 
 <div id="stage"></div>
@@ -169,11 +184,11 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 .ticket .stub{width:84px;display:grid;place-items:center;font-size:19px;font-family:'Patrick Hand',Caveat,cursive;line-height:1;text-align:center;padding:8px 10px 8px 6px}
 .ticket.torn .stub{transform:translate(40px,30px) rotate(28deg);opacity:0;transition:transform .6s,opacity .6s}
 #intro.again .ticket .stub{display:none}
-#letterBtn{position:fixed;right:70px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;width:46px;height:34px;min-height:0;padding:0;border-radius:3px;background:#f4ead6;box-shadow:2px 3px 0 rgba(0,0,0,.25);transform:rotate(6deg);opacity:.85;display:none}
+#letterBtn{position:fixed;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;width:46px;height:34px;min-height:0;padding:0;border-radius:3px;background:#f4ead6;box-shadow:2px 3px 0 rgba(0,0,0,.25);transform:rotate(6deg);opacity:.85;display:none}
 #letterBtn.on{display:block}
 #letterBtn::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49%,rgba(0,0,0,.18) 50%,transparent 52%),linear-gradient(to bottom left,transparent 49%,rgba(0,0,0,.18) 50%,transparent 52%);background-size:100% 60%;background-repeat:no-repeat}
 #letterBtn::after{content:"";position:absolute;left:50%;top:48%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#b8322c}
-@media (max-width:600px){#letterBtn{right:62px;bottom:calc(16px + env(safe-area-inset-bottom))}.letter{padding:30px 24px 0}.tfoot{margin:0 -24px}}
+@media (max-width:600px){#letterBtn{right:14px;bottom:calc(16px + env(safe-area-inset-bottom))}.letter{padding:30px 24px 0}.tfoot{margin:0 -24px}}
 @media (max-height:500px){#toast{top:54px}.letter{font-size:19px;line-height:1.3;padding-top:26px}.peek{display:none}.hint{bottom:10px;font-size:19px}}
 @media (prefers-reduced-motion:reduce){.env,.flap,.lpaper,.envwrap,.letter{transition:none!important}}
 </style>
@@ -212,10 +227,6 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 </div>
 
 <style>
-#jbBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;background:radial-gradient(circle,#e9b44c 0 22%,#1a1715 23% 25%,transparent 26%),repeating-radial-gradient(circle,#1d1a18 0 1.4px,#2c2724 1.4px 2.8px);box-shadow:2px 3px 0 rgba(0,0,0,.25);transform:rotate(-8deg);opacity:.85}
-#jbBtn:hover{opacity:1}
-#jbBtn.playing{animation:spin 4s linear infinite}
-#jbBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @keyframes spin{to{transform:rotate(360deg)}}
 #crate{position:fixed;z-index:8;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:min(640px,calc(100% - 20px));padding:10px 16px 12px;border-radius:10px;color:#3a2a1c;font:20px/1.2 Gaegu,Caveat,cursive;
   background:#e7d6b8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .18 0 0 0 -1 .55'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -284,14 +295,11 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 .hit i{flex:none;width:34px;height:34px;display:grid;place-items:center;border:2px solid #3a2a1c;border-radius:52% 48% 55% 45%/46% 55% 45% 54%;font:700 22px/1 Gaegu,cursive}
 .hit.in i{background:#a8322c;border-color:#a8322c;color:#f7ecd8;font-size:18px}
 #adder .own{position:relative;display:inline-block;padding:4px 2px;font-size:.88em;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#adder .own input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
-#spsongs .chip{display:inline-flex;align-items:stretch;flex:none;border:1.5px solid rgba(58,42,28,.45);border-radius:999px;overflow:hidden}
-#spsongs .chip button{border:0;border-radius:0}#spsongs .chip .off{padding:0 10px 0 2px;opacity:.6}#spsongs .chip[data-on]{background:#3a2a1c;border-color:#3a2a1c}#spsongs .chip[data-on] .off{color:#f3e9d6}
 
 
 </style>
 
 <button id="letterBtn" aria-label="Read the letter again"></button>
-<button id="jbBtn" aria-controls="crate" aria-expanded="false"><span>Jukebox</span></button>
 <div id="crate" role="dialog" aria-label="Records">
   <div class="chead"><span class="now" id="now">pick a record, any record</span>
     <button class="hand" id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path id="ppIcon" d="M8 5v14l11-7z"/></svg></button>
@@ -331,7 +339,6 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
   #styles{transform:none}
   #styles button{font-size:13px;min-height:30px;padding:3px 9px}
   #toast{top:calc(96px + env(safe-area-inset-top));font-size:17px}
-  #jbBtn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:44px;height:44px;min-height:44px}
 }
 @media (max-height:520px) and (min-aspect-ratio:1/1){
   #nav{flex-direction:row;top:6px}
@@ -356,10 +363,8 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 }
 </style>
 <script src="lib/rough.js"></script>
-<script src="lib/tone.js"></script>
-<script src="scene.js?v=11133d13"></script>
-<script src="life.js?v=7ef90f9a"></script>
-<script src="music.js?v=03641a31"></script>
+<script src="scene.js?v=14f68f8d"></script>
+<script src="life.js?v=acb66fd6"></script>
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -370,7 +375,7 @@ const PLACES = {
   home: { focus: .52, name: 'Home', styles: [['paper', 'Paper cut'], ['water', 'Watercolour']], intro: 'Everyone is home tonight. Sound on.', thing: 'the record player by the lamp' }
 };
 const LEGACY = { '#woodblock': ['lisbon', 'wood'], '#sketchbook': ['lisbon', 'sketch'], '#azulejo': ['lisbon', 'azul'] };
-const opening = () => tape.has('sp-monoman/0') || spt.on ? 'sp-monoman' : 'tram'; // Monoman once her Spotify or T.'s tape is in, our own little piece until then
+const opening = () => tape.has('sp-monoman/0') || spt.on ? 'sp-monoman' : null; // Monoman once her Spotify or T.'s tape is in; a quiet room until then
 const NUM = ['一', '二', '三', '四', '五', '六'];
 const ICON = {
   tram: 'M5 5h14v11H5zM5 10h14M9 19l-1 2M15 19l1 2M12 5V2M9 2h6M7 16v3M17 16v3',
@@ -393,18 +398,19 @@ function navUI() {
 }
 function show(p, st) {
   place = p; style = st || PLACES[p].styles[0][0];
-  document.body.className = 's-' + style + ' p-' + place + (document.body.classList.contains('is-playing') ? ' is-playing' : '');
+  document.body.className = 's-' + style + ' p-' + place + ['is-playing', 'calling'].filter(c => document.body.classList.contains(c)).map(c => ' ' + c).join('');
   const key = place + '-' + style;
   $$('.host').forEach(h => h.classList.remove('on'));
   if (!built[key]) {
-    const host = document.createElement('div'); host.className = 'host'; host.id = 'h-' + key; $('#stage').appendChild(host);
+    const host = document.createElement('div'); host.className = 'host on'; // on screen before anything in it is measured
+    host.id = 'h-' + key; $('#stage').appendChild(host);
     const cam = document.createElement('div'); cam.className = 'cam'; host.appendChild(cam);
     const res = Scene.render(place, style, cam), svg = res.svg;
     svg.addEventListener('click', onScene);
     const [x, y] = res.jb, NS = 'http://www.w3.org/2000/svg';
     const halo = document.createElementNS(NS, 'circle');
     Object.entries({ cx: x, cy: y + 30, r: 60, class: 'jbhalo', fill: '#ffd38a', style: 'filter:blur(18px);pointer-events:none' }).forEach(([k, v]) => halo.setAttribute(k, v));
-    const jbg = svg.querySelector('[data-cat=jukebox]'); if (jbg) jbg.after(halo);
+    const jbg = svg.querySelector('[data-cat=jukebox]'); if (jbg) { jbg.after(halo); Object.entries({ role: 'button', tabindex: 0, 'aria-label': 'Open the records' }).forEach(([k, v]) => jbg.setAttribute(k, v)); jbg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openJb(true); } }); }
     const notes = document.createElementNS(NS, 'g'); notes.setAttribute('class', 'jbnotes'); notes.setAttribute('pointer-events', 'none');
     [['♪', -14, 0, 26], ['♫', 6, -8, 22], ['♪', 22, 4, 20]].forEach(([c, dx, dy, fs]) => { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x + dx); t.setAttribute('y', y + dy); t.setAttribute('font-size', fs); t.setAttribute('fill', 'var(--ui-acc)'); t.setAttribute('style', 'paint-order:stroke;stroke:var(--ui-bg);stroke-width:3px'); t.textContent = c; notes.appendChild(t); });
     svg.appendChild(notes); Life.mount(key, cam, svg, svg._S, onScene);
@@ -443,29 +449,40 @@ const LINES = {
   treats: ['Pip: A crumble cookie and an iced latte. She has excellent taste.', 'Mr Miaou: Is the cookie for me? It looks for me.'],
   us: ['Pip: They have been "leaving in five minutes" for an hour.', 'Pip: The last tram left. Nobody seems worried.', 'Fluffy: They do this every time.'],
   chicago: { us: ['Thomas: One more bridge, then hot chocolate.', 'Jennie: Look, the clock tower is all lit up.', 'Guide: ...and on your left, two people who are very cold and very happy.'] },
-  easton: { miaou: ['Mr Miaou: MIAOU. The snow is COLD. I regret nothing.', 'Mr Miaou: I followed the cider smell. Then I followed you.'],
-    pip: ['Pip: You found me. The warmest window on the square, obviously.', 'Pip: I can see everything from here. Mr Miaou forgot his boots.'],
+  easton: { fluffy: ['Fluffy: (snow on his nose. Did not notice.)', 'Fluffy: Wake me when there are cookies.', 'Fluffy: This is a good spot. We live here now.'], miaou: ['Mr Miaou: MIAOU. The snow is COLD. I regret nothing.', 'Mr Miaou: I followed the cider smell. Then I followed you.'],
+    pip: ['Pip: You found me. The warmest window on the square, obviously.', 'Pip: I can see everything from here. Mr Miaou forgot his boots.', 'Pip: The carolers are slightly flat. I said nothing.'],
     us: ['Jennie: It really is a giant candle.', 'Thomas: Make a wish. It is basically a birthday candle.', 'Thomas: Hot cider first, then the market?'] },
   home: { us: ['Jennie: (humming along with her eyes closed)', 'Thomas: One more chapter. Just one.', 'Thomas: This page is so good. Do not spoil it.'],
     miaou: ['Mr Miaou: Fine. FINE. I will stay inside. For tonight.', 'Mr Miaou: MIAOU. (it means: more blanket please)'],
     pip: ['Pip: Watching the snow. Do not disturb.', 'Pip: The windowsill is mine. Everybody knows this.'],
     fluffy: ['Fluffy: (snoring, very gently)', 'Fluffy has claimed the rug. Forever.'] }
 };
-function meow() {
-  try { const ctx = Tone.context.rawContext, t = ctx.currentTime, o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
-    o.type = 'sawtooth'; fl.type = 'bandpass'; fl.Q.value = 4;
-    o.frequency.setValueAtTime(470, t); o.frequency.linearRampToValueAtTime(800, t + .4); o.frequency.linearRampToValueAtTime(400, t + 1.1);
-    fl.frequency.setValueAtTime(900, t); fl.frequency.linearRampToValueAtTime(1900, t + .45);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + .05); g.gain.linearRampToValueAtTime(0, t + 1.1);
-    o.connect(fl).connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1.2); } catch (e) {}
+/* a cat's voice: a buzzing string through a mouth that goes m, i, a, ou */
+let ac = null;
+function voice() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} return ac; }
+addEventListener('pointerdown', voice, { passive: true });
+function meow(who, loud, ctx, at) {
+  ctx = ctx || voice(); if (!ctx || (ctx === ac && ac.state !== 'running')) return;
+  const pip = who === 'pip', t = (at == null ? ctx.currentTime : at) + .03, k = 1 + (Math.random() - .5) * .12, D = (pip ? .5 : .82) * (1 + (Math.random() - .5) * .25), f = (pip ? [610, 830, 760, 540] : [360, 545, 500, 310]).map(x => x * k);
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), vib = ctx.createOscillator(), vg = ctx.createGain(), src = ctx.createGain(), out = ctx.createGain(), far = ctx.createBiquadFilter();
+  o.type = 'sawtooth'; o2.type = 'triangle'; vib.frequency.value = 7; vg.gain.value = 5; vib.connect(vg); [o, o2].forEach(q => { vg.connect(q.frequency); q.frequency.setValueAtTime(f[0], t); q.frequency.linearRampToValueAtTime(f[1], t + D * .32); q.frequency.linearRampToValueAtTime(f[2], t + D * .6); q.frequency.exponentialRampToValueAtTime(f[3], t + D); q.connect(src); });
+  // the mouth: [time, first resonance, second resonance]
+  const M = [[0, 280, 1100], [.14, 340, 2500], [.42, 900, 1750], [.72, 620, 1050], [1, 380, 800]];
+  [[1, 5, 1], [2, 7, .55]].forEach(([n, q, a]) => { const b = ctx.createBiquadFilter(), g = ctx.createGain(); b.type = 'bandpass'; b.Q.value = q; g.gain.value = a; M.forEach(([u, ...F], i) => b.frequency[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](F[n - 1] * (pip ? 1.22 : 1), t + D * u)); src.connect(b).connect(g).connect(far); });
+  far.type = 'lowpass'; far.frequency.value = loud ? 5200 : 2600; far.connect(out);
+  const V = loud ? .5 : .075; out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(V * .35, t + D * .1); out.gain.linearRampToValueAtTime(V, t + D * .36); out.gain.linearRampToValueAtTime(V * .6, t + D * .75); out.gain.linearRampToValueAtTime(0, t + D); out.connect(ctx.destination);
+  const echo = ctx.createDelay(), eg = ctx.createGain(); echo.delayTime.value = .13; eg.gain.value = .22; out.connect(echo).connect(eg).connect(ctx.destination);
+  [o, o2, vib].forEach(q => { q.start(t); q.stop(t + D + .05); });
 }
+/* now and then, from somewhere in the picture */
+(function murmur() { setTimeout(() => { if (entered && !document.hidden) { const who = Life.murmur && Life.murmur(); if (who) meow(who, false); } murmur(); }, 45000 + Math.random() * 45000); })();
 function onScene(e) {
   const g = e.target.closest('[data-cat]'); if (!g) { openJb(false); return; }
   const k = g.dataset.cat;
   if (k === 'jukebox') { openJb(true); return; }
   if (k === 'lantern') { say('', Life.lamp() ? 'A little more light.' : 'And low again. Better.'); return; }
   const L = (LINES[place] && LINES[place][k]) || LINES[k]; if (!L) return; const line = L[(Math.random() * L.length) | 0];
-  if (k === 'miaou') meow();
+  if (k === 'miaou') meow('miaou', true); if (k === 'pip') meow('pip', false);
   const i = line.indexOf(': '); if (i > 0 && i < 12) say(line.slice(0, i), line.slice(i + 2)); else say('', line);
 }
 
@@ -474,12 +491,11 @@ const jb = $('#crate'), aud = $('#aud');
 let mine = [], cur = null, playing = false, url = null;
 const tape = new Map(); let busy = false;
 const TAPE_IN = '<input type="file" accept=".zip,application/zip,audio/*,.mp3,.m4a" multiple aria-label="Put in the tape Thomas sent you">';
-const COVERS = {
-  tram: ['#e9b44c', '#2b2f4a', -4, 'M8 34V18q0-4 4-4h24q4 0 4 4v16zM12 19h6v6h-6zM21 19h6v6h-6zM30 19h6v6h-6zM24 14l-4-8 10-3M11 34l-2 5M37 34l2 5M4 40h40'],
-};
+const COVERS = {};
 const THOMAS = [
   { key: 'sp-monoman', title: 'Meditation', by: 'Monoman', songs: [['Meditation', 'FjHGZj2IjBk', 'track/3g5WzY6ed3Ts70ipWTpxZ0', 'monoman']], cover: ['#e9d7a8', '#4a3a5c', -2, 'M30 9a13 13 0 1 0 9 20a11 11 0 0 1-9-20zM8 38q8-5 16 0t16 0M12 43q6-4 12 0t12 0'] },
-  { key: 'sp-april', title: 'Your Lie in April', songs: [['an hour of piano', 'H5ohDQ-umHM', '', 'shigatsu|your lie in april|kimi no uso']], cover: ['#f0c9b8', '#5a3140', 3, 'M20 35V12l17-4v22M20 17l17-4M20 35a5 4 0 1 1-.1-1M37 30a5 4 0 1 1-.1-1M9 9q3 1 3 4q-3 0-3-4M7 22q3-1 4 2q-3 1-4-2'] },
+  { key: 'sp-april', title: 'Your Lie in April', songs: [['Watashi no Uso', '', 'track/5xrDSm4jvXMwiCEAZDutgi', '#'], ['Watashi no Uso (piano)', '', 'track/3yeGPTnrbeiZhGnewwub9B', '#'], ['Again', '', 'track/2ZDodeVIhFnNg6uXkrLfnj', '#'], ['Like a Little Brother (piano)', '', 'track/4wqdDc8vgvn9onXBozlHXq', '#'], ['You Are in the Spring', '', 'track/5vkJWNVyzZgvvcbWeAlnP9', '#'], ["You're Here", '', 'track/24ncpz5CbVxNYkavcY1i9E', '#'], ['Friend A, My Accompanist', '', 'track/3XixsqKoeCsO8PATo6wAKU', '#'], ['Hikaru Nara', '', 'track/2cwvwUyyjjFsv55EywX9Zo', '#'], ['Kirameki', '', 'track/58dsXyvjcXncQpqWQEw4Hd', '#'], ['Nanairo Symphony', '', 'track/4KxLGJuukrM9ClQJzFNygB', '#'], ['Orange', '', 'track/1DdcGEM8MuJoGYBrmoouSI', '#'],
+    ['an hour of piano', '', '', 'shigatsu|your lie in april|kimi no uso']], cover: ['#f0c9b8', '#5a3140', 3, 'M20 35V12l17-4v22M20 17l17-4M20 35a5 4 0 1 1-.1-1M37 30a5 4 0 1 1-.1-1M9 9q3 1 3 4q-3 0-3-4M7 22q3-1 4 2q-3 1-4-2'] },
   { key: 'sp-mayer', title: 'John Mayer', cover: ['#e2c27a', '#3a2418', -3, 'M24 17a7 7 0 1 0 .1 0M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4 4M33.5 33.5l4 4M37.5 10.5l-4 4M14.5 33.5l-4 4'],
     songs: [['New Light', '2PH7dK6SLC8', 'track/4T6FWA703h6H7zk1FoSARw'], ['Love on the Weekend', 'ZzqLtnBc1dg', 'track/0oiCeOPwm4zhwfyIpAE37y'], ['In the Blood', 'ob-jS7bqYgI', 'track/77Y57qRJBvkGCUw9qs0qMg'], ['Rosie', 'Np7A1bT3lrg', 'track/5KsLlcmWDoHUoJFzRw14wD'], ['Belief (live)', 'BiauudJxdGY', 'track/2vFYhHS8ycUITvZYownH5K'], ['Gravity (live)', 'yOYlQbNyqB8', 'track/68KdvPllp9Pug8ZG6AByFY'], ['Slow Dancing in a Burning Room (acoustic)', 'v_aNvUD4f-M', 'track/3PSMcb1gU5A8DveqU2K4z2'], ['Neon', 'eXBNx9JL-_w', 'track/7Kohy4v3KLWfUXlv9N3feB']] },
   { key: 'sp-misch', title: 'Tom Misch', cover: ['#e8a07a', '#2b2420', 3, 'M24 5v6M20 11h8M21 11l-5 28M27 11l5 28M18 27h12M12 39h24M19 39a5 6 0 0 1 10 0'],
@@ -493,11 +509,12 @@ const THOMAS = [
 ];
 THOMAS.forEach(t => { COVERS[t.key] = t.cover; });
 COVERS['sp-ours'] = ['#c9473f', '#f7ecd8', -2, 'M24 39S8 29 8 18.5A8 8 0 0 1 24 15a8 8 0 0 1 16 3.5C40 29 24 39 24 39z'];
-const crateOrder = x => x.key === 'sp-ours' ? 0 : x.set ? 1 : x.key === 'sp-monoman' ? 2 : x.key === 'sp-april' ? 3 : x.kind === 'gen' ? 5 : x.kind === 'file' ? 6 : 4;
+const crateOrder = x => x.key === 'sp-ours' ? 0 : x.set ? 1 : x.key === 'sp-monoman' ? 2 : x.key === 'sp-april' ? 3 : x.kind === 'file' ? 6 : 4;
 /* songs either of them adds from Spotify: kept on this device, sent to the other one with a link */
 const ours = { songs: [], sets: [] };
-const items = () => Jukebox.TRACKS.map(t => ({ key: t.id, kind: 'gen', title: t.title, sub: t.sub, color: t.color }))
-  .concat(ours.songs.length ? [{ key: 'sp-ours', kind: 'rec', title: 'Our songs', color: '#c9473f', own: 1, songs: ours.songs.map(q => [q.t, '', 'track/' + q.id, '', q]) }] : [])
+// Spotify writes "Gravity - Live at the Nokia Theatre", our records say "Gravity (live)"
+const tidy = t => { t = String(t); const live = / [-–] .*\blive\b|[([][^)\]]*\blive\b/i.test(t), ac = / [-–] .*\bacoustic\b|[([][^)\]]*\bacoustic\b/i.test(t), c = t.replace(/\s*[([](feat|ft|with|from|live|acoustic|remaster)[^)\]]*[)\]]/gi, '').replace(/ [-–] (?=.*\b(live|acoustic|remaster(ed)?|version|edit|mix|from|soundtrack|mono|stereo|feat)\b).*$/i, '').trim(); return (c || t) + (c && live ? ' (live)' : c && ac ? ' (acoustic)' : ''); };
+const items = () => (ours.songs.length ? [{ key: 'sp-ours', kind: 'rec', title: 'Our songs', color: '#c9473f', own: 1, songs: ours.songs.map(q => [tidy(q.t), '', 'track/' + q.id, '', q]) }] : [])
   .concat(ours.sets.map(q => ({ key: 'set-' + q.id, kind: 'rec', title: q.t, color: '#cdbfa8', own: 1, set: q, songs: [[q.t, '', q.k + '/' + q.id]] })))
   .concat(THOMAS.map(t => ({ key: t.key, kind: 'rec', title: t.title, color: t.cover[0], songs: t.songs, by: t.by })))
   .concat(mine.map(m => ({ key: 'f' + m.id, kind: 'file', title: m.name, sub: 'one of yours', color: '#cdbfa8', blob: m.blob, id: m.id })))
@@ -514,12 +531,12 @@ function render() {
   if (spCan() && !spt.on && (spt.failed || !store.get(spt.key))) sleeves.splice(1, 0, `<button class="sleeve disc" data-splogin style="--r:2deg" aria-label="Connect Spotify"><span class="cover"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 30v-5a15 15 0 0 1 30 0v5M9 28h4q3 0 3 3v6q0 3-3 3h-1q-3 0-3-3zM39 28h-4q-3 0-3 3v6q0 3 3 3h1q3 0 3-3z"/></svg><b>connect my Spotify</b></span></button>`);
   if (!tape.size) sleeves.splice(1, 0, `<label class="sleeve cassette" style="--r:-2deg"><span class="cover"><svg viewBox="0 0 84 46" aria-hidden="true"><rect x="8" y="7" width="68" height="27" rx="3" fill="#e9d7a8"/><rect x="22" y="14" width="40" height="14" rx="7" fill="#2b2420"/><circle cx="30" cy="21" r="4.4" fill="#f3e9d6"/><circle cx="54" cy="21" r="4.4" fill="#f3e9d6"/><rect x="8" y="7" width="68" height="4" rx="2" fill="#a8322c"/></svg><b>T.'s tape</b></span>${TAPE_IN}</label>`);
   $('#sleeves').innerHTML = sleeves.join('') + `<button class="sleeve add" data-adder style="--r:3deg"><span class="cover"><b style="font-size:26px">+</b><b>add a song</b></span></button>`;
-  const rec = !!it && it.kind === 'rec', name = it ? (it.key === 'sp-ours' ? it.songs[ri][0] + (it.songs[ri][4].a ? ' · ' + it.songs[ri][4].a : '') : it.set ? (spt.track && playing ? spt.track : it.title) : rec && it.songs.length > 1 ? it.title + ' · ' + it.songs[ri][0] : it.title + (it.by ? ' · ' + it.by : '')) : '';
+  const rec = !!it && it.kind === 'rec', name = it ? (it.key === 'sp-ours' ? (it.songs[ri][4].a ? it.songs[ri][4].a.split(', ')[0] + ' · ' : '') + it.songs[ri][0] : it.set ? (spt.track && playing ? spt.track : it.title) : rec && it.songs.length > 1 ? it.title + ' · ' + it.songs[ri][0] : it.title + (it.by ? ' · ' + it.by : '')) : '';
   if (!busy) $('#now').innerHTML = !it ? 'pick a record, any record' : playing ? '♪ now playing: <b>' + esc(name) + '</b>' : rec && !paused ? '♪ <b>' + esc(name) + '</b>' : 'paused: <b>' + esc(name) + '</b>';
   jb.classList.toggle('rec', rec); jb.classList.toggle('yt', rec && source(it) === 'youtube');
   $('#ppIcon').setAttribute('d', playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z');
   $('#pp').setAttribute('aria-label', playing ? 'Pause' : 'Play');
-  $('#jbBtn').classList.toggle('playing', playing); document.body.classList.toggle('is-playing', playing);
+  document.body.classList.toggle('is-playing', playing);
 }
 /* the records from T.: from his tape when she has put it in (full songs, kept on her own device), otherwise the full songs in YouTube's player */
 let ri = 0, yt = null, ytApi = null, paused = false, skips = 0;
@@ -579,7 +596,7 @@ function spState(st) {
   const it = items().find(x => x.key === cur); if (!st || !it || it.kind !== 'rec' || source(it) !== 'spotify') return;
   const t = st.track_window.current_track, ids = [t.id, (t.linked_from || {}).id].filter(Boolean); let i = it.songs.findIndex(q => ids.includes((q[2] || '').split('track/')[1]));
   if (it.set) i = 0; else if (i < 0) i = it.songs.findIndex(q => plain(t.name).includes(plain(q[0].replace(/\(.*?\)/g, ''))));
-  const was = [playing, ri, spt.track].join(); spt.track = t.name + (t.artists && t.artists[0] ? ' · ' + t.artists[0].name : ''); playing = !st.paused; paused = st.paused; if (i >= 0) ri = i;
+  const was = [playing, ri, spt.track].join(); spt.track = (t.artists && t.artists[0] ? t.artists[0].name + ' · ' : '') + tidy(t.name); playing = !st.paused; paused = st.paused; if (i >= 0) ri = i;
   if (was !== [playing, ri, spt.track].join()) { recUI(it); render(); }
 }
 async function spPlay(it, i) {
@@ -592,17 +609,19 @@ function spQuiet() { if (spt.player && spt.on) spt.player.pause().catch(() => {}
 const ytLoad = () => ytApi || (ytApi = new Promise((res, rej) => { window.onYouTubeIframeAPIReady = res; const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = () => { ytApi = null; rej(new Error('YouTube did not load')); }; document.head.appendChild(sc); }));
 function ytStop() { if (yt && yt.stopVideo) try { yt.stopVideo(); } catch (e) {} }
 function recUI(it) {
-  $('#spsongs').innerHTML = it.songs.length > 1 ? it.songs.map(([n], i) => `<button data-sp="${i}" aria-pressed="${i === ri}">${esc(n)}</button>`).join('') : '';
-  if (it.key === 'sp-ours') $('#spsongs').innerHTML = it.songs.map(([n, , , , q], i) => `<span class="chip" ${i === ri ? 'data-on' : ''}><button data-sp="${i}" aria-pressed="${i === ri}">${esc(n)}</button><button class="off" data-unsong="${esc(q.id)}" aria-label="Take ${esc(n)} out">×</button></span>`).join('');
+  const can = it.songs.map(([, y, z], i) => y || z || tape.has(it.key + '/' + i));
+  $('#spsongs').innerHTML = it.songs.length > 1 ? it.songs.map(([n], i) => can[i] ? `<button data-sp="${i}" aria-pressed="${i === ri}">${esc(n)}</button>` : '').join('') : '';
   const b = $('#spsongs [aria-pressed=true]'); if (b) $('#spsongs').scrollLeft = b.offsetLeft - 60;
   const link = it.songs[ri][2] ? `<a target="_blank" rel="noopener" href="https://open.spotify.com/${it.songs[ri][2]}">open in Spotify</a>` : '', from = source(it);
   $('#recfoot').innerHTML = from === 'tape' ? '<span>from T.\'s tape</span><button data-eject>take the tape out</button>'
     : from === 'spotify' ? '<span>playing on Spotify</span>' + (it.set || it.songs.length > 1 ? '<button data-spnext>next song</button>' : '') + link + '<button data-spout>disconnect</button>'
     : (spCan() && !spt.on && it.songs[ri][2] ? '<button class="spin" data-splogin>play it with my Spotify</button>' : '') + (from === 'youtube' ? `<label>got T.'s tape? put it in, no more ads${TAPE_IN}</label>` : '') + link;
-  if (it.own) $('#recfoot').insertAdjacentHTML('beforeend', '<button data-share>send our songs</button>');
+  if (it.own) $('#recfoot').insertAdjacentHTML('beforeend', (it.key === 'sp-ours' ? `<button data-unsong="${esc(it.songs[ri][4].id)}">take this one out</button>` : '') + '<button data-share>send our songs</button>');
 }
 let recTry = 0;
-function recNext() { const it = items().find(x => x.key === cur); if (it && it.kind === 'rec') recPlay(it, (ri + 1) % it.songs.length); }
+const heard = (it, i) => tape.has(it.key + '/' + i) || it.songs[i][1] || (spt.on && it.songs[i][2]); // can this one play right now?
+const begin = it => Math.max(0, it.songs.findIndex((q, i) => heard(it, i)));
+function recNext() { const it = items().find(x => x.key === cur); if (!it || it.kind !== 'rec') return; const n = it.songs.length; for (let k = 1; k <= n; k++) if (heard(it, (ri + k) % n)) return recPlay(it, (ri + k) % n); }
 function ytState(e) {
   const it = items().find(x => x.key === cur); if (!it || it.kind !== 'rec' || source(it) !== 'youtube') return;
   if (e.data === 1) skips = 0;
@@ -632,25 +651,24 @@ async function recPlay(it, i) {
 }
 function playBlob(b) { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); aud.src = url; return aud.play(); }
 async function playKey(key) {
-  let it = items().find(x => x.key === key); if (!it) { it = items()[0]; key = it.key; }
+  const it = items().find(x => x.key === key); if (!it) return;
   cur = key; playing = false; paused = false; ri = 0; render();
   try {
-    if (it.kind === 'rec') { Jukebox.stop(); await recPlay(it, 0); return; }
+    if (it.kind === 'rec') { await recPlay(it, begin(it)); return; }
     ytStop(); spQuiet(); recTry++;
-    if (it.kind === 'gen') { aud.pause(); $('#now').textContent = 'putting the needle down…'; await Jukebox.start(it.key); }
-    else { Jukebox.stop(); await playBlob(it.blob); }
+    await playBlob(it.blob);
     if (cur === key) playing = true;
   } catch (e) { console.warn('jukebox', e); paused = true; }
   render();
 }
 function toggle() {
   const it = items().find(x => x.key === cur);
-  if (!it) return playKey(opening());
+  if (!it) { const k = opening(); return k ? playKey(k) : say('', spCan() ? 'Connect Spotify first, or pick a record.' : 'Pick a record.'); }
   if (it.kind === 'rec' && source(it) === 'spotify') { try { spt.player.activateElement(); } catch (e) {} playing ? spt.player.pause() : spt.player.resume(); return; }
   if (it.kind === 'rec' && !onTape(it)) { if (yt && yt.playVideo) playing ? yt.pauseVideo() : yt.playVideo(); return; }
   paused = playing;
-  if (playing) { it.kind === 'gen' ? Jukebox.pause() : aud.pause(); playing = false; }
-  else { if (it.kind === 'gen') Jukebox.resume(); else aud.play().catch(() => {}); playing = true; }
+  if (playing) { aud.pause(); playing = false; }
+  else { aud.play().catch(() => {}); playing = true; }
   render();
 }
 function step(d) { const all = items().filter(x => x.kind !== 'rec'); const i = all.findIndex(x => x.key === cur); playKey(all[(i + d + all.length) % all.length].key); }
@@ -671,8 +689,7 @@ jb.addEventListener('click', e => {
   const b = e.target.closest('.sleeve[data-k]'); if (!b) return;
   if (b.dataset.k === cur) toggle(); else playKey(b.dataset.k);
 });
-function openJb(v) { if (!v) openAdder(false); jb.classList.toggle('on', v); $('#jbBtn').setAttribute('aria-expanded', v); }
-$('#jbBtn').addEventListener('click', () => openJb(!jb.classList.contains('on')));
+function openJb(v) { if (!v) openAdder(false); jb.classList.toggle('on', v); if (v) document.body.classList.remove('calling'); }
 $('#closeJb').addEventListener('click', () => openJb(false));
 addEventListener('keydown', e => { if (e.key === 'Escape') openJb(false); });
 
@@ -719,11 +736,13 @@ function addHit(h, quiet) {
   const it = items().find(x => x.key === cur); if (it && it.key === 'sp-ours') recUI(it);
   if (spt.on && !playing) h.k === 'track' ? playOurs(h.id) : playKey('set-' + h.id);
 }
-function playOurs(id) { const it = items().find(x => x.key === 'sp-ours'), i = it ? it.songs.findIndex(q => q[4].id === id) : -1; if (i < 0) return; if (cur !== it.key) { Jukebox.stop(); aud.pause(); ytStop(); cur = it.key; } recPlay(it, i).catch(() => { paused = true; render(); }); }
+function playOurs(id) { const it = items().find(x => x.key === 'sp-ours'), i = it ? it.songs.findIndex(q => q[4].id === id) : -1; if (i < 0) return; if (cur !== it.key) { aud.pause(); ytStop(); cur = it.key; } recPlay(it, i).catch(() => { paused = true; render(); }); }
 function takeOut(id) {
   const it = items().find(x => x.key === cur), now = it && it.key === 'sp-ours' ? it.songs[ri][4].id : it && it.set ? it.set.id : null;
   ours.songs = ours.songs.filter(q => q.id !== id); ours.sets = ours.sets.filter(q => q.id !== id); keepOurs();
-  if (now === id) { spQuiet(); recTry++; playing = false; cur = null; ri = 0; } else if (it && it.key === 'sp-ours') { ri = ours.songs.findIndex(q => q.id === now); recUI(items().find(x => x.key === cur)); }
+  if (now === id && it.key === 'sp-ours' && ours.songs.length) { // on to the next one
+    const was = playing, me = items().find(x => x.key === 'sp-ours'); ri = Math.min(ri, ours.songs.length - 1); spQuiet(); playing = false; paused = true; recUI(me); if (was) recPlay(me, ri).catch(() => {});
+  } else if (now === id) { spQuiet(); recTry++; playing = false; cur = null; ri = 0; } else if (it && it.key === 'sp-ours') { ri = ours.songs.findIndex(q => q.id === now); recUI(items().find(x => x.key === cur)); }
   render(); if (jb.classList.contains('adding')) showHits();
 }
 async function shareOurs() {
@@ -750,7 +769,7 @@ async function freshen() { // fill in artists of songs that were added by link, 
 const plain = t => ' ' + t.normalize('NFD').replace(/[\u0300-\u036f'’‘`]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 function slotFor(path) {
   const p = plain(path), mineToo = THOMAS.find(t => p.includes(plain(t.by || t.title))); let best = null, len = 0;
-  (mineToo ? [mineToo] : THOMAS).forEach(t => t.songs.forEach(([n, , , words], i) => (words || n.replace(/\(.*?\)/g, '')).split('|').forEach(w => { const k = plain(w); if (p.includes(k) && k.length > len) { best = t.key + '/' + i; len = k.length; } })));
+  (mineToo ? [mineToo] : THOMAS).forEach(t => t.songs.forEach(([n, , , words], i) => (words === '#' ? '' : words || n.replace(/\(.*?\)/g, '')).split('|').forEach(w => { if (!w) return; const k = plain(w); if (p.includes(k) && k.length > len) { best = t.key + '/' + i; len = k.length; } })));
   return best;
 }
 const isAudio = n => /\.(mp3|m4a|aac|ogg|wav|flac)$/i.test(n) && !/(^|\/)(\._|__MACOSX)/.test(n);
@@ -823,8 +842,8 @@ $('#go').addEventListener('click', () => {
   if (intro.classList.contains('again')) { closeLetter(); return; }
   $('#go').classList.add('torn');
   if (!playing && !cur) playKey(opening());
-  setTimeout(() => { intro.classList.add('gone'); entered = true; Scene.ART.forEach(u => { new Image().src = u; }); $('#letterBtn').classList.add('on'); }, 650);
-  setTimeout(() => { if (!tellGift()) say('', 'Psst: tap ' + PLACES[place].thing + ' to change the music.'); if (pendingSwipe) showSwipe(); }, 2200);
+  setTimeout(() => { intro.classList.add('gone'); entered = true; document.body.classList.add('calling'); Scene.ART.forEach(u => { new Image().src = u; }); $('#letterBtn').classList.add('on'); }, 650);
+  setTimeout(() => { if (!tellGift()) say('', 'Psst: tap ' + PLACES[place].thing + (playing ? ' to change the music.' : ' for our songs.')); if (pendingSwipe) showSwipe(); }, 2200);
 });
 function closeLetter() { intro.classList.add('gone'); setTimeout(() => intro.classList.remove('again', 'reading'), 1100); }
 $('#closeLetter').addEventListener('click', closeLetter);

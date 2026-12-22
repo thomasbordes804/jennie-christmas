@@ -48,6 +48,32 @@ window.Scene = (function () {
       { role: 'skin', d: 'M664 700 C658 708 660 718 670 720 C680 721 686 714 686 708 Z' }
     ];
   }
+  // draws a figure; parts that move (a leg, a tail, a head) get a group of their own, hinged where they join the body
+  function kit(items, g, shape) {
+    let h = null, name = '';
+    items.forEach(it => { if (!it.limb) { h = null; name = ''; shape(it, g); return; } if (it.limb[0] !== name) { name = it.limb[0]; h = el('g', { class: 'limb ' + name, style: `transform-origin:${f(it.limb[1])}px ${f(it.limb[2])}px` }, g); } shape(it, h); });
+  }
+  // a cat out for a walk, seen from the side, feet at 0,0, walking to the right
+  function walkItems(who) {
+    const big = who === 'miaou', k = big ? 1.42 : 1, R0 = big ? 'miaou' : 'pip', LN = big ? 'stripe' : 'pipstripe', belly = big ? 7 : 0;
+    const P = d => d.replace(/-?(\d+\.?\d*|\.\d+)/g, n => f(n * k)), E = (x, y, a, b) => ell(x * k, y * k, a * k, b * k), hinge = (n, x, y) => [n, x * k, y * k];
+    const front = x => P(`M${x - 6} -30 C${x - 9} -44 ${x + 8} -47 ${x + 8} -32 C${x + 8} -20 ${x + 4} -12 ${x + 4} -5 C${x + 9} -5 ${x + 11} -1 ${x + 8} 0 L${x - 4} 0 C${x - 4} -10 ${x - 4} -20 ${x - 6} -30 Z`);
+    const back = x => P(`M${x - 11} -30 C${x - 12} -46 ${x + 10} -47 ${x + 11} -30 C${x + 11} -22 ${x + 3} -18 ${x + 2} -12 C${x + 1} -9 ${x + 1} -7 ${x + 2} -5 C${x + 8} -5 ${x + 9} -1 ${x + 7} 0 L${x - 5} 0 C${x - 5} -7 ${x - 7} -11 ${x - 8} -16 C${x - 11} -21 ${x - 11} -25 ${x - 11} -30 Z`);
+    const b = belly, neck = hinge('nod', 38, -48);
+    const S = [
+      { role: 'piptail', d: P('M-43 -41 C-58 -42 -70 -56 -63 -72 C-61 -78 -56 -82 -52 -84'), stroke: 1, w: big ? 11 : 6, limb: hinge('wtail', -43, -41) },
+      { role: R0, d: front(31), limb: hinge('leg-a', 32, -34) }, { role: R0, d: back(-27), limb: hinge('leg-b', -27, -36) },
+      { role: R0, d: P(`M-47 -42 C-47 ${-55 - b * .4} -32 ${-58 - b * .6} -16 ${-56 - b * .5} C-2 ${-54 - b * .3} 10 ${-53 - b * .2} 22 -57 C30 -60 36 -66 42 -68 C54 -64 52 -48 46 -40 C40 -30 30 -27 18 ${-26 + b} C2 ${-22 + b} -14 ${-20 + b} -30 ${-24 + b * .6} C-42 -26 -47 -34 -47 -42 Z`) },
+      { role: LN, d: P(`M-27 ${-56 - b * .5} q5 6 2 14 M-15 ${-56 - b * .5} q5 8 2 17 M-3 ${-54 - b * .4} q5 8 2 17 M9 ${-53 - b * .3} q5 7 2 15`), stroke: 1 },
+      { role: R0, d: back(-36), limb: hinge('leg-a2', -36, -36) }, { role: R0, d: front(22), limb: hinge('leg-b2', 23, -34) },
+      { role: R0, d: P('M40 -66 L38 -86 L51 -74 Z'), limb: neck }, { role: R0, d: P('M54 -74 L65 -86 L66 -66 Z'), limb: neck },
+      { role: R0, d: E(53, -61, 16, 14), limb: neck },
+      { role: big ? 'face' : LN, d: P('M55 -64 q3.4 3 6.8 0 M46 -64 q2.6 2.4 5 .6 M67 -60 l1.8 1.6 M63 -55 q3 2.4 5.4 -.8 M62 -58 l17 -4 M62 -56 l17 1'), stroke: 1, limb: neck }
+    ];
+    if (big) S.push({ role: 'hat', d: P('M44 -73 C42 -88 48 -100 62 -101 C58 -92 62 -82 63 -74 Z'), limb: neck }, { role: 'hattrim', d: P('M41 -73 C48 -78 58 -78 65 -74 L64 -69 C57 -73 49 -73 42 -68 Z'), limb: neck }, { role: 'hattrim', d: E(64, -101, 4.2, 4.2), limb: neck });
+    else S.push({ role: 'collar', d: P('M38 -51 q5 8 13 6'), stroke: 1, limb: neck });
+    return S;
+  }
   function pipItems() { return [
       { role: 'piptail', d: 'M590 636 C610 642 618 620 604 606', stroke: 1, w: 6 },
       { role: 'pip', d: 'M552 640 C548 618 556 596 572 592 C588 596 596 618 592 640 Z' },
@@ -69,17 +95,17 @@ window.Scene = (function () {
       { role: 'hattrim', d: ell(1048, 834, 6, 6) }
     ]; }
   function fluffyItems() { return [
-      { role: 'dog', d: 'M486 984 C452 992 424 980 428 956 C440 970 460 972 486 966 Z' },
-      { role: 'dogwhite', d: 'M428 956 C426 968 434 978 446 982 C440 972 436 964 428 956 Z' },
+      { role: 'dog', d: 'M486 984 C452 992 424 980 428 956 C440 970 460 972 486 966 Z', limb: ['wag', 488, 975] },
+      { role: 'dogwhite', d: 'M428 956 C426 968 434 978 446 982 C440 972 436 964 428 956 Z', limb: ['wag', 488, 975] },
       { role: 'dog', d: 'M476 998 C466 962 486 930 530 922 C574 914 622 918 650 930 C670 944 676 974 670 998 Z' },
       { role: 'dogline', d: 'M500 992 C500 962 520 946 548 948 M540 924 l-6 -7 M570 920 l-4 -8 M600 921 l-3 -8', stroke: 1 },
       { role: 'dogwhite', d: 'M632 998 C614 964 620 922 650 908 C674 898 698 910 702 936 C708 966 698 988 682 998 Z' },
-      { role: 'dog', d: 'M664 920 C666 896 686 884 706 890 C720 894 730 908 752 920 C762 926 760 940 748 942 C730 946 712 944 700 944 C682 944 666 938 664 920 Z' },
-      { role: 'dogwhite', d: 'M706 892 C712 906 726 918 750 926 L750 938 C728 940 710 934 700 924 C700 912 702 900 706 892 Z' },
-      { role: 'dog', d: 'M674 898 L668 872 C676 874 684 882 688 892 Z' }, { role: 'dog', d: 'M690 890 L694 868 C700 872 704 880 704 890 Z' },
-      { role: 'dogdark', d: 'M668 872 L676 878 L671 885 Z M694 868 L701 874 L697 880 Z' },
-      { role: 'dogdark', d: ell(754, 930, 4.5, 3.5) },
-      { role: 'dogeye', d: 'M699 910 q5 3 10 0', stroke: 1 },
+      { role: 'dog', d: 'M664 920 C666 896 686 884 706 890 C720 894 730 908 752 920 C762 926 760 940 748 942 C730 946 712 944 700 944 C682 944 666 938 664 920 Z', limb: ['look', 684, 938] },
+      { role: 'dogwhite', d: 'M706 892 C712 906 726 918 750 926 L750 938 C728 940 710 934 700 924 C700 912 702 900 706 892 Z', limb: ['look', 684, 938] },
+      { role: 'dog', d: 'M674 898 L668 872 C676 874 684 882 688 892 Z', limb: ['look', 684, 938] }, { role: 'dog', d: 'M690 890 L694 868 C700 872 704 880 704 890 Z', limb: ['look', 684, 938] },
+      { role: 'dogdark', d: 'M668 872 L676 878 L671 885 Z M694 868 L701 874 L697 880 Z', limb: ['look', 684, 938] },
+      { role: 'dogdark', d: ell(754, 930, 4.5, 3.5), limb: ['look', 684, 938] },
+      { role: 'dogeye', d: 'M699 910 q5 3 10 0', stroke: 1, limb: ['look', 684, 938] },
       { role: 'dogwhite', d: 'M690 996 C700 984 744 984 762 990 C768 998 750 1003 700 1002 Z' }
     ]; }
 
@@ -247,6 +273,7 @@ window.Scene = (function () {
     S.push({ group: 'pip', fg: true, items: pipItems() });
     // Mr Miaou: big grey tabby, ear tipped from his street days, finally outside
     S.push({ group: 'miaou', fg: true, items: miaouItems() });
+    S.push({ group: 'pipwalk', fg: true, tf: 'translate(572 640)', items: walkItems('pip') }, { group: 'miaouwalk', fg: true, tf: 'translate(1010 996)', items: walkItems('miaou') });
     // Fluffy the collie, asleep at their feet
     S.push({ group: 'fluffy', fg: true, items: fluffyItems() });
     // her crumble cookie and iced latte, left on the pillar
@@ -305,7 +332,7 @@ window.Scene = (function () {
         [1, .72, .48].forEach((k, i) => el('circle', { cx: s.cx, cy: s.cy, r: f(s.r * k), fill: '#f6dfa0', opacity: [.07, .09, .12][i] }, g));
         return;
       }
-      if (s.stroke) { const [c, w] = STROKE[s.role] || [KEY, 2]; el('path', { d: s.d, fill: 'none', stroke: c, 'stroke-width': s.w || w, opacity: s.role === 'riverline' ? .55 : null, transform: s.t }, g); return; }
+      if (s.stroke) { const [c0, w] = STROKE[s.role] || [KEY, 2], c = s.role === 'piptail' && s.w > 8 ? C.miaou : c0; if (s.role === 'piptail') el('path', { d: s.d, fill: 'none', stroke: KEY, 'stroke-width': s.w + 2.6 }, g); el('path', { d: s.d, fill: 'none', stroke: c, 'stroke-width': s.w || w, opacity: s.role === 'riverline' ? .55 : null, transform: s.t }, g); return; }
       let fill = C[s.role];
       if (s.role === 'facade') fill = mix(s.c, NIGHT, .64 - .32 * s.z);
       if (s.role === 'side') fill = mix(s.c, '#141b2d', .78);
@@ -318,7 +345,7 @@ window.Scene = (function () {
       if (kw) { const w = kw(s.z || 0); if (w > 0) el('path', { d: s.d, fill: 'none', stroke: KEY, 'stroke-width': f(w), transform: s.t }, g); }
     }
     S.forEach(s => {
-      if (s.group) { const g = el('g', { 'data-cat': s.group, class: s.group === 'us' ? '' : 'cat', transform: s.tf }, art); s.items.forEach(it => shape(it, g)); }
+      if (s.group) { const g = el('g', { 'data-cat': s.group, class: s.group === 'us' ? '' : 'cat', transform: s.tf }, art); kit(s.items, g, shape); }
       else shape(s, art);
     });
     // printed snow specks, wood grain in the sky, paper grain over everything
@@ -455,7 +482,7 @@ window.Scene = (function () {
       else rp(d, { strokeWidth: s.lw || 1.2, roughness: 1 }, g, s.op || .9);
     }
     S.forEach(s => {
-      if (s.group) { const g = el('g', { 'data-cat': s.group, class: s.group === 'us' ? '' : 'cat', transform: s.tf }, ink); s.items.forEach(it => shape(it, g)); }
+      if (s.group) { const g = el('g', { 'data-cat': s.group, class: s.group === 'us' ? '' : 'cat', transform: s.tf }, ink); kit(s.items, g, shape); }
       else shape(s, ink);
     });
     // sketcher's notes
@@ -517,7 +544,7 @@ window.Scene = (function () {
     const paintFG = el('g', { filter: 'url(#a-brush)' }, svg);
     const paintFGn = el('g', { filter: 'url(#a-brush)', class: 'fgn' }, svg);
     const goldFG = el('g', { class: 'gold' }, svg);
-    const drawOne = (s, P) => { if (s.group) { const g = el('g', { 'data-cat': s.group, class: s.group === 'us' ? '' : 'cat', transform: s.tf }, P); s.items.forEach(it => shape(it, g)); } else shape(s, P); };
+    const drawOne = (s, P) => { if (s.group) { const g = el('g', { 'data-cat': s.group, class: s.group === 'us' ? '' : 'cat', transform: s.tf }, P); kit(s.items, g, shape); } else shape(s, P); };
     S.forEach(s => {
       if (!s.fg) { gold = goldBG; NIGHT = false; drawOne(s, paintBG); return; }
       gold = goldFG; NIGHT = false; drawOne(s, paintFG); NIGHT = true; drawOne(s, paintFGn);
@@ -774,6 +801,11 @@ window.Scene = (function () {
     seed = 41; const S = [], A = addTo(S);
     A('sky', rect(-200, -100, 2000, 900), 'sky');
     for (let i = 0; i < 40; i++) A('star', ell(R() * 1600, 40 + R() * 260, .8 + R(), .8 + R()), 'star');
+    // the hill behind the roofs, a church and a few far windows
+    A('hillside', 'M-200 520 C-60 400 120 372 300 384 C480 396 560 350 700 356 C860 362 960 402 1120 380 C1290 356 1460 392 1800 372 V720 H-200Z', 'dark');
+    for (let i = 0; i < 46; i++) { const hx = -150 + R() * 1900; A('window', rect(hx, 396 + R() * 70, 4, 5), 'light', { lit: 1 }); }
+    A('steeple', 'M1000 420 V318 H1040 V420 Z', 'mid', { shade: .4 }); A('steeple', 'M994 320 L1020 226 L1046 320 Z', 'mid', { shade: .1 }); A('line', 'M1020 226 V204 M1012 212 H1028', 'line', { stroke: 1, w: 2.4 });
+    A('window', 'M1012 372 V352 A8 8 0 0 1 1028 352 V372 Z', 'light', { lit: 1, big: 1, shop: 1 });
     const BR = ['#8d3b2e', '#7b3f33', '#9a4b35', '#d6c4a0', '#6f3a30', '#a5583d', '#3f5a4b', '#c9b48a'];
     let x = -130, cafe = null;
     while (x < 1730) {
@@ -842,8 +874,41 @@ window.Scene = (function () {
     A('wick', line([[cx, 190], [cx, 172]]), 'dark', { stroke: 1, w: 4 });
     A('flame', `M${cx} 70 C${cx + 18} 104 ${cx + 30} 128 ${cx + 24} 150 C${cx + 20} 172 ${cx + 8} 182 ${cx} 182 C${cx - 8} 182 ${cx - 20} 172 ${cx - 24} 150 C${cx - 30} 128 ${cx - 18} 104 ${cx} 70 Z`, 'light', { big: 1 });
     A('flamecore', `M${cx} 120 C${cx + 8} 136 ${cx + 12} 152 ${cx + 8} 164 C${cx + 4} 172 ${cx - 4} 172 ${cx - 8} 164 C${cx - 12} 152 ${cx - 8} 136 ${cx} 120 Z`, 'pale');
+    // strings of lights from the candle to the roofs
+    const swag = (x0, y0, x1, y1, sag, n) => { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag; A('wire', `M${x0} ${y0} Q${mx} ${my} ${x1} ${y1}`, 'line', { stroke: 1, w: 1.8 }); for (let i = 1; i < n; i++) { const t = i / n, u = 1 - t; A('bulb', ell(u * u * x0 + 2 * t * u * mx + t * t * x1, u * u * y0 + 2 * t * u * my + t * t * y1 + 5, 4, 5), 'light'); } };
+    swag(668, 356, 330, 330, 74, 11); swag(772, 356, 1190, 372, 84, 13); swag(330, 330, -160, 380, 70, 14); swag(1190, 372, 1760, 356, 84, 16);
+    // people
+    const F = (d, c, o) => A('fig', d, 'mid', Object.assign({ c }, o || {})), at = (x, y, q, fl) => `translate(${f(x)} ${f(y)}) scale(${f(q * (fl || 1) * 100) / 100} ${f(q * 100) / 100})`;
+    const person = (x, y, h, c, o) => {
+      o = o || {}; const q = h / 100, t = at(x, y, q, o.flip), w = { t };
+      F('M-13 -30 L-12 -3 H-3 L-3 -30 Z M3 -30 L3 -3 H13 L13 -30 Z', '#1b2230', w); F('M-10 -77 C-19 -62 -20 -42 -21 -25 Q0 -18 21 -25 C20 -43 19 -63 10 -77 Q0 -83 -10 -77 Z', c, w);
+      if (o.book) { F('M-17 -68 C-24 -58 -20 -48 -6 -47 L-5 -54 C-12 -56 -12 -62 -10 -68 Z M17 -68 C24 -58 20 -48 6 -47 L5 -54 C12 -56 12 -62 10 -68 Z', c, w); F('M-11 -60 L0 -56 L11 -60 V-47 L0 -43 L-11 -47 Z', '#efe6d2', w); }
+      F(ell(0, -90, 9.5, 10.5), o.back ? o.hair || '#2a1f18' : '#cfa184', w); if (!o.back) { F('M-10 -88 C-12 -104 12 -104 10 -88 C8 -96 -6 -97 -10 -88 Z', o.hair || '#2a1f18', w); A('face', 'M-5 -91 q1.6 1.6 3.2 0 M2 -91 q1.6 1.6 3.2 0' + (o.sing ? '' : ' M-3 -85 q3 2.4 6 0'), 'line', { stroke: 1, w: 1.3, t }); if (o.sing) F(ell(0, -84, 2, 2.6), '#5a2328', w); }
+      if (o.hat) { F('M-11 -92 C-12 -108 12 -108 11 -92 Q0 -96 -11 -92 Z', o.hat, w); F(ell(0, -108, 3.6, 3.6), '#efe6d2', w); }
+      F('M-11 -80 Q0 -73 11 -80 L11 -72 Q0 -65 -11 -72 Z M5 -72 L12 -50 L4 -49 L0 -70 Z', o.scarf || '#b3322e', w);
+    };
+    // the tree
+    const TX = 1404, TY = 806; A('xtrunk', rect(TX - 11, TY - 30, 22, 32), 'wood');
+    for (let i = 0; i < 6; i++) {
+      const w = 104 - i * 15.5, yb = TY - 18 - i * 38, ht = 82 - i * 3; let d = `M${TX} ${f(yb - ht)} L${f(TX + w)} ${yb}`; const n = 6; for (let k = 1; k <= n; k++) { const x1 = TX + w - 2 * w * k / n, xm = x1 + w / n; d += ` Q${f(xm)} ${yb + 13} ${f(x1)} ${yb}`; } A('xtree', d + ' Z', 'green', { shade: i % 2 ? .2 : 0 });
+      A('snowcap', `M${f(TX - w * .5)} ${f(yb - ht * .5)} Q${f(TX - w * .24)} ${f(yb - ht * .52)} ${f(TX - w * .12)} ${f(yb - ht * .84)} L${f(TX - w * .2)} ${f(yb - ht * .84)} Z`, 'snow');
+      for (let k = 0; k < 6 - (i >> 1); k++) { const u = (k + .5) / (6 - (i >> 1)) * 2 - 1, bx = TX + u * w * .74, by = yb - 10 + (1 - u * u) * 6 - (i % 2) * 7; if ((k + i) % 3) A('bulb', ell(bx, by, 4, 4.6), 'light'); else F(ell(bx, by + 2, 6, 6), ['#b3322e', '#d9a441', '#4a6a9c'][(i + k) % 3]); }
+    }
+    A('xstar', `M${TX} ${TY - 326} l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z`, 'light', { big: 1 });
+    [[-92, 38, 28, '#b3322e', '#f2c14e'], [-48, 28, 38, '#4a6a9c', '#efe6d2'], [30, 40, 26, '#d9a441', '#b3322e'], [74, 28, 24, '#2f5d46', '#f2c14e']].forEach(([x, w, h, c, rb]) => { F(rect(TX + x, TY + 12 - h, w, h), c); A('fig', `M${TX + x + w / 2} ${TY + 12 - h} V${TY + 12}`, 'line', { stroke: 1, w: 4, c: rb }); });
+    // carolers by the steps, two friends at the stall, a child and a snowman
+    person(500, 868, 112, '#8d3b2e', { hat: '#2f5d46', scarf: '#d9cfb8', book: 1, sing: 1 }); person(552, 876, 120, '#2a3446', { hat: '#c9973f', hair: '#7a5233', book: 1, sing: 1 }); person(602, 868, 106, '#4f7f64', { hat: '#b3322e', scarf: '#efe6d2', book: 1, sing: 1 });
+    person(420, 800, 100, '#d9cfb8', { back: 1 }); person(452, 804, 64, '#b3322e', { back: 1, hat: '#efe6d2', scarf: '#2f5d46' });
+    const sx = 250, sy = 926; [[-30, 34], [-80, 25], [-119, 18]].forEach(([dy, q]) => { A('snowball', ell(sx, sy + dy, q, q * .95), 'snow'); A('snowshade', `M${sx + q * .35} ${f(sy + dy - q * .86)} A${q} ${f(q * .95)} 0 0 1 ${sx + q * .35} ${f(sy + dy + q * .86)} A${f(q * 1.5)} ${f(q * 1.4)} 0 0 0 ${sx + q * .35} ${f(sy + dy - q * .86)} Z`, 'mid', { op: .4 }); });
+    A('line', `M${sx - 23} ${sy - 86} l-32 -24 M${sx - 44} ${sy - 101} l-4 -13 M${sx + 23} ${sy - 86} l33 -18 M${sx + 45} ${sy - 98} l6 -12`, 'line', { stroke: 1, w: 3 });
+    F(ell(sx - 6, sy - 124, 2.2, 2.4) + ell(sx + 6, sy - 124, 2.2, 2.4) + ell(sx, sy - 88, 2.6, 2.6) + ell(sx, sy - 74, 2.6, 2.6) + ell(sx, sy - 38, 2.8, 2.8), '#14161c'); F(`M${sx} ${sy - 121} l20 6 -20 3z`, '#d97a2e'); F(`M${sx - 19} ${sy - 106} Q${sx} ${sy - 95} ${sx + 19} ${sy - 106} L${sx + 20} ${sy - 97} Q${sx} ${sy - 85} ${sx - 20} ${sy - 97} Z M${sx - 14} ${sy - 94} L${sx - 24} ${sy - 62} L${sx - 12} ${sy - 60} L${sx - 4} ${sy - 91} Z`, '#b3322e');
+    F(`M${sx - 23} ${sy - 133} H${sx + 23} V${sy - 138} H${sx + 14} V${sy - 166} H${sx - 14} V${sy - 138} H${sx - 23} Z`, '#1b2230'); F(rect(sx - 14, sy - 145, 28, 6), '#b3322e');
+    person(176, 930, 78, '#4a6a9c', { hat: '#b3322e', scarf: '#d9a441' });
+    // Pip on the stall's counter, where the biscuits are
+    S.push({ group: 'pip', tf: kitTf(362 - 572 * .82, 700 - 640 * .82, .82), items: pipItems() }, { group: 'pipwalk', tf: 'translate(362 700) scale(.82)', items: walkItems('pip') });
     // the two of you, looking up at it
     S.push({ group: 'us', fg: true, tf: kitTf(372, 252, .78), items: coupleBack() });
+    S.push({ group: 'miaou', fg: true, tf: kitTf(1182 - 1010 * .72, 962 - 996 * .72, .72), items: miaouItems() }, { group: 'miaouwalk', fg: true, tf: 'translate(1182 962) scale(.72)', items: walkItems('miaou') }, { group: 'fluffy', fg: true, tf: 'translate(960 314) scale(.66)', items: fluffyItems() });
     for (let i = 0; i < 120; i++) A('flake', ell(R() * 1600, R() * 1000, 1 + R() * 2.2, 1 + R() * 2.2), 'snow', { op: .85 });
     return { S, label: "Christmas night in Centre Square, Easton, Pennsylvania: the Peace Candle lit up among snowy brick buildings, a market stall, and two people looking up at it", jb: [jx, jy - 60] };
   }
@@ -865,7 +930,7 @@ window.Scene = (function () {
     A('mullion', rect(794, 110, 12, 352), 'pale'); A('mullion', rect(588, 278, 424, 12), 'pale');
     A('sill', rect(552, 470, 496, 18), 'pale');
     A('glow', ell(800, 290, 300, 300), 'glow', { cx: 800, cy: 290, r: 300, cool: 1, big: 1 });
-    S.push({ group: 'pip', tf: kitTf(975 - 572 * 1.1, 470 - 640 * 1.1, 1.1), items: pipItems() });
+    S.push({ group: 'pip', tf: kitTf(975 - 572 * 1.1, 470 - 640 * 1.1, 1.1), items: pipItems() }, { group: 'pipwalk', tf: 'translate(975 470) scale(1.1)', items: walkItems('pip') });
     A('rod', line([[520, 76], [1080, 76]]), 'dark', { stroke: 1, w: 5 });
     A('curtain', 'M528 78 H600 C590 180 580 260 604 340 C620 420 600 500 616 560 H520 Z', 'red');
     A('curtain', 'M1072 78 H1000 C1010 180 1020 260 996 340 C980 420 1000 500 984 560 H1080 Z', 'red');
@@ -955,7 +1020,7 @@ window.Scene = (function () {
     A('blanket', 'M470 712 C520 664 640 652 800 662 C960 652 1180 662 1290 704 L1300 806 L462 806 Z', 'red', { shade: .3 });
     A('blanketline', 'M520 730 C640 700 760 704 880 712 M560 770 C700 744 860 750 1000 760 M900 690 C1000 684 1120 690 1220 712', 'line', { stroke: 1, w: 2, op: .3 });
     A('bedframe', rect(456, 800, 852, 40), 'wood', { shade: .7 });
-    S.push({ group: 'miaou', tf: kitTf(1140 - 1010 * .72, 712 - 996 * .72, .72), items: miaouItems() });
+    S.push({ group: 'miaou', tf: kitTf(1140 - 1010 * .72, 712 - 996 * .72, .72), items: miaouItems() }, { group: 'miaouwalk', tf: 'translate(1140 712) scale(.72)', items: walkItems('miaou') });
     // the guitar, leaning on the wall by the bed
     const GT = 'translate(1384 556) rotate(-8) scale(.88)', G = (role, d, k, o) => A(role, d, k, Object.assign({ t: GT }, o || {}));
     G('gneck', 'M-9 -26 L9 -26 L7 -262 L-7 -262 Z', 'wood', { shade: .9 });
@@ -1023,7 +1088,7 @@ window.Scene = (function () {
       else if (T.key && s.k === 'light' && (s.big || s.shop)) el('path', { class: s.role === 'flame' ? 'fl' : null, d: s.d, fill: 'none', stroke: T.key, 'stroke-width': 1.6, transform: s.t }, g);
     }
     scene.S.forEach(s => {
-      if (s.group) { const g = el('g', { 'data-cat': s.group, class: s.group === 'us' ? '' : 'cat', transform: s.tf }, art); s.items.forEach(it => shape(it, g)); }
+      if (s.group) { const g = el('g', { 'data-cat': s.group, class: s.group === 'us' ? '' : 'cat', transform: s.tf }, art); kit(s.items, g, shape); }
       else shape(s, art);
     });
     if (T.after) T.after(svg, scene);
@@ -1060,9 +1125,10 @@ window.Scene = (function () {
       }
     },
     card: {
-      cls: 'card', bg: '#efe6d2', glow: 'rings', grain: .5, carve: 2.2, offset: 1, key: '#14161c', kw: s => s.role === 'window' ? .6 : ['bld', 'candle', 'base', 'steps', 'stall', 'stallroof'].includes(s.role) ? 2 : 1.5,
+      cls: 'card', bg: '#efe6d2', glow: 'rings', grain: .5, carve: 2.2, offset: 1, key: '#14161c', kw: s => s.role === 'window' ? .6 : ['bld', 'candle', 'base', 'steps', 'stall', 'stallroof', 'xtree'].includes(s.role) ? 2 : s.role === 'snowshade' ? 0 : s.role === 'fig' || s.group ? 1.2 : 1.5,
       k: { sky: '#1c2738', star: '#efe6d2', moon: '#efe6d2', glow: '#f6d98a', light: '#f2c14e', unlit: '#25303f', dark: '#1c2738', mid: '#5c6672', pale: '#efe6d2', water: '#2c3b52', line: '#14161c', red: '#b3322e', green: '#2f5d46', wood: '#7a5233', hair: '#16120f', skin: '#cfa184', snow: '#f6f0e2', brick: '#8d3b2e' },
       c: Object.assign(chars({ coat: '#2a3446', jcoat: '#d9cfb8', red: '#b3322e', skin: '#cfa184', hair: '#16120f', thair: '#2a1f18', sheen: '#3a3330', pip: '#5a4636', pipline: '#2c2119', green: '#2f5d46', miaou: '#7c766d', miaouline: '#45403a', line: '#14161c', white: '#efe6d2', dog: '#b4783f', dogline: '#7a4c26', glass: '#d9cfb8' }), {
+        fig: s => mix(s.c, '#1c2738', .12), hillside: '#1a2433', steeple: s => s.shade > .2 ? '#6b7180' : '#3a4658', snowball: '#f6f0e2', snowshade: '#8f98b0',
         bld: s => mix(s.c, '#1c2738', .32), shop: '#1c2738', window: s => s.shop ? '#e9b453' : undefined, candle: '#f3ead6', candleshade: '#9aa0a8', flamecore: '#fbefc4', base: '#6f7781', steps: '#8b929b', plaza: '#e9e2d2', snowcap: '#f6f0e2', flake: '#f6f0e2', sill: '#f6f0e2', awnstripe: '#efe6d2', cornice: '#d8ccb2', cobble: '#14161c', counter: '#d8ccb2'
       }),
       after(svg) {
@@ -1119,12 +1185,13 @@ window.Scene = (function () {
       }
     },
     'easton-sketch': {
-      src: 'art/easton-sketchbook.webp?v=5cc949a6', bg: '#f6eede', jb: [1382, 668],
-      label: 'A sketchbook page in pen and watercolour: Centre Square in Easton, Pennsylvania on a snowy night, the Peace Candle burning between two rows of lit brick shops, a cider stall, two people looking up at the flame and a grey cat in a Santa hat',
-      hits: [['jukebox', 'M1345 655H1420V752H1345Z'], ['us', 'M795 670H1062V1000H795Z'], ['miaou', 'M1075 830H1200V975H1075Z'], ['pip', 'M248 390H298V452H248Z']],
+      src: 'art/easton-sketchbook.webp?v=eb89c855', bg: '#f6eede', jb: [1382, 668],
+      label: 'A sketchbook page in pen and watercolour: Centre Square in Easton, Pennsylvania on a snowy night, the Peace Candle burning between two rows of lit brick shops, a tall tree, cider and cookie stalls, carolers, a snowman, two people looking up at the flame, a collie asleep and a grey cat in a Santa hat',
+      hits: [['jukebox', 'M1345 655H1420V752H1345Z'], ['us', 'M795 670H1062V1000H795Z'], ['fluffy', 'M1258 866H1488V962H1258Z'], ['miaou', 'M1075 830H1200V975H1075Z'], ['pip', 'M248 390H298V452H248Z']],
       draw(g, x0, y0, x1, y1) {
         const F = { 'font-family': 'Caveat, cursive', fill: '#2b2421' }, x = Math.max(40, x0 + 30);
         txt(g, 228, 838, 'hot cider', { ...F, 'font-size': 31, 'font-weight': 700, 'text-anchor': 'middle', transform: 'rotate(-1.5 228 838)' });
+        txt(g, 1530, 846, 'cookies', { ...F, 'font-size': 27, 'font-weight': 700, 'text-anchor': 'middle', transform: 'rotate(1.2 1530 846)' });
         if (y1 > 992) txt(g, x, 984, 'Centre Square, Easton. The candle is lit.', { ...F, 'font-size': 32, transform: `rotate(-.6 ${f(x)} 984)` });
       }
     }
@@ -1167,5 +1234,5 @@ window.Scene = (function () {
 
   // where the street of a row of houses runs, for the tram
   const street = (x, d) => { const r0 = ridge(x) + 40 + 48 * bump(x); return r0 + (800 - r0) * Math.pow(d, 1.25); };
-  return { render, fit, street, coupleBack, ART: Object.values(PAINTED).map(o => o.src) };
+  return { render, fit, street, coupleBack, walkItems, ART: Object.values(PAINTED).map(o => o.src).concat('art/easton-miaou.webp?v=b91548db') };
 })();
