@@ -316,8 +316,8 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 </style>
 <script src="lib/rough.js"></script>
 <script src="lib/tone.js"></script>
-<script src="scene.js"></script>
-<script src="music.js"></script>
+<script src="scene.js?v=c09788b0"></script>
+<script src="music.js?v=458f2bd2"></script>
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -509,7 +509,7 @@ async function spPlay(it) {
   } catch (e) { $('#spframe').style.height = '0'; $('#splink').textContent = 'The player did not load here. Open it in Spotify'; }
 }
 async function playKey(key) {
-  const it = items().find(x => x.key === key); if (!it) return;
+  let it = items().find(x => x.key === key); if (!it) { it = items()[0]; key = it.key; }
   cur = key; playing = false; render();
   try {
     if (it.kind === 'sp') { Jukebox.stop(); aud.pause(); await spPlay(it); return; }

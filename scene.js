@@ -1106,7 +1106,7 @@ window.Scene = (function () {
      The artwork is a picture; tap areas, lettering and the moving light are drawn over it. */
   const PAINTED = {
     'chicago-riso': {
-      src: 'art/chicago-riso.webp', bg: '#2a3f63', jb: [1031, 800],
+      src: 'art/chicago-riso.webp?v=40e9e969', bg: '#2a3f63', jb: [1031, 800],
       label: 'Sunset on the Chicago River from a tour boat, printed in three inks: Marina City, the AMA slab, the glass tower and the floodlit Wrigley clock on the left, the St. Regis, Mather Tower and the domed Jewelers Building on the right, and two people on a bench under one blanket',
       hits: [['jukebox', 'M978 780H1092V915H978Z'], ['us', 'M640 560H970V900H640Z']],
       glow: [[800, 470, 210, '#ffd27a', .22, 7]],
@@ -1118,7 +1118,7 @@ window.Scene = (function () {
       }
     },
     'easton-sketch': {
-      src: 'art/easton-sketchbook.webp', bg: '#f6eede', jb: [1382, 668],
+      src: 'art/easton-sketchbook.webp?v=5cc949a6', bg: '#f6eede', jb: [1382, 668],
       label: 'A sketchbook page in pen and watercolour: Centre Square in Easton, Pennsylvania on a snowy night, the Peace Candle burning between two rows of lit brick shops, a cider stall, two people looking up at the flame and a grey cat in a Santa hat',
       hits: [['jukebox', 'M1345 655H1420V752H1345Z'], ['us', 'M795 670H1062V1000H795Z'], ['miaou', 'M1075 830H1200V975H1075Z'], ['pip', 'M248 390H298V452H248Z']],
       glow: [[740, 196, 200, '#ffc861', .34, 3.1], [740, 205, 70, '#fff1c4', .5, 1.9]],
