@@ -494,7 +494,7 @@ const source = it => onTape(it) ? 'tape' : spt.on && it.songs[ri][2] ? 'spotify'
 
 /* Spotify, played inside this page. She logs in on Spotify's own page (this site never sees a password), needs Premium,
    and her Spotify email has to be on the app's user list. The app ID is public by design; there is no secret here. */
-const SPOTIFY_APP = ''; // the Client ID from developer.spotify.com/dashboard
+const SPOTIFY_APP = 'de6617df3ba847329d7995c65ab21b37'; // the Client ID from developer.spotify.com/dashboard
 const spt = { on: false, player: null, device: null, starting: null, key: 'jennie-spotify', home: location.origin + location.pathname.replace(/index\.html$/, '') };
 const spCan = () => !!SPOTIFY_APP && /\.github\.io$/.test(location.hostname);
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} } };
