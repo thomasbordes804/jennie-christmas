@@ -241,7 +241,9 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 #crate.yt #ytbox{display:block}#ytbox iframe{width:100%;height:100%;display:block;border:0}
 #recfoot{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;margin:9px 0 0;font-size:.95em}
 #recfoot label{position:relative;cursor:pointer;padding:4px 14px;border-radius:999px;background:#a8322c;color:#f7ecd8}#recfoot label input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
-#recfoot a,#recfoot button{min-height:0;padding:0;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#recfoot .spin{padding:4px 14px;border-radius:999px;background:#1f7a45;color:#f7ecd8;text-decoration:none}
+#recfoot a,#recfoot button:not(.spin){min-height:0;padding:0;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sleeve.disc .cover{background:#1f7a45;color:#f7ecd8}
 .sleeve.cassette .cover{background:#2b2420;color:#f3e9d6;height:66px;margin-top:20px;border-radius:6px;padding:0 0 4px;justify-content:flex-end}
 .sleeve.cassette .cover svg{position:absolute;left:0;top:0;width:100%;height:46px;stroke:none}
 .sleeve.cassette input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -335,7 +337,7 @@ const PLACES = {
   home: { focus: .52, name: 'Home', styles: [['paper', 'Paper cut'], ['water', 'Watercolour']], intro: 'Everyone is home tonight. Sound on.', thing: 'the record player by the lamp' }
 };
 const LEGACY = { '#woodblock': ['lisbon', 'wood'], '#sketchbook': ['lisbon', 'sketch'], '#azulejo': ['lisbon', 'azul'] };
-const opening = () => tape.has('sp-monoman/0') ? 'sp-monoman' : 'still'; // Monoman once T.'s tape is in, a calm piece of our own until then
+const opening = () => tape.has('sp-monoman/0') || spt.on ? 'sp-monoman' : 'still'; // Monoman once her Spotify or T.'s tape is in, a calm piece of our own until then
 const NUM = ['一', '二', '三', '四', '五', '六'];
 const ICON = {
   tram: 'M5 5h14v11H5zM5 10h14M9 19l-1 2M15 19l1 2M12 5V2M9 2h6M7 16v3M17 16v3',
@@ -475,11 +477,12 @@ function render() {
     return `<button class="${cls}" data-k="${esc(x.key)}" style="--r:${r}deg;--lab:${x.color};${c ? `--bg:${c[0]};--ink:${c[1]}` : ''}" aria-label="${esc(x.title)}${cur === x.key && playing ? ', playing' : ''}">
       <span class="vinyl"></span><span class="cover">${c ? `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${c[3]}"/></svg>` : '<span></span>'}<b>${esc(x.title)}</b></span>${x.kind === 'rec' ? '<span class="tag" title="from Thomas">T.</span>' : ''}${x.kind === 'file' ? `<span class="rm" data-del="${x.id}" role="button" aria-label="Remove ${esc(x.title)}">×</span>` : ''}</button>`;
   });
+  if (spCan() && !spt.on && (spt.failed || !store.get(spt.key))) sleeves.splice(1, 0, `<button class="sleeve disc" data-splogin style="--r:2deg" aria-label="Connect Spotify"><span class="cover"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 30v-5a15 15 0 0 1 30 0v5M9 28h4q3 0 3 3v6q0 3-3 3h-1q-3 0-3-3zM39 28h-4q-3 0-3 3v6q0 3 3 3h1q3 0 3-3z"/></svg><b>connect my Spotify</b></span></button>`);
   if (!tape.size) sleeves.splice(1, 0, `<label class="sleeve cassette" style="--r:-2deg"><span class="cover"><svg viewBox="0 0 84 46" aria-hidden="true"><rect x="8" y="7" width="68" height="27" rx="3" fill="#e9d7a8"/><rect x="22" y="14" width="40" height="14" rx="7" fill="#2b2420"/><circle cx="30" cy="21" r="4.4" fill="#f3e9d6"/><circle cx="54" cy="21" r="4.4" fill="#f3e9d6"/><rect x="8" y="7" width="68" height="4" rx="2" fill="#a8322c"/></svg><b>T.'s tape</b></span>${TAPE_IN}</label>`);
   $('#sleeves').innerHTML = sleeves.join('') + `<label class="sleeve add" style="--r:3deg"><span class="cover"><b style="font-size:26px">+</b><b>add your own songs</b></span><input type="file" accept="audio/*,.mp3,.m4a,.zip,application/zip" multiple aria-label="Add songs from this device"></label>`;
   const rec = !!it && it.kind === 'rec', name = it ? (rec && it.songs.length > 1 ? it.title + ' · ' + it.songs[ri][0] : it.title + (it.by ? ' · ' + it.by : '')) : '';
   if (!busy) $('#now').innerHTML = !it ? 'pick a record, any record' : playing ? '♪ now playing: <b>' + esc(name) + '</b>' : rec && !paused ? '♪ <b>' + esc(name) + '</b>' : 'paused: <b>' + esc(name) + '</b>';
-  jb.classList.toggle('rec', rec); jb.classList.toggle('yt', rec && !onTape(it));
+  jb.classList.toggle('rec', rec); jb.classList.toggle('yt', rec && source(it) === 'youtube');
   $('#ppIcon').setAttribute('d', playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z');
   $('#pp').setAttribute('aria-label', playing ? 'Pause' : 'Play');
   $('#jbBtn').classList.toggle('playing', playing); document.body.classList.toggle('is-playing', playing);
@@ -487,26 +490,104 @@ function render() {
 /* the records from T.: from his tape when she has put it in (full songs, kept on her own device), otherwise the full songs in YouTube's player */
 let ri = 0, yt = null, ytApi = null, paused = false, skips = 0;
 const onTape = it => tape.has(it.key + '/' + ri);
+const source = it => onTape(it) ? 'tape' : spt.on && it.songs[ri][2] ? 'spotify' : 'youtube';
+
+/* Spotify, played inside this page. She logs in on Spotify's own page (this site never sees a password), needs Premium,
+   and her Spotify email has to be on the app's user list. The app ID is public by design; there is no secret here. */
+const SPOTIFY_APP = ''; // the Client ID from developer.spotify.com/dashboard
+const spt = { on: false, player: null, device: null, starting: null, key: 'jennie-spotify', home: location.origin + location.pathname.replace(/index\.html$/, '') };
+const spCan = () => !!SPOTIFY_APP && /\.github\.io$/.test(location.hostname);
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} } };
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function spLogin(record) {
+  const verifier = b64(crypto.getRandomValues(new Uint8Array(48))), state = b64(crypto.getRandomValues(new Uint8Array(12)));
+  store.set('jennie-spotify-login', { verifier, state, hash: location.hash, record });
+  const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: SPOTIFY_APP, response_type: 'code', redirect_uri: spt.home, state, code_challenge_method: 'S256', code_challenge: challenge, scope: 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state' });
+}
+async function spToken(body) {
+  const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: SPOTIFY_APP, ...body }) });
+  const t = await res.json(); if (!res.ok) throw Object.assign(new Error(t.error_description || t.error || 'login failed'), { login: true });
+  const old = store.get(spt.key) || {}; store.set(spt.key, { access: t.access_token, refresh: t.refresh_token || old.refresh, until: Date.now() + (t.expires_in - 60) * 1000 });
+  return t.access_token;
+}
+async function spAccess() { const t = store.get(spt.key); if (!t) throw new Error('not connected'); return t.until > Date.now() ? t.access : spToken({ grant_type: 'refresh_token', refresh_token: t.refresh }); }
+async function spApi(method, path, body) {
+  const res = await fetch('https://api.spotify.com/v1/' + path, { method, headers: { Authorization: 'Bearer ' + await spAccess(), 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  if (!res.ok) { const t = await res.text(); throw Object.assign(new Error(res.status + ' ' + t.slice(0, 200)), { status: res.status, text: t }); }
+}
+function spForget(why) { store.set(spt.key, null); spt.on = false; spt.starting = null; if (spt.player) try { spt.player.disconnect(); } catch (e) {} spt.player = spt.device = null; if (why) say('', why); const it = items().find(x => x.key === cur); if (it && it.kind === 'rec') recUI(it); render(); }
+function spStart() { // opens the player and waits until Spotify has given it a device
+  return spt.starting || (spt.starting = new Promise((res, rej) => {
+    const late = setTimeout(() => rej(new Error('Spotify took too long')), 12000), fail = why => m => { clearTimeout(late); spForget(why); rej(Object.assign(new Error((m && m.message) || why), { told: true })); };
+    const make = () => {
+      const pl = spt.player = new Spotify.Player({ name: "Jennie's jukebox", volume: .8, enableMediaSession: true, getOAuthToken: cb => spAccess().then(cb, e => { if (e.login) fail('Spotify needs you to log in again.')(e); }) });
+      pl.addListener('ready', e => { clearTimeout(late); spt.device = e.device_id; spt.on = true; spt.failed = false; res(); render(); });
+      pl.addListener('not_ready', () => { spt.device = null; });
+      pl.addListener('player_state_changed', spState);
+      pl.addListener('autoplay_failed', () => { playing = false; paused = true; render(); say('', 'Press play once more to let Spotify start.'); });
+      pl.addListener('initialization_error', fail('This browser cannot play Spotify. Chrome, Safari or Edge can.'));
+      pl.addListener('authentication_error', fail('Spotify needs you to log in again.'));
+      pl.addListener('account_error', fail('Spotify only plays full songs here with Premium.'));
+      pl.connect();
+    };
+    if (window.Spotify) return make();
+    window.onSpotifyWebPlaybackSDKReady = make;
+    const sc = document.createElement('script'); sc.src = 'https://sdk.scdn.co/spotify-player.js'; sc.onerror = () => { clearTimeout(late); spt.starting = null; rej(new Error('Spotify did not load')); }; document.head.appendChild(sc);
+  }).catch(e => { spt.starting = null; spt.failed = true; render(); throw e; }));
+}
+function spConnect(record) { // already logged in but the player did not open: try that again before asking her to log in
+  if (!store.get(spt.key)) return spLogin(record);
+  say('', 'Calling Spotify again…'); spStart().then(() => playKey(record), () => { if (store.get(spt.key)) say('', 'Spotify is not answering. The records still play from YouTube.'); });
+}
+function spState(st) {
+  const it = items().find(x => x.key === cur); if (!st || !it || it.kind !== 'rec' || source(it) !== 'spotify') return;
+  const t = st.track_window.current_track, ids = [t.id, (t.linked_from || {}).id].filter(Boolean); let i = it.songs.findIndex(q => ids.includes((q[2] || '').split('track/')[1]));
+  if (i < 0) i = it.songs.findIndex(q => plain(t.name).includes(plain(q[0].replace(/\(.*?\)/g, ''))));
+  const was = [playing, ri].join(); playing = !st.paused; paused = st.paused; if (i >= 0) ri = i;
+  if (was !== [playing, ri].join()) { recUI(it); render(); }
+}
+async function spPlay(it, i) {
+  const p = it.songs[i][2].split('/'), where = '?device_id=' + spt.device;
+  const what = p[0] === 'album' ? { context_uri: 'spotify:album:' + p[1], offset: { position: i } } : { uris: it.songs.filter(q => q[2]).map(q => 'spotify:' + q[2].replace('/', ':')), offset: { uri: 'spotify:' + it.songs[i][2].replace('/', ':') } };
+  await spApi('PUT', 'me/player/play' + where, what);
+  spApi('PUT', 'me/player/repeat' + where + '&state=context').catch(() => {});
+}
+function spQuiet() { if (spt.player && spt.on) spt.player.pause().catch(() => {}); }
 const ytLoad = () => ytApi || (ytApi = new Promise((res, rej) => { window.onYouTubeIframeAPIReady = res; const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = () => { ytApi = null; rej(new Error('YouTube did not load')); }; document.head.appendChild(sc); }));
 function ytStop() { if (yt && yt.stopVideo) try { yt.stopVideo(); } catch (e) {} }
 function recUI(it) {
   $('#spsongs').innerHTML = it.songs.length > 1 ? it.songs.map(([n], i) => `<button data-sp="${i}" aria-pressed="${i === ri}">${esc(n)}</button>`).join('') : '';
   const b = $('#spsongs [aria-pressed=true]'); if (b) $('#spsongs').scrollLeft = b.offsetLeft - 60;
-  $('#recfoot').innerHTML = onTape(it) ? '<span>from T.\'s tape</span><button data-eject>take the tape out</button>'
-    : `<label>got T.'s tape? put it in, no more ads${TAPE_IN}</label>` + (it.songs[ri][2] ? `<a target="_blank" rel="noopener" href="https://open.spotify.com/${it.songs[ri][2]}">open in Spotify</a>` : '');
+  const link = it.songs[ri][2] ? `<a target="_blank" rel="noopener" href="https://open.spotify.com/${it.songs[ri][2]}">open in Spotify</a>` : '', from = source(it);
+  $('#recfoot').innerHTML = from === 'tape' ? '<span>from T.\'s tape</span><button data-eject>take the tape out</button>'
+    : from === 'spotify' ? '<span>playing on Spotify</span>' + link + '<button data-spout>disconnect</button>'
+    : (spCan() && !spt.on && it.songs[ri][2] ? '<button class="spin" data-splogin>play it with my Spotify</button>' : '') + `<label>got T.'s tape? put it in, no more ads${TAPE_IN}</label>` + link;
 }
+let recTry = 0;
 function recNext() { const it = items().find(x => x.key === cur); if (it && it.kind === 'rec') recPlay(it, (ri + 1) % it.songs.length); }
 function ytState(e) {
-  const it = items().find(x => x.key === cur); if (!it || it.kind !== 'rec' || onTape(it)) return;
+  const it = items().find(x => x.key === cur); if (!it || it.kind !== 'rec' || source(it) !== 'youtube') return;
   if (e.data === 1) skips = 0;
   if (e.data === 0) return recNext();
   paused = e.data === 2; playing = e.data === 1 || (e.data === 3 && playing); render();
 }
 async function recPlay(it, i) {
   ri = i; paused = false; playing = false; recUI(it); render();
-  const t = tape.get(it.key + '/' + i);
-  if (t) { ytStop(); await playBlob(t.blob); playing = true; render(); return; }
-  aud.pause(); const id = it.songs[i][1];
+  const t = tape.get(it.key + '/' + i), mineNow = ++recTry;
+  if (t) { ytStop(); spQuiet(); await playBlob(t.blob); playing = true; render(); return; }
+  aud.pause();
+  if (source(it) === 'spotify') {
+    ytStop(); try { spt.player.activateElement(); } catch (e) {}
+    try { await spPlay(it, i); setTimeout(() => { if (mineNow === recTry && cur === it.key && !playing) { paused = true; render(); say('', 'Press play once more to let Spotify start.'); } }, 5000); return; }
+    catch (e) {
+      console.warn('spotify', e); if (mineNow !== recTry || cur !== it.key) return;
+      if (e.status === 403 && /register|allow/i.test(e.text || '')) spForget("Spotify says this account is not on Thomas's list yet. Tell him!");
+      else if (e.login || e.status === 401) spForget('Spotify needs you to log in again.');
+      else { spt.on = false; recUI(it); render(); say('', 'Spotify did not answer, so this one comes from YouTube.'); setTimeout(() => { spt.on = !!spt.device; }, 20000); }
+    }
+  }
+  spQuiet(); const id = it.songs[i][1];
   await ytLoad(); if (cur !== it.key || ri !== i) return;
   if (yt && yt.loadVideoById) yt.loadVideoById(id);
   else if (!yt) yt = new YT.Player('yt', { width: '100%', height: '100%', videoId: id, playerVars: { autoplay: 1, playsinline: 1, rel: 0 }, events: { onReady: e => e.target.playVideo(), onStateChange: ytState, onError: e => { if ([100, 101, 150, 153].includes(e.data) && skips++ < 4) recNext(); } } });
@@ -517,7 +598,7 @@ async function playKey(key) {
   cur = key; playing = false; paused = false; ri = 0; render();
   try {
     if (it.kind === 'rec') { Jukebox.stop(); await recPlay(it, 0); return; }
-    ytStop();
+    ytStop(); spQuiet(); recTry++;
     if (it.kind === 'gen') { aud.pause(); $('#now').textContent = 'putting the needle down…'; await Jukebox.start(it.key); }
     else { Jukebox.stop(); await playBlob(it.blob); }
     if (cur === key) playing = true;
@@ -527,6 +608,7 @@ async function playKey(key) {
 function toggle() {
   const it = items().find(x => x.key === cur);
   if (!it) return playKey(opening());
+  if (it.kind === 'rec' && source(it) === 'spotify') { try { spt.player.activateElement(); } catch (e) {} playing ? spt.player.pause() : spt.player.resume(); return; }
   if (it.kind === 'rec' && !onTape(it)) { if (yt && yt.playVideo) playing ? yt.pauseVideo() : yt.playVideo(); return; }
   paused = playing;
   if (playing) { it.kind === 'gen' ? Jukebox.pause() : aud.pause(); playing = false; }
@@ -540,6 +622,8 @@ jb.addEventListener('click', e => {
   const del = e.target.closest('[data-del]'); if (del) { e.preventDefault(); removeSong(+del.dataset.del); return; }
   const q = e.target.closest('[data-sp]'); if (q) { const it = items().find(x => x.key === cur); if (it && it.songs) recPlay(it, +q.dataset.sp).catch(() => { paused = true; render(); }); return; }
   if (e.target.closest('[data-eject]')) { eject(); return; }
+  if (e.target.closest('[data-splogin]')) { spConnect(cur && cur.startsWith('sp-') ? cur : 'sp-monoman'); return; }
+  if (e.target.closest('[data-spout]')) { spQuiet(); playing = false; paused = true; spForget('Spotify is disconnected.'); return; }
   const b = e.target.closest('.sleeve[data-k]'); if (!b) return;
   if (b.dataset.k === cur) toggle(); else playKey(b.dataset.k);
 });
@@ -609,6 +693,7 @@ async function removeSong(id) {
 }
 jb.addEventListener('change', e => { if (e.target.type === 'file') addFiles(e); });
 jbReady = true; loadMine(); render();
+if (spCan() && store.get(spt.key)) spStart().catch(e => console.warn('spotify', e));
 
 const intro = $('#intro'), env = $('#env');
 function flip() { if (env.classList.contains('flipped')) return; env.classList.add('flipped'); env.setAttribute('aria-label', 'The back of the envelope, sealed with wax.'); $('#hint').textContent = 'break the seal'; }
@@ -631,6 +716,15 @@ $('#go').addEventListener('click', () => {
 function closeLetter() { intro.classList.add('gone'); setTimeout(() => intro.classList.remove('again', 'reading'), 1100); }
 $('#closeLetter').addEventListener('click', closeLetter);
 $('#letterBtn').addEventListener('click', () => { intro.classList.remove('gone'); intro.classList.add('again', 'reading'); $('#go .main span').textContent = 'back to our places'; });
+(async () => { // back from Spotify: skip the letter, finish the login, and hand her the record she wanted
+  const q = new URLSearchParams(location.search), asked = store.get('jennie-spotify-login'); if (!spCan() || !asked || !(q.get('code') || q.get('error'))) return;
+  store.set('jennie-spotify-login', null); history.replaceState(null, '', spt.home + (asked.hash || ''));
+  const [pl, st] = (asked.hash || '').slice(1).split('-'); if (PLACES[pl] && st) show(pl, st);
+  intro.classList.add('gone'); entered = true; $('#letterBtn').classList.add('on'); Scene.ART.forEach(u => { new Image().src = u; }); openJb(true);
+  if (!q.get('code') || q.get('state') !== asked.state) { say('', 'No problem, the records still play without Spotify.'); return; }
+  try { busy = true; $('#now').textContent = 'tuning in to Spotify…'; await spToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: spt.home, code_verifier: asked.verifier }); await spStart(); busy = false; render(); say('', 'Spotify is connected. Pick a record.'); }
+  catch (e) { busy = false; console.warn('spotify', e); render(); if (e.login) say('', 'Spotify did not let us in: ' + e.message); else if (!e.told) say('', 'Spotify is slow to answer. Reload the page and try again.'); }
+})();
 
 
 /* ---- snow ---- */
