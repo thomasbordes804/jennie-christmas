@@ -252,13 +252,27 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 #spsongs button[aria-pressed=true]{background:#3a2a1c;border-color:#3a2a1c;color:#f3e9d6}
 @media (max-width:600px){#spsongs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#spsongs button{flex:none}}
 .cfoot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:17px;opacity:.85}
-.cfoot details{position:relative}
-.cfoot summary{cursor:pointer;list-style:none}
-.cfoot summary::-webkit-details-marker{display:none}
-.cfoot summary::after{content:" ↗"}
-.cfoot .ours{position:absolute;right:0;bottom:28px;width:260px;padding:10px 12px;background:#f3e9d6;border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.25);transform:rotate(1deg)}
-.cfoot .ours a{display:block;color:#3a2a1c;padding:3px 0;text-decoration:none}
-.cfoot .ours a:hover{text-decoration:underline}
+.cfoot .more{min-height:0;padding:2px 0;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sleeve.set .cover{background:#d6c19c center/cover;color:#f7ecd8;justify-content:flex-end;padding:0}
+.sleeve.set .cover b{width:100%;padding:4px 5px;background:rgba(30,20,14,.72);font-size:13px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;z-index:1}
+#adder{display:none;margin:8px 0 2px}
+#crate.adding{transform:translate(-50%,0)}#crate.adding #adder{display:block}#crate.adding #sleeves,#crate.adding .cfoot,#crate.adding #spsongs,#crate.adding #recfoot{display:none}
+.ask{display:flex;gap:10px;align-items:center}
+.ask input{flex:1;min-width:0;height:44px;padding:0 14px;border:2px solid #3a2a1c;border-radius:22px 24px 20px 25px;background:rgba(255,250,238,.75);color:#3a2a1c;font:20px Gaegu,Caveat,cursive;-webkit-appearance:none;appearance:none}
+.ask input::placeholder{color:rgba(58,42,28,.62)}.ask input:focus{outline:none;box-shadow:0 0 0 3px rgba(168,50,44,.28)}
+.ask .done{min-height:44px;padding:0 6px;background:none;border:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#hits{max-height:min(300px,42vh);overflow-y:auto;margin:8px 0 4px;scrollbar-width:thin}
+#hits p{margin:6px 2px;opacity:.85}#hits .ideas{display:flex;flex-wrap:wrap;gap:6px}
+#hits .ideas button,#hits .spin{min-height:36px;padding:3px 13px;border-radius:999px;border:1.5px solid rgba(58,42,28,.45);background:none;color:#3a2a1c;font:17px/1.2 Gaegu,Caveat,cursive;cursor:pointer}
+#hits .spin{border:0;background:#1f7a45;color:#f7ecd8;font-size:19px;padding:6px 18px}
+.hit{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:5px 4px;border:0;border-bottom:1px dashed rgba(58,42,28,.28);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hit img,.hit .nocover{flex:none;width:44px;height:44px;border-radius:3px;background:#cdb893;object-fit:cover;box-shadow:1px 2px 0 rgba(58,42,28,.25)}
+.hit span{flex:1;min-width:0}.hit b,.hit small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hit small{font-size:.82em;opacity:.8}
+.hit i{flex:none;width:34px;height:34px;display:grid;place-items:center;border:2px solid #3a2a1c;border-radius:52% 48% 55% 45%/46% 55% 45% 54%;font:700 22px/1 Gaegu,cursive}
+.hit.in i{background:#a8322c;border-color:#a8322c;color:#f7ecd8;font-size:18px}
+#adder .own{position:relative;display:inline-block;padding:4px 2px;font-size:.88em;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#adder .own input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#spsongs .chip{display:inline-flex;align-items:stretch;flex:none;border:1.5px solid rgba(58,42,28,.45);border-radius:999px;overflow:hidden}
+#spsongs .chip button{border:0;border-radius:0}#spsongs .chip .off{padding:0 10px 0 2px;opacity:.6}#spsongs .chip[data-on]{background:#3a2a1c;border-color:#3a2a1c}#spsongs .chip[data-on] .off{color:#f3e9d6}
 
 
 </style>
@@ -269,10 +283,15 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
   <div class="chead"><span class="now" id="now">pick a record, any record</span>
     <button class="hand" id="pp" aria-label="Play"><svg viewBox="0 0 24 24"><path id="ppIcon" d="M8 5v14l11-7z"/></svg></button>
     <button class="hand x" id="closeJb" aria-label="Close">×</button></div>
+  <form id="adder" role="search" onsubmit="return false">
+    <div class="ask"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find a song on Spotify"><button type="button" class="done" data-adder>done</button></div>
+    <div id="hits" aria-live="polite"></div>
+    <label class="own">or a music file from this device<input type="file" accept="audio/*,.mp3,.m4a,.zip,application/zip" multiple aria-label="Add songs from this device"></label>
+  </form>
   <div id="recbox"><div id="ytbox"><div id="yt"></div></div><div id="spsongs"></div><div id="recfoot"></div></div>
   <div class="sleeves" id="sleeves"></div>
   <div class="cfoot"><span id="hint">records for J., and a few from T.</span>
-    <details><summary>more of our songs, on Spotify</summary><div class="ours" id="ours"></div></details></div>
+    <button type="button" class="more" data-adder>add a song +</button></div>
 </div>
 <audio id="aud" preload="auto"></audio>
 
@@ -315,7 +334,7 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
   @keyframes lift-spin{from{transform:translateY(-32px) rotate(0)}to{transform:translateY(-32px) rotate(360deg)}}
   .cover svg{width:34px;height:34px}.cover b{font-size:12.5px}
   .cfoot{font-size:15px}
-  .cfoot .ours{right:-4px;width:min(260px,80vw)}
+  #crate.adding{bottom:auto;top:calc(8px + env(safe-area-inset-top))}#hits{max-height:38vh}
 }
 @media (max-height:520px) and (min-aspect-ratio:1/1){
   #crate{padding:6px 12px 8px}
@@ -326,7 +345,7 @@ body.is-playing .view .jbnotes text:nth-child(3){animation-delay:2.1s}
 <script src="lib/rough.js"></script>
 <script src="lib/tone.js"></script>
 <script src="scene.js?v=c09788b0"></script>
-<script src="music.js?v=458f2bd2"></script>
+<script src="music.js?v=03641a31"></script>
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -337,7 +356,7 @@ const PLACES = {
   home: { focus: .52, name: 'Home', styles: [['paper', 'Paper cut'], ['water', 'Watercolour']], intro: 'Everyone is home tonight. Sound on.', thing: 'the record player by the lamp' }
 };
 const LEGACY = { '#woodblock': ['lisbon', 'wood'], '#sketchbook': ['lisbon', 'sketch'], '#azulejo': ['lisbon', 'azul'] };
-const opening = () => tape.has('sp-monoman/0') || spt.on ? 'sp-monoman' : 'still'; // Monoman once her Spotify or T.'s tape is in, a calm piece of our own until then
+const opening = () => tape.has('sp-monoman/0') || spt.on ? 'sp-monoman' : 'tram'; // Monoman once her Spotify or T.'s tape is in, our own little piece until then
 const NUM = ['一', '二', '三', '四', '五', '六'];
 const ICON = {
   tram: 'M5 5h14v11H5zM5 10h14M9 19l-1 2M15 19l1 2M12 5V2M9 2h6M7 16v3M17 16v3',
@@ -347,9 +366,7 @@ const ICON = {
   cookie: 'M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3.5A3 3 0 0 1 14 5a3 3 0 0 1-2-2zM8 10h.01M9 15h.01M14 15h.01M12 12h.01',
   snow: 'M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2'
 };
-const OURS = [['so american', 'Olivia Rodrigo'], ['12 to 12', 'sombr'], ['City of Angels', 'Em Beihold'], ['BIRDS OF A FEATHER', 'Billie Eilish'], ['New Light', 'John Mayer'], ['Lost in Paris', 'Tom Misch'], ['Watashi no Uso', 'Your Lie in April OST']];
-$('#ours').innerHTML = OURS.map(([t, a]) => `<a target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(t + ' ' + a)}">${t} · ${a} ↗</a>`).join('') +
-  `<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=QZr8rhp5y7s">Beautiful Relaxing Music · Coffee, Cappuccino (YouTube) ↗</a>`;
+const IDEAS = ['so american Olivia Rodrigo', '12 to 12 sombr', 'City of Angels Em Beihold', 'BIRDS OF A FEATHER Billie Eilish', 'Watashi no Uso'];
 
 let style = 'wood', place = 'lisbon';
 const built = {};
@@ -390,14 +407,16 @@ let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeo
 function showSwipe() { const h = $('#swipe'); h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3200); swiped = true; }
 $('#places').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && b.dataset.p !== place) show(b.dataset.p); });
 $('#styles').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b && b.dataset.s !== style) show(place, b.dataset.s); });
+const songsIn = () => (location.hash.match(/&songs=([\w.]+)/) || [])[1];
+let sent = songsIn();
 function fromHash() {
   if (LEGACY[location.hash]) return LEGACY[location.hash];
-  const [p, st] = location.hash.slice(1).split('-');
+  const [p, st] = location.hash.slice(1).split('&')[0].split('-');
   return PLACES[p] && PLACES[p].styles.some(x => x[0] === st) ? [p, st] : ['lisbon', 'wood'];
 }
 show(...fromHash());
 addEventListener('resize', () => { const h = document.querySelector('.host.on'); if (h && h.scrollWidth > h.clientWidth + 4) h.scrollLeft = h.scrollWidth * PLACES[place].focus - h.clientWidth / 2; });
-addEventListener('hashchange', () => { const [p, st] = fromHash(); if (p !== place || st !== style) show(p, st); });
+addEventListener('hashchange', () => { const [p, st] = fromHash(), more = songsIn(); if (more) unwrap(more); if (p !== place || st !== style) show(p, st); });
 
 /* ---- toast + cats ---- */
 let tt;
@@ -441,11 +460,6 @@ const tape = new Map(); let busy = false;
 const TAPE_IN = '<input type="file" accept=".zip,application/zip,audio/*,.mp3,.m4a" multiple aria-label="Put in the tape Thomas sent you">';
 const COVERS = {
   tram: ['#e9b44c', '#2b2f4a', -4, 'M8 34V18q0-4 4-4h24q4 0 4 4v16zM12 19h6v6h-6zM21 19h6v6h-6zM30 19h6v6h-6zM24 14l-4-8 10-3M11 34l-2 5M37 34l2 5M4 40h40'],
-  fado: ['#b8433a', '#f4e6cf', 3, 'M31 6l7 7M34 9L21 22M20 21a8 8 0 1 0 6 10a6 6 0 0 0-2-9a6 6 0 0 0-9-1zM17.5 28.5h.1'],
-  april: ['#f1c3c8', '#5a3a4a', -2, 'M6 14h36v22H6zM12 14v22M18 14v22M24 14v22M30 14v22M36 14v22M10 14v12h4V14M22 14v12h4V14M34 14v12h4V14'],
-  bossa: ['#5f9a86', '#f4e6cf', 4, 'M7 22h14v8a7 7 0 0 1-14 0zM21 24h3a3 3 0 0 1 0 6h-3M28 18h12v8a6 6 0 0 1-12 0zM12 18q-2-4 1-7M16 18q-2-4 1-7M33 14q-2-4 1-7'],
-  waltz: ['#d98a4a', '#3a2418', -3, 'M24 8a16 16 0 1 0 16 16a5 5 0 0 1-6-6a5 5 0 0 1-5-5a5 5 0 0 1-5-5zM17 20h.1M22 30h.1M30 27h.1M17 34h.1M28 35h.1'],
-  snow: ['#9fb6d6', '#26304f', 2, 'M24 6v36M8.4 15l31.2 18M8.4 33l31.2-18M19 9l5 4 5-4M19 39l5-4 5 4']
 };
 const THOMAS = [
   { key: 'sp-monoman', title: 'Meditation', by: 'Monoman', songs: [['Meditation', 'FjHGZj2IjBk', 'track/3g5WzY6ed3Ts70ipWTpxZ0', 'monoman']], cover: ['#e9d7a8', '#4a3a5c', -2, 'M30 9a13 13 0 1 0 9 20a11 11 0 0 1-9-20zM8 38q8-5 16 0t16 0MM12 43q6-4 12 0t12 0'] },
@@ -462,9 +476,13 @@ const THOMAS = [
     songs: [['End of August', 'X2ImEvbY6qY', 'track/4fEUmNN8KK5sNqvKjBstKg'], ['The Great Divide', 'wRzEvqbrn2c', 'track/77zqs8ucHCSk5jh9TYec4b']] }
 ];
 THOMAS.forEach(t => { COVERS[t.key] = t.cover; });
-COVERS.still = ['#8fa7a0', '#23312f', -3, 'M24 8a15 15 0 1 0 .1 0M24 14v9l6 4M9 41h30'];
-const crateOrder = x => x.key === 'still' ? 0 : x.key === 'sp-monoman' ? 1 : x.key === 'sp-april' ? 2 : 3;
+COVERS['sp-ours'] = ['#c9473f', '#f7ecd8', -2, 'M24 39S8 29 8 18.5A8 8 0 0 1 24 15a8 8 0 0 1 16 3.5C40 29 24 39 24 39z'];
+const crateOrder = x => x.key === 'sp-ours' ? 0 : x.set ? 1 : x.key === 'sp-monoman' ? 2 : x.key === 'sp-april' ? 3 : x.kind === 'gen' ? 5 : x.kind === 'file' ? 6 : 4;
+/* songs either of them adds from Spotify: kept on this device, sent to the other one with a link */
+const ours = { songs: [], sets: [] };
 const items = () => Jukebox.TRACKS.map(t => ({ key: t.id, kind: 'gen', title: t.title, sub: t.sub, color: t.color }))
+  .concat(ours.songs.length ? [{ key: 'sp-ours', kind: 'rec', title: 'Our songs', color: '#c9473f', own: 1, songs: ours.songs.map(q => [q.t, '', 'track/' + q.id, '', q]) }] : [])
+  .concat(ours.sets.map(q => ({ key: 'set-' + q.id, kind: 'rec', title: q.t, color: '#cdbfa8', own: 1, set: q, songs: [[q.t, '', q.k + '/' + q.id]] })))
   .concat(THOMAS.map(t => ({ key: t.key, kind: 'rec', title: t.title, color: t.cover[0], songs: t.songs, by: t.by })))
   .concat(mine.map(m => ({ key: 'f' + m.id, kind: 'file', title: m.name, sub: 'one of yours', color: '#cdbfa8', blob: m.blob, id: m.id })))
   .sort((a, b) => crateOrder(a) - crateOrder(b));
@@ -472,15 +490,15 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 function render() {
   const all = items(), it = all.find(x => x.key === cur);
   const sleeves = all.map((x, i) => {
-    const c = COVERS[x.key], cls = 'sleeve' + (x.kind === 'file' ? ' mine' : '') + (x.kind === 'rec' ? ' his' : '') + (cur === x.key ? ' cur' : '') + (cur === x.key && playing ? ' spinning' : '');
+    const c = COVERS[x.key], cls = 'sleeve' + (x.kind === 'file' ? ' mine' : '') + (x.set ? ' set' : '') + (x.kind === 'rec' && !x.own ? ' his' : '') + (cur === x.key ? ' cur' : '') + (cur === x.key && playing ? ' spinning' : '');
     const r = c ? c[2] : ((i * 37) % 7) - 3;
     return `<button class="${cls}" data-k="${esc(x.key)}" style="--r:${r}deg;--lab:${x.color};${c ? `--bg:${c[0]};--ink:${c[1]}` : ''}" aria-label="${esc(x.title)}${cur === x.key && playing ? ', playing' : ''}">
-      <span class="vinyl"></span><span class="cover">${c ? `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${c[3]}"/></svg>` : '<span></span>'}<b>${esc(x.title)}</b></span>${x.kind === 'rec' ? '<span class="tag" title="from Thomas">T.</span>' : ''}${x.kind === 'file' ? `<span class="rm" data-del="${x.id}" role="button" aria-label="Remove ${esc(x.title)}">×</span>` : ''}</button>`;
+      <span class="vinyl"></span><span class="cover"${x.set && x.set.c ? ` style="background-image:url('${esc(x.set.c)}')"` : ''}>${c ? `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${c[3]}"/></svg>` : '<span></span>'}<b>${esc(x.title)}</b></span>${x.kind === 'rec' && !x.own ? '<span class="tag" title="from Thomas">T.</span>' : ''}${x.set ? `<span class="rm" data-unset="${esc(x.set.id)}" role="button" aria-label="Remove ${esc(x.title)}">×</span>` : ''}${x.kind === 'file' ? `<span class="rm" data-del="${x.id}" role="button" aria-label="Remove ${esc(x.title)}">×</span>` : ''}</button>`;
   });
   if (spCan() && !spt.on && (spt.failed || !store.get(spt.key))) sleeves.splice(1, 0, `<button class="sleeve disc" data-splogin style="--r:2deg" aria-label="Connect Spotify"><span class="cover"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 30v-5a15 15 0 0 1 30 0v5M9 28h4q3 0 3 3v6q0 3-3 3h-1q-3 0-3-3zM39 28h-4q-3 0-3 3v6q0 3 3 3h1q3 0 3-3z"/></svg><b>connect my Spotify</b></span></button>`);
   if (!tape.size) sleeves.splice(1, 0, `<label class="sleeve cassette" style="--r:-2deg"><span class="cover"><svg viewBox="0 0 84 46" aria-hidden="true"><rect x="8" y="7" width="68" height="27" rx="3" fill="#e9d7a8"/><rect x="22" y="14" width="40" height="14" rx="7" fill="#2b2420"/><circle cx="30" cy="21" r="4.4" fill="#f3e9d6"/><circle cx="54" cy="21" r="4.4" fill="#f3e9d6"/><rect x="8" y="7" width="68" height="4" rx="2" fill="#a8322c"/></svg><b>T.'s tape</b></span>${TAPE_IN}</label>`);
-  $('#sleeves').innerHTML = sleeves.join('') + `<label class="sleeve add" style="--r:3deg"><span class="cover"><b style="font-size:26px">+</b><b>add your own songs</b></span><input type="file" accept="audio/*,.mp3,.m4a,.zip,application/zip" multiple aria-label="Add songs from this device"></label>`;
-  const rec = !!it && it.kind === 'rec', name = it ? (rec && it.songs.length > 1 ? it.title + ' · ' + it.songs[ri][0] : it.title + (it.by ? ' · ' + it.by : '')) : '';
+  $('#sleeves').innerHTML = sleeves.join('') + `<button class="sleeve add" data-adder style="--r:3deg"><span class="cover"><b style="font-size:26px">+</b><b>add a song</b></span></button>`;
+  const rec = !!it && it.kind === 'rec', name = it ? (it.key === 'sp-ours' ? it.songs[ri][0] + (it.songs[ri][4].a ? ' · ' + it.songs[ri][4].a : '') : it.set ? (spt.track && playing ? spt.track : it.title) : rec && it.songs.length > 1 ? it.title + ' · ' + it.songs[ri][0] : it.title + (it.by ? ' · ' + it.by : '')) : '';
   if (!busy) $('#now').innerHTML = !it ? 'pick a record, any record' : playing ? '♪ now playing: <b>' + esc(name) + '</b>' : rec && !paused ? '♪ <b>' + esc(name) + '</b>' : 'paused: <b>' + esc(name) + '</b>';
   jb.classList.toggle('rec', rec); jb.classList.toggle('yt', rec && source(it) === 'youtube');
   $('#ppIcon').setAttribute('d', playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z');
@@ -490,7 +508,7 @@ function render() {
 /* the records from T.: from his tape when she has put it in (full songs, kept on her own device), otherwise the full songs in YouTube's player */
 let ri = 0, yt = null, ytApi = null, paused = false, skips = 0;
 const onTape = it => tape.has(it.key + '/' + ri);
-const source = it => onTape(it) ? 'tape' : spt.on && it.songs[ri][2] ? 'spotify' : 'youtube';
+const source = it => onTape(it) ? 'tape' : spt.on && it.songs[ri][2] ? 'spotify' : it.songs[ri][1] ? 'youtube' : 'none';
 
 /* Spotify, played inside this page. She logs in on Spotify's own page (this site never sees a password), needs Premium,
    and her Spotify email has to be on the app's user list. The app ID is public by design; there is no secret here. */
@@ -515,6 +533,7 @@ async function spAccess() { const t = store.get(spt.key); if (!t) throw new Erro
 async function spApi(method, path, body) {
   const res = await fetch('https://api.spotify.com/v1/' + path, { method, headers: { Authorization: 'Bearer ' + await spAccess(), 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
   if (!res.ok) { const t = await res.text(); throw Object.assign(new Error(res.status + ' ' + t.slice(0, 200)), { status: res.status, text: t }); }
+  if (method === 'GET') return res.json();
 }
 function spForget(why) { store.set(spt.key, null); spt.on = false; spt.starting = null; if (spt.player) try { spt.player.disconnect(); } catch (e) {} spt.player = spt.device = null; if (why) say('', why); const it = items().find(x => x.key === cur); if (it && it.kind === 'rec') recUI(it); render(); }
 function spStart() { // opens the player and waits until Spotify has given it a device
@@ -522,7 +541,7 @@ function spStart() { // opens the player and waits until Spotify has given it a 
     const late = setTimeout(() => rej(new Error('Spotify took too long')), 12000), fail = why => m => { clearTimeout(late); spForget(why); rej(Object.assign(new Error((m && m.message) || why), { told: true })); };
     const make = () => {
       const pl = spt.player = new Spotify.Player({ name: "Jennie's jukebox", volume: .8, enableMediaSession: true, getOAuthToken: cb => spAccess().then(cb, e => { if (e.login) fail('Spotify needs you to log in again.')(e); }) });
-      pl.addListener('ready', e => { clearTimeout(late); spt.device = e.device_id; spt.on = true; spt.failed = false; res(); render(); });
+      pl.addListener('ready', e => { clearTimeout(late); spt.device = e.device_id; spt.on = true; spt.failed = false; res(); render(); freshen(); });
       pl.addListener('not_ready', () => { spt.device = null; });
       pl.addListener('player_state_changed', spState);
       pl.addListener('autoplay_failed', () => { playing = false; paused = true; render(); say('', 'Press play once more to let Spotify start.'); });
@@ -543,13 +562,13 @@ function spConnect(record) { // already logged in but the player did not open: t
 function spState(st) {
   const it = items().find(x => x.key === cur); if (!st || !it || it.kind !== 'rec' || source(it) !== 'spotify') return;
   const t = st.track_window.current_track, ids = [t.id, (t.linked_from || {}).id].filter(Boolean); let i = it.songs.findIndex(q => ids.includes((q[2] || '').split('track/')[1]));
-  if (i < 0) i = it.songs.findIndex(q => plain(t.name).includes(plain(q[0].replace(/\(.*?\)/g, ''))));
-  const was = [playing, ri].join(); playing = !st.paused; paused = st.paused; if (i >= 0) ri = i;
-  if (was !== [playing, ri].join()) { recUI(it); render(); }
+  if (it.set) i = 0; else if (i < 0) i = it.songs.findIndex(q => plain(t.name).includes(plain(q[0].replace(/\(.*?\)/g, ''))));
+  const was = [playing, ri, spt.track].join(); spt.track = t.name + (t.artists && t.artists[0] ? ' · ' + t.artists[0].name : ''); playing = !st.paused; paused = st.paused; if (i >= 0) ri = i;
+  if (was !== [playing, ri, spt.track].join()) { recUI(it); render(); }
 }
 async function spPlay(it, i) {
   const p = it.songs[i][2].split('/'), where = '?device_id=' + spt.device;
-  const what = p[0] === 'album' ? { context_uri: 'spotify:album:' + p[1], offset: { position: i } } : { uris: it.songs.filter(q => q[2]).map(q => 'spotify:' + q[2].replace('/', ':')), offset: { uri: 'spotify:' + it.songs[i][2].replace('/', ':') } };
+  const what = p[0] !== 'track' ? { context_uri: 'spotify:' + p[0] + ':' + p[1], offset: { position: i } } : { uris: it.songs.slice(Math.max(0, i - 40), i + 60).filter(q => q[2]).map(q => 'spotify:' + q[2].replace('/', ':')), offset: { uri: 'spotify:' + it.songs[i][2].replace('/', ':') } };
   await spApi('PUT', 'me/player/play' + where, what);
   spApi('PUT', 'me/player/repeat' + where + '&state=context').catch(() => {});
 }
@@ -558,11 +577,13 @@ const ytLoad = () => ytApi || (ytApi = new Promise((res, rej) => { window.onYouT
 function ytStop() { if (yt && yt.stopVideo) try { yt.stopVideo(); } catch (e) {} }
 function recUI(it) {
   $('#spsongs').innerHTML = it.songs.length > 1 ? it.songs.map(([n], i) => `<button data-sp="${i}" aria-pressed="${i === ri}">${esc(n)}</button>`).join('') : '';
+  if (it.key === 'sp-ours') $('#spsongs').innerHTML = it.songs.map(([n, , , , q], i) => `<span class="chip" ${i === ri ? 'data-on' : ''}><button data-sp="${i}" aria-pressed="${i === ri}">${esc(n)}</button><button class="off" data-unsong="${esc(q.id)}" aria-label="Take ${esc(n)} out">×</button></span>`).join('');
   const b = $('#spsongs [aria-pressed=true]'); if (b) $('#spsongs').scrollLeft = b.offsetLeft - 60;
   const link = it.songs[ri][2] ? `<a target="_blank" rel="noopener" href="https://open.spotify.com/${it.songs[ri][2]}">open in Spotify</a>` : '', from = source(it);
   $('#recfoot').innerHTML = from === 'tape' ? '<span>from T.\'s tape</span><button data-eject>take the tape out</button>'
-    : from === 'spotify' ? '<span>playing on Spotify</span>' + link + '<button data-spout>disconnect</button>'
-    : (spCan() && !spt.on && it.songs[ri][2] ? '<button class="spin" data-splogin>play it with my Spotify</button>' : '') + `<label>got T.'s tape? put it in, no more ads${TAPE_IN}</label>` + link;
+    : from === 'spotify' ? '<span>playing on Spotify</span>' + (it.set || it.songs.length > 1 ? '<button data-spnext>next song</button>' : '') + link + '<button data-spout>disconnect</button>'
+    : (spCan() && !spt.on && it.songs[ri][2] ? '<button class="spin" data-splogin>play it with my Spotify</button>' : '') + (from === 'youtube' ? `<label>got T.'s tape? put it in, no more ads${TAPE_IN}</label>` : '') + link;
+  if (it.own) $('#recfoot').insertAdjacentHTML('beforeend', '<button data-share>send our songs</button>');
 }
 let recTry = 0;
 function recNext() { const it = items().find(x => x.key === cur); if (it && it.kind === 'rec') recPlay(it, (ri + 1) % it.songs.length); }
@@ -584,10 +605,11 @@ async function recPlay(it, i) {
       console.warn('spotify', e); if (mineNow !== recTry || cur !== it.key) return;
       if (e.status === 403 && /register|allow/i.test(e.text || '')) spForget("Spotify says this account is not on Thomas's list yet. Tell him!");
       else if (e.login || e.status === 401) spForget('Spotify needs you to log in again.');
-      else { spt.on = false; recUI(it); render(); say('', 'Spotify did not answer, so this one comes from YouTube.'); setTimeout(() => { spt.on = !!spt.device; }, 20000); }
+      else { spt.on = false; recUI(it); render(); say('', it.songs[i][1] ? 'Spotify did not answer, so this one comes from YouTube.' : 'Spotify did not answer. Try this one again in a moment.'); setTimeout(() => { spt.on = !!spt.device; }, 20000); }
     }
   }
   spQuiet(); const id = it.songs[i][1];
+  if (!id) { ytStop(); paused = true; recUI(it); render(); if (!spt.on && !spt.starting && !$('#toast').classList.contains('on')) say('', spCan() ? 'This one lives on Spotify. Connect it once and it plays here.' : 'This one lives on Spotify.'); return; }
   await ytLoad(); if (cur !== it.key || ri !== i) return;
   if (yt && yt.loadVideoById) yt.loadVideoById(id);
   else if (!yt) yt = new YT.Player('yt', { width: '100%', height: '100%', videoId: id, playerVars: { autoplay: 1, playsinline: 1, rel: 0 }, events: { onReady: e => e.target.playVideo(), onStateChange: ytState, onError: e => { if ([100, 101, 150, 153].includes(e.data) && skips++ < 4) recNext(); } } });
@@ -621,16 +643,91 @@ $('#pp').addEventListener('click', toggle);
 jb.addEventListener('click', e => {
   const del = e.target.closest('[data-del]'); if (del) { e.preventDefault(); removeSong(+del.dataset.del); return; }
   const q = e.target.closest('[data-sp]'); if (q) { const it = items().find(x => x.key === cur); if (it && it.songs) recPlay(it, +q.dataset.sp).catch(() => { paused = true; render(); }); return; }
+  const un = e.target.closest('[data-unset],[data-unsong]'); if (un) { e.preventDefault(); takeOut(un.dataset.unset || un.dataset.unsong); return; }
+  const h = e.target.closest('[data-hit]'); if (h) { addHit(hits[+h.dataset.hit]); return; }
+  if (e.target.closest('[data-adder]')) { openAdder(!jb.classList.contains('adding')); return; }
+  if (e.target.closest('[data-idea]')) { $('#q').value = e.target.closest('[data-idea]').dataset.idea; look(); return; }
+  if (e.target.closest('[data-share]')) { shareOurs(); return; }
+  if (e.target.closest('[data-spnext]')) { const it = items().find(x => x.key === cur); it && it.set ? spt.player.nextTrack() : recNext(); return; }
   if (e.target.closest('[data-eject]')) { eject(); return; }
   if (e.target.closest('[data-splogin]')) { spConnect(cur && cur.startsWith('sp-') ? cur : 'sp-monoman'); return; }
   if (e.target.closest('[data-spout]')) { spQuiet(); playing = false; paused = true; spForget('Spotify is disconnected.'); return; }
   const b = e.target.closest('.sleeve[data-k]'); if (!b) return;
   if (b.dataset.k === cur) toggle(); else playKey(b.dataset.k);
 });
-function openJb(v) { jb.classList.toggle('on', v); $('#jbBtn').setAttribute('aria-expanded', v); }
+function openJb(v) { if (!v) openAdder(false); jb.classList.toggle('on', v); $('#jbBtn').setAttribute('aria-expanded', v); }
 $('#jbBtn').addEventListener('click', () => openJb(!jb.classList.contains('on')));
 $('#closeJb').addEventListener('click', () => openJb(false));
 addEventListener('keydown', e => { if (e.key === 'Escape') openJb(false); });
+
+/* add a song: search Spotify, or paste links to songs, albums and playlists */
+const keepOurs = () => store.set('jennie-ours', ours);
+{ const o = store.get('jennie-ours'); if (o) { ours.songs = o.songs || []; ours.sets = o.sets || []; } }
+let hits = [], lookT, lookN = 0;
+const pic = (im, w) => { const a = (im || []).filter(x => x && /^https:/.test(x.url)); return (a.filter(x => (x.width || 300) >= w).pop() || a[0] || {}).url || ''; };
+const asHit = (t, k) => k === 'track' ? { k, id: t.id, t: t.name, a: (t.artists || []).map(x => x.name).join(', '), c: pic((t.album || {}).images, 60) } : { k, id: t.id, t: t.name, a: (t.artists ? t.artists.map(x => x.name).join(', ') + ' · ' : '') + (k === 'album' ? 'album' : 'playlist'), c: pic(t.images, 200) };
+const isIn = h => (h.k === 'track' ? ours.songs : ours.sets).some(q => q.id === h.id);
+function openAdder(v) {
+  jb.classList.toggle('adding', v); if (!v) return; $('#q').value = ''; hits = [];
+  $('#q').placeholder = spt.on ? 'a song, an artist, or a Spotify link' : 'paste a Spotify link'; showHits(); $('#q').focus({ preventScroll: true });
+}
+function showHits(note) {
+  $('#hits').innerHTML = hits.length ? hits.map((h, i) => `<button type="button" class="hit${isIn(h) ? ' in' : ''}" data-hit="${i}" aria-label="${isIn(h) ? 'Added: ' : 'Add '}${esc(h.t)}">${h.c ? `<img src="${esc(h.c)}" alt="" loading="lazy">` : '<em class="nocover"></em>'}<span><b>${esc(h.t)}</b><small>${esc(h.a || 'on Spotify')}</small></span><i>${isIn(h) ? '✓' : '+'}</i></button>`).join('')
+    : note ? `<p>${esc(note)}</p>` : spt.on ? `<div class="ideas">${IDEAS.map(t => `<button type="button" data-idea="${esc(t)}">${esc(t)}</button>`).join('')}</div>`
+    : spCan() ? '<p>Search needs Spotify. A pasted link works right away.</p><button type="button" class="spin" data-splogin>connect my Spotify</button>' : '<p>Paste the link of a song, an album or a playlist.</p>';
+}
+const LINKS = /(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(track|album|playlist)[/:]([A-Za-z0-9]{22})/g;
+async function lookup(k, id) { // name and cover of a pasted link: from her Spotify when connected, otherwise Spotify's public link preview
+  if (spt.on) try { return asHit(await spApi('GET', k + 's/' + id), k); } catch (e) { console.warn('spotify', e); }
+  const j = await (await fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent('https://open.spotify.com/' + k + '/' + id))).json(); if (!j.title) throw new Error('no such link');
+  return { k, id, t: j.title, a: k === 'track' ? '' : k, c: /^https:/.test(j.thumbnail_url || '') ? j.thumbnail_url : '' };
+}
+async function look() {
+  const q = $('#q').value.trim(), n = ++lookN, links = [...q.matchAll(LINKS)]; clearTimeout(lookT);
+  if (!q) { hits = []; showHits(); return; }
+  try {
+    let found;
+    if (links.length) { found = (await Promise.all(links.slice(0, 30).map(([, k, id]) => lookup(k, id).catch(() => null)))).filter(Boolean); if (n !== lookN) return; found.forEach(h => addHit(h, 1)); if (!found.length) { hits = []; showHits('Spotify does not know that link.'); return; } }
+    else if (/^https?:/.test(q)) { hits = []; showHits('That link is not a Spotify song, album or playlist. In Spotify, use Share, then Copy link.'); return; }
+    else if (!spt.on) { hits = []; showHits(); return; }
+    else { const j = await spApi('GET', 'search?' + new URLSearchParams({ q, type: 'track,album', limit: 8 })); if (n !== lookN) return; found = ((j.tracks || {}).items || []).filter(Boolean).map(t => asHit(t, 'track')).concat(((j.albums || {}).items || []).filter(Boolean).slice(0, 2).map(t => asHit(t, 'album'))); }
+    hits = found; showHits('Nothing by that name. Try the artist too.');
+  } catch (e) { console.warn('spotify', e); if (n === lookN) { hits = []; showHits(e.status === 429 ? 'Spotify wants a short break. Try again in a minute.' : 'Spotify did not answer. Try again in a moment.'); } }
+}
+$('#q').addEventListener('input', () => { clearTimeout(lookT); lookT = setTimeout(look, /spotify/.test($('#q').value) ? 50 : 380); });
+$('#adder').addEventListener('submit', e => { e.preventDefault(); look(); });
+function addHit(h, quiet) {
+  if (!h) return; if (isIn(h)) { if (!quiet) takeOut(h.id); return; }
+  if (h.k === 'track') ours.songs.push({ id: h.id, t: h.t, a: h.a, c: h.c }); else ours.sets.push({ k: h.k, id: h.id, t: h.t, c: h.c });
+  keepOurs(); render(); if (!quiet) showHits(); say('', h.t + (h.k === 'track' ? ' is in Our songs.' : ' is in the crate.'));
+  const it = items().find(x => x.key === cur); if (it && it.key === 'sp-ours') recUI(it);
+  if (spt.on && !playing) h.k === 'track' ? playOurs(h.id) : playKey('set-' + h.id);
+}
+function playOurs(id) { const it = items().find(x => x.key === 'sp-ours'), i = it ? it.songs.findIndex(q => q[4].id === id) : -1; if (i < 0) return; if (cur !== it.key) { Jukebox.stop(); aud.pause(); ytStop(); cur = it.key; } recPlay(it, i).catch(() => { paused = true; render(); }); }
+function takeOut(id) {
+  const it = items().find(x => x.key === cur), now = it && it.key === 'sp-ours' ? it.songs[ri][4].id : it && it.set ? it.set.id : null;
+  ours.songs = ours.songs.filter(q => q.id !== id); ours.sets = ours.sets.filter(q => q.id !== id); keepOurs();
+  if (now === id) { spQuiet(); recTry++; playing = false; cur = null; ri = 0; } else if (it && it.key === 'sp-ours') { ri = ours.songs.findIndex(q => q.id === now); recUI(items().find(x => x.key === cur)); }
+  render(); if (jb.classList.contains('adding')) showHits();
+}
+async function shareOurs() {
+  const url = spt.home + '#' + place + '-' + style + '&songs=' + ours.songs.map(q => q.id).concat(ours.sets.map(q => (q.k === 'album' ? 'A' : 'P') + q.id)).join('.');
+  try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: 'Our songs', url }); return; } await navigator.clipboard.writeText(url); say('', 'Link copied. Send it, and these songs land in the other crate.'); }
+  catch (e) { if (e.name !== 'AbortError') prompt('Copy this link and send it:', url); }
+}
+let gift = 0;
+async function unwrap(list) { // songs that came with a link
+  const want = [...new Set(list.split('.'))].map(x => /^[AP][A-Za-z0-9]{22}$/.test(x) ? { k: x[0] === 'A' ? 'album' : 'playlist', id: x.slice(1) } : /^[A-Za-z0-9]{22}$/.test(x) ? { k: 'track', id: x } : null).filter(h => h && !isIn(h)).slice(0, 200);
+  for (let i = 0; i < want.length; i += 6) (await Promise.all(want.slice(i, i + 6).map(h => lookup(h.k, h.id).catch(() => null)))).forEach(h => { if (!h || isIn(h)) return; h.k === 'track' ? ours.songs.push({ id: h.id, t: h.t, a: h.a, c: h.c }) : ours.sets.push({ k: h.k, id: h.id, t: h.t, c: h.c }); gift++; });
+  if (gift) { keepOurs(); render(); if (entered) tellGift(); }
+}
+function tellGift() { if (gift) say('', gift === 1 ? 'A new song is waiting in the record crate.' : gift + ' new songs are waiting in the record crate.'); const g = gift; gift = 0; return g; }
+async function freshen() { // fill in artists of songs that were added by link, and new playlist covers (Spotify's addresses for those expire)
+  if (!spt.on) return; let ch = 0;
+  for (const q of ours.songs.filter(q => !q.a).slice(0, 40)) try { const h = await lookup('track', q.id); if (h.a) { q.a = h.a; ch = 1; } } catch (e) {}
+  for (const q of ours.sets.filter(q => q.k === 'playlist').slice(0, 12)) try { const h = await lookup(q.k, q.id); if (h.c && h.c !== q.c) { q.c = h.c; q.t = h.t; ch = 1; } } catch (e) {}
+  if (ch) { keepOurs(); render(); }
+}
 
 /* T.'s tape: a zip of songs (or the songs themselves) that Thomas sends her privately. It is read on her device and stays there; nothing is uploaded.
    Songs that belong on one of his records go there, anything else becomes one of her own. */
@@ -692,7 +789,7 @@ async function removeSong(id) {
   try { const d = await db(); d.transaction('songs', 'readwrite').objectStore('songs').delete(id); } catch (e) {}
 }
 jb.addEventListener('change', e => { if (e.target.type === 'file') addFiles(e); });
-jbReady = true; loadMine(); render();
+jbReady = true; loadMine(); render(); if (sent) unwrap(sent);
 if (spCan() && store.get(spt.key)) spStart().catch(e => console.warn('spotify', e));
 
 const intro = $('#intro'), env = $('#env');
@@ -711,7 +808,7 @@ $('#go').addEventListener('click', () => {
   $('#go').classList.add('torn');
   if (!playing && !cur) playKey(opening());
   setTimeout(() => { intro.classList.add('gone'); entered = true; Scene.ART.forEach(u => { new Image().src = u; }); $('#letterBtn').classList.add('on'); }, 650);
-  setTimeout(() => { say('', 'Psst: tap ' + PLACES[place].thing + ' to change the music.'); if (pendingSwipe) showSwipe(); }, 2200);
+  setTimeout(() => { if (!tellGift()) say('', 'Psst: tap ' + PLACES[place].thing + ' to change the music.'); if (pendingSwipe) showSwipe(); }, 2200);
 });
 function closeLetter() { intro.classList.add('gone'); setTimeout(() => intro.classList.remove('again', 'reading'), 1100); }
 $('#closeLetter').addEventListener('click', closeLetter);
