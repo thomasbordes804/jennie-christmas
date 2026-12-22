@@ -1,4 +1,4 @@
-/* Jukebox: six original pieces played live in the page with bundled samples
+/* Jukebox: seven original pieces played live in the page with bundled samples
    (piano, nylon guitar, electric bass) plus a few synthesized sounds. */
 window.Jukebox = (function () {
   const T = () => window.Tone;
@@ -89,8 +89,30 @@ window.Jukebox = (function () {
     parts.push(p);
   }
 
-  /* ---------- the six pieces ---------- */
+  /* ---------- the seven pieces ---------- */
   const TRACKS = [
+    {
+      id: 'still', color: '#8fa7a0', title: 'The quiet hour', sub: 'slow guitar, soft piano, snow outside', icon: 'moon', bpm: 66, cutoff: 6200, hiss: true, gain: 2,
+      build() {
+        // a slow sixteen-bar guitar figure; the piano only speaks now and then, over thirty-two bars, so it can play all evening
+        const C = [['D2', 'A3', 'C#4', 'F#4', 'E4'], ['C#2', 'A3', 'C#4', 'E4', 'E4'], ['B1', 'F#3', 'A3', 'D4', 'F#4'], ['G2', 'D3', 'B3', 'F#4', 'D4'],
+                   ['D2', 'A3', 'D4', 'F#4', 'E4'], ['F#2', 'C#3', 'A3', 'E4', 'C#4'], ['G2', 'D3', 'B3', 'D4', 'F#4'], ['A2', 'E3', 'A3', 'D4', 'E4'],
+                   ['E2', 'B2', 'G3', 'D4', 'B3'], ['A2', 'E3', 'A3', 'C#4', 'E4'], ['F#2', 'C#3', 'A3', 'E4', 'C#4'], ['B1', 'F#3', 'A3', 'D4', 'F#4'],
+                   ['G2', 'D3', 'B3', 'F#4', 'D4'], ['G2', 'D3', 'A#3', 'E4', 'D4'], ['D2', 'A3', 'D4', 'F#4', 'E4'], ['D2', 'A3', 'C#4', 'E4', 'A3']];
+        play('guitar', seq(C.map(([b, x, y, z, w]) => `${b}:8n ${x}:8n ${y}:8n ${z}:8n ${w}:8n ${y}:8n ${x}:8n ${y}:8n`).join(' | '), 0.42), 16, { legato: 2.2 });
+        play('bass', seq(C.map(([b]) => `${b}:1n`).join(' | '), 0.32), 16, { legato: 0.9 });
+        play('piano', seq(`r:1n | r:1n | r:1n | r:1n |
+          F#5:2n E5:4n D5:4n | C#5:2n. A4:4n | B4:4n D5:4n F#5:4n. E5:8n | E5:1n |
+          r:4n G5:4n F#5:4n E5:4n | C#5:2n E5:2n | A5:4n. F#5:8n E5:4n C#5:4n | D5:2n. r:4n |
+          B4:4n D5:4n G5:4n. F#5:8n | E5:4n D5:4n A#4:2n | A4:1n | r:1n |
+          r:1n | r:1n | r:2n D5:4n F#5:4n | G5:2n. F#5:4n |
+          A5:2n F#5:2n | E5:2n C#5:2n | D5:4n E5:4n F#5:4n A5:4n | E5:1n |
+          G5:4n. F#5:8n E5:4n B4:4n | C#5:2n. E5:4n | C#5:4n A4:4n E5:2n | D5:2n. r:4n |
+          r:4n B4:4n D5:4n G5:4n | E5:2n D5:2n | F#5:1n | r:1n`, 0.44), 32, { legato: 1.7 });
+        play('piano', seq(['D3+F#3', 'A2+E3', 'B2+F#3', 'G2+D3', 'D3+A3', 'F#2+C#3', 'G2+D3', 'A2+E3', 'E3+G3', 'A2+E3', 'F#2+C#3', 'B2+F#3', 'G2+D3', 'G2+E3', 'D3+F#3', 'D3+A3'].map(c => c + ':1n').join(' | '), 0.16), 16, { legato: 1.3 });
+        play('bell', seq('r:1n | r:1n | r:2n F#6:4n r:4n | r:1n | r:1n | r:1n | r:1n | r:4n A6:4n E6:2n', 0.16), 8);
+      }
+    },
     {
       id: 'tram', color: '#d9a441', title: 'Last tram home', sub: 'lo-fi piano, vinyl, slow beat', icon: 'tram', bpm: 76, swing: 0.32, cutoff: 3400, hiss: true,
       build() {
