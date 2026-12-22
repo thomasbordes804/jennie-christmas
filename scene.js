@@ -1203,7 +1203,7 @@ window.Scene = (function () {
     const o = PAINTED[key], svg = baseSvg(host, 'painted', o.label);
     el('rect', { x: -200, y: -100, width: 2000, height: 1200, fill: o.bg }, svg);
     const im = el('image', { x: -200, y: -100, width: 2000, height: 1200, preserveAspectRatio: 'none', class: 'art' }, svg);
-    im.addEventListener('load', () => im.classList.add('in')); im.setAttribute('href', o.src);
+    im.addEventListener('load', () => im.classList.add('in')); if (!window.FLAT) im.setAttribute('href', o.src);
     const df = el('defs', {}, svg);
     (o.glow || []).forEach(([cx, cy, r, c, a, t], i) => {
       const id = key + '-g' + i, rg = el('radialGradient', { id }, df); el('stop', { offset: 0, 'stop-color': c, 'stop-opacity': a }, rg); el('stop', { offset: 1, 'stop-color': c, 'stop-opacity': 0 }, rg);

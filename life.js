@@ -155,8 +155,49 @@ window.Life = (function () {
     if (o.out) v.S.forEach(q => { if (q.role === 'window' && q.lit) q.off = Math.random() < o.out; });
     v.dim = cnv(1, 1); v.dim.className = 'dim'; v.cv = cnv(1, 1); v.cv.className = 'life'; v.cv.setAttribute('aria-hidden', 'true'); v.x = v.cv.getContext('2d');
     svg.querySelectorAll('[data-cat$=walk]').forEach(g => { if (still || o.still) g.remove(); });
-    if (S && !o.still) lift(v, onTap); if (!S && v.cats.miaou) onPaper(v);
-    cam.append(v.dim, v.cv); if (o.sway && !still) cam.classList.add('sway'); if (!still) cam.classList.add('alive');
+    if (FLAT) flatten(v, onTap); else if (S && !o.still) lift(v, onTap); if (!S && v.cats.miaou) onPaper(v);
+    if (FLAT) cam.append(v.cv); else cam.append(v.dim, v.cv); if (o.sway && !still) cam.classList.add('sway'); if (!still) cam.classList.add('alive');
+  }
+  /* On a phone nothing is drawn from scratch: the place is one finished picture (art/phone), the dark is worked into it once, and the moving parts
+     are small cut-outs lit the same way. Swiping then only slides an image. */
+  const FLAT = !!window.FLAT && !still, soon = (im, f) => im.complete && im.naturalWidth ? f() : im.addEventListener('load', f, { once: true });
+  function flatten(v, onTap) {
+    const F = PHONE[v.key], src = n => { const im = new Image(); im.decoding = 'async'; im.src = 'art/phone/' + n + '.webp?v=' + PHONE_V; return im; };
+    v.flat = { parts: [], F, im: src(v.key), bits: F.bits.length ? src(v.key + '-bits') : null }; v.born = -9; v.base = cnv(1, 1); v.base.className = 'base'; v.base.addEventListener('click', onTap); v.cam.insertBefore(v.base, v.svg);
+    v.flat.im.onerror = () => { try { sessionStorage.setItem('jennie-draw', 1); } catch (e) {} location.reload(); };
+    const aura = [...v.svg.querySelectorAll('.jbhalo,.jbnotes')], keep = [...v.svg.querySelectorAll('[data-cat]')].filter(g => !(v.cats[g.dataset.cat] && !v.o.still) && !/walk$/.test(g.dataset.cat));
+    if (!v.svg.querySelector('[transform] [data-cat]')) v.svg.replaceChildren(...keep); // only what can be touched stays, unseen
+    aura.forEach(e => { const c = e.classList.contains('jbhalo') ? [+e.getAttribute('cx'), +e.getAttribute('cy')] : null; if (c) { const h = document.createElement('div'); h.className = 'bit jbhalo'; v.cam.append(h); v.bits.push([h, [c[0] - 80, c[1] - 80, 160, 160]]); return; } const t = e.querySelector('text'), X = +t.getAttribute('x'), Y = +t.getAttribute('y'), b = [X - 50, Y - 110, 140, 150], q = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); q.setAttribute('class', 'bit aura'); q.setAttribute('viewBox', b.join(' ')); q.append(e); v.cam.append(q); v.bits.push([q, b]); });
+    if (v.o.still || !v.S.length) return; const home = /^home/.test(v.key), into = {}, L = F.bits.filter(b => b.cls === 'bit treat').concat(F.bits.filter(b => b.cls !== 'bit treat')); let glassPane = null;
+    L.forEach(b => {
+      const n = b.cat.replace(/walk$/, ''), c = v.cats[n]; let box = v.cam;
+      if (b.cat === 'postertram') box = pane(v, [1112, 152, 126, 176]); if (home && n === 'pip') box = glassPane || (glassPane = pane(v, [604, 92, 384, 338]));
+      if (c) { if (!into[n]) { const d = document.createElement('div'); d.className = 'stroll stroll-' + n; box.append(d); into[n] = c.el = d; } box = into[n]; }
+      const e = cutout(v, b, box, c && n); if (b.cat === 'lantern') e.style.transformOrigin = `${((262 - b.box[0]) / b.box[2] * 100).toFixed(1)}% 0`;
+      if (c && b.cat !== n) { c.walk = e; e.style.transformOrigin = `${((c.x - b.box[0]) / b.box[2] * 100).toFixed(2)}% 100%`; }
+    });
+  }
+  function cutout(v, b, into, cat) {
+    const e = document.createElement('div'); e.className = b.cls; const [X, Y, W, H] = b.box;
+    b.parts.forEach(p => { const c = cnv(1, 1), [x, y, w, h] = p.box; c.className = !p.limb ? '' : p.limb === 'tail' ? 'tail' : 'limb ' + p.limb; Object.assign(c.style, { left: (x - X) / W * 100 + '%', top: (y - Y) / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%' }); if (p.o) c.style.transformOrigin = `${((p.o[0] - x) / w * 100).toFixed(1)}% ${((p.o[1] - y) / h * 100).toFixed(1)}%`; c._p = { c, box: p.box, at: p.at, im: v.flat.bits, cat }; v.flat.parts.push(c._p); e.append(c); });
+    into.append(e); v.bits.push([e, b.box]); return e;
+  }
+  function light1(v, p) { // one cut-out, in the light of the place where it is
+    const [x, y, w, h] = p.box, k = Math.min(2, v.ck * Math.min(devicePixelRatio || 1, 2.5)), c = p.c, q = c.getContext('2d'), cat = p.cat && v.cats[p.cat], dx = cat ? cat.x - cat.spots[0][0] : 0, dy = cat ? cat.y - cat.spots[0][1] : 0, d = cat ? v.flat.soft : v.dim, m = d.width / v.w;
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); const f = p.unit ? p.im.naturalWidth / p.unit : 1, put = () => q.drawImage(p.im, p.at[0] * f, p.at[1] * f, p.at[2] * f, p.at[3] * f, 0, 0, c.width, c.height); put(); put(); put(); put(); // full to the very edge, so the dark reaches it; the soft edge comes back below
+    q.globalCompositeOperation = 'multiply'; q.setTransform(k / m, 0, 0, k / m, -(x + dx - v.x0) * k, -(y + dy - v.y0) * k); q.drawImage(d, 0, 0); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-in'; put();
+    if (p.bites) { q.globalCompositeOperation = 'destination-out'; p.bites.forEach(([a, b, r]) => { q.beginPath(); q.arc((a - x) * k, (b - y) * k, r * k, 0, TAU); q.fill(); }); }
+  }
+  function shade(v, c) { // how bright it is where he stands
+    if (!v.flat || !v.flat.px) return; if (c.film) { const s = v.flat.soft, a = clamp(Math.round((c.x - v.x0) / v.w * s.width), 0, s.width - 1), b = clamp(Math.round((c.y - c.tall / 2 - v.y0) / v.h * s.height), 0, s.height - 1), i = (b * s.width + a) * 4, P = v.flat.px; c.film.style.filter = `brightness(${((P[i] + P[i + 1] + P[i + 2]) / 765).toFixed(2)})`; return; }
+    v.flat.parts.forEach(p => { if (p.cat === c.n && p.im.complete) light1(v, p); });
+  }
+  function bake(v) {
+    const F = v.flat, all = [F.im, F.bits].concat(v.sheet || []).filter(Boolean), wait = all.find(i => !(i.complete && i.naturalWidth)); if (wait) { soon(wait, () => { if (cur === v && v.size) bake(v); }); return; }
+    const W = v.cam.clientWidth, H = v.cam.clientHeight, res = Math.min(devicePixelRatio || 1, 2, 2900 / W), b = v.base, x = b.getContext('2d', { alpha: false }); b.width = Math.round(W * res); b.height = Math.round(H * res);
+    x.imageSmoothingQuality = 'high'; x.drawImage(F.im, 0, 0, b.width, b.height); x.globalCompositeOperation = 'multiply'; x.drawImage(v.dim, 0, 0, b.width, b.height);
+    F.soft = cnv(80, 50); const q = F.soft.getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'high'; q.drawImage(v.dim, 0, 0, 80, 50); F.px = q.getImageData(0, 0, 80, 50).data;
+    F.parts.forEach(p => light1(v, p)); Object.values(v.cats).forEach(c => { if (c.film) shade(v, c); }); if (v.o.water || v.o.warp) { v.pic = F.im; cut(v); } v.cam.classList.add('lit');
   }
   /* the animals and the hanging lantern get a layer of their own, so they can breathe and swing without redrawing the scene */
   function lift(v, onTap) {
@@ -193,7 +234,7 @@ window.Life = (function () {
     v.ck = k; const FR = v.frames || []; FR.forEach(([d, b]) => Object.assign(d.style, { left: (b[0] - v.x0) * k + 'px', top: (b[1] - v.y0) * k + 'px', width: b[2] * k + 'px', height: b[3] * k + 'px' }));
     Object.values(v.cats).forEach(place.bind(null, v));
     v.bits.forEach(([s, b]) => { const q = FR.find(([d]) => d.contains(s)), o = q ? [(q[1][0] - v.x0) * k, (q[1][1] - v.y0) * k] : [0, 0]; s.style.left = (b[0] - v.x0) * k - o[0] + 'px'; s.style.top = (b[1] - v.y0) * k - o[1] + 'px'; s.style.width = b[2] * k + 'px'; s.style.height = b[3] * k + 'px'; });
-    const res = Math.min(Math.min(devicePixelRatio || 1, 1.5), (matchMedia('(pointer:coarse)').matches ? 1500 : 1800) / W) * quality; v.k = k * res; v.cv.width = Math.round(W * res); v.cv.height = Math.round(H * res);
+    const res = Math.min(Math.min(devicePixelRatio || 1, 1.5), (v.flat ? 1350 : matchMedia('(pointer:coarse)').matches ? 1500 : 1800) / W) * quality; v.k = k * res; v.cv.width = Math.round(W * res); v.cv.height = Math.round(H * res);
     const a = performance.now(); prepare(v); v.ready = true; v.took = performance.now() - a;
   }
   /* ---------- the cats' evening ---------- */
@@ -207,7 +248,7 @@ window.Life = (function () {
       if (n === 'miaou' && v.belle && !c.go) { c.next = Math.max(c.next, clock + 6); continue; }
       if (!c.go) { if (clock < c.next) continue; let i; do i = (Math.random() * c.spots.length) | 0; while (i === c.at); c.at = i; c.go = c.spots[i]; c.dir = c.go[0] > c.x ? 1 : -1; c.slope = (c.go[1] - c.y) / Math.abs(c.go[0] - c.x); c.wait = .45; c.el.classList.add('going'); (c.film || c.walk).style.transform = `scaleX(${c.dir})`; if (c.film) c.film.style.backgroundPositionX = '12.5%'; continue; }
       if (c.wait > 0) { c.wait -= dt; continue; }
-      const step = Math.min(PACE[n] * c.size * dt, Math.abs(c.go[0] - c.x)); c.x += step * c.dir; c.y += step * c.slope; c.p += step / (54 * c.size * (n === 'miaou' ? 1.42 : 1)); place(v, c); if (c.film) c.film.style.backgroundPositionX = (1 + (Math.floor(c.p * 8) % 8)) * 12.5 + '%';
+      const step = Math.min(PACE[n] * c.size * dt, Math.abs(c.go[0] - c.x)); c.x += step * c.dir; c.y += step * c.slope; c.p += step / (54 * c.size * (n === 'miaou' ? 1.42 : 1)); place(v, c); if (v.flat && Math.abs(c.x - (c.lx || 0)) > 24) { c.lx = c.x; shade(v, c); } if (c.film) c.film.style.backgroundPositionX = (1 + (Math.floor(c.p * 8) % 8)) * 12.5 + '%';
       if (c.leaving && Math.abs(c.go[0] - c.x) < .5) { c.x = c.go[0]; c.go = null; c.leaving = false; c.away = clock + rnd(13, 19); play('away', 5); place(v, c); continue; }
       if (Math.abs(c.go[0] - c.x) < .5) { c.x = c.go[0]; c.y = c.go[1]; c.go = null; c.next = clock + rnd(28, 75); c.el.classList.remove('going'); if (c.film) { c.film.style.backgroundPositionX = '0%'; c.film.style.transform = 'none'; } place(v, c); }
       if (c.film) { const h = v.svg.querySelector('[data-cat=miaou]'); if (h) h.setAttribute('transform', `translate(${(c.x - c.spots[0][0]).toFixed(1)} ${(c.y - c.spots[0][1]).toFixed(1)})`); }
@@ -221,8 +262,9 @@ window.Life = (function () {
   function onPaper(v) {
     const NS = 'http://www.w3.org/2000/svg', c = v.cats.miaou, d = c.el = document.createElement('div'), im = c.film = document.createElement('div'); d.className = 'stroll stroll-miaou paper'; im.className = 'film'; im.style.backgroundImage = 'url(art/easton-miaou.webp?v=b91548db)'; d.append(im); v.cam.append(d); v.bits.push([im, [c.x - 110, c.y - 138, 220, 150]]);
     const pets = document.createElement('div'); pets.className = 'pets'; v.cam.insertBefore(pets, d); v.pets = pets;
-    const [AW, AH] = PIECES.size; ['wag', 'body', 'look', 'snowman', 'hat', 'choir-0', 'choir-1', 'choir-2', 'choir-3'].forEach(n => { const [X, Y, w, h, ax] = PIECES[n], e = document.createElement('div'); e.className = 'piece ' + n; e.style.cssText = `background-image:url(art/easton-pieces.webp?v=e388b032);background-size:${(AW / w * 100).toFixed(2)}% ${(AH / h * 100).toFixed(2)}%;background-position:${(ax / (AW - w) * 100).toFixed(3)}% 0`; pets.append(e); v.bits.push([e, [X, Y, w, h]]); });
+    const [AW, AH] = PIECES.size; ['wag', 'body', 'look', 'snowman', 'hat', 'choir-0', 'choir-1', 'choir-2', 'choir-3'].forEach(n => { const [X, Y, w, h, ax] = PIECES[n]; if (FLAT) { const e = cnv(1, 1); e.className = 'piece ' + n; e._p = { c: e, box: [X, Y, w, h], at: [ax, 0, w, h], unit: AW }; v.flat.parts.push(e._p); pets.append(e); v.bits.push([e, [X, Y, w, h]]); return; } const e = document.createElement('div'); e.className = 'piece ' + n; e.style.cssText = `background-image:url(art/easton-pieces.webp?v=e388b032);background-size:${(AW / w * 100).toFixed(2)}% ${(AH / h * 100).toFixed(2)}%;background-position:${(ax / (AW - w) * 100).toFixed(3)}% 0`; pets.append(e); v.bits.push([e, [X, Y, w, h]]); });
     v.sheet = new Image(); v.sheet.src = 'art/easton-pieces.webp?v=e388b032';
+    if (FLAT) { v.flat.parts.forEach(p => { if (p.unit) p.im = v.sheet; }); v.flat.F.bits.forEach(b => cutout(v, b, v.cam)); return; }
     const b = [780, 656, 296, 344], s = document.createElementNS(NS, 'svg'), k = document.createElementNS(NS, 'clipPath'), pic = document.createElementNS(NS, 'image'); s.setAttribute('viewBox', b.join(' ')); s.setAttribute('class', 'bit'); s.setAttribute('aria-hidden', 'true'); k.id = 'paper-us';
     Scene.coupleBack().forEach(q => { if (q.stroke) return; const e = document.createElementNS(NS, 'path'); e.setAttribute('d', q.d); e.setAttribute('transform', v.o.us + (q.t ? ' ' + q.t : '')); k.append(e); });
     Object.entries({ x: -200, y: -100, width: 2000, height: 1200, preserveAspectRatio: 'none', href: v.svg.querySelector('image.art').getAttribute('href'), 'clip-path': 'url(#paper-us)' }).forEach(([a, z]) => pic.setAttribute(a, z)); s.append(k, pic); v.cam.append(s); v.bits.push([s, b]);
@@ -241,13 +283,13 @@ window.Life = (function () {
   /* the dark, the pools of light in it, and every lamp and window left bright; lamps in v.off are switched off */
   function dusk(v) {
     const o = v.o;
-    const d = v.dim; d.width = Math.round(v.cv.width * .75); d.height = Math.round(v.cv.height * .75); const x = d.getContext('2d'), k = v.k * .75, home = () => x.setTransform(k, 0, 0, k, -v.x0 * k, -v.y0 * k);
+    const d = v.dim; const dk = v.flat ? 1 : .75; d.width = Math.round(v.cv.width * dk); d.height = Math.round(v.cv.height * dk); const x = d.getContext('2d'), k = v.k * dk, home = () => x.setTransform(k, 0, 0, k, -v.x0 * k, -v.y0 * k);
     x.fillStyle = o.amb; x.fillRect(0, 0, d.width, d.height); home(); x.globalCompositeOperation = 'screen';
     o.pools.forEach(([X, Y, r, c, a, sq, tag]) => { if (v.off.has(tag)) return; x.save(); x.translate(X, Y); x.scale(r / 64, r * (sq || 1) / 64); x.globalAlpha = a; x.drawImage(glow(c), -64, -64); if (a > .6) { x.globalAlpha = a - .4; x.drawImage(glow(c), -64, -64); } x.restore(); });
         let lm = v.lm; if (v.off.size) { lm = cnv(v.lm.width, v.lm.height); const q = lm.getContext('2d'); q.drawImage(v.lm, 0, 0); view(v, q); q.fillStyle = '#000'; v.off.forEach(t => o.cut[t] && q.fillRect(...o.cut[t])); }
     const small = cnv(lm.width / 14, lm.height / 14), sx = small.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(lm, 0, 0, small.width, small.height); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = .55; x.imageSmoothingQuality = 'high'; x.drawImage(small, 0, 0, d.width, d.height);
     x.globalAlpha = 1; x.globalCompositeOperation = 'lighten'; x.drawImage(lm, 0, 0, d.width, d.height); if (v.asleep) { x.globalCompositeOperation = 'multiply'; x.drawImage(v.asleep, 0, 0, d.width, d.height); } x.globalCompositeOperation = 'source-over';
-    d.classList.add('in');
+    d.classList.add('in'); if (v.flat) bake(v);
   }
   function prepare(v) {
     const o = v.o, st = v.st, fgS = v.S.filter(s => s.fg && !roams(s.group)), wide = [-200, 1800];
@@ -282,13 +324,13 @@ window.Life = (function () {
     if (o.flame) v.flame = v.S.filter(s => /^flame/.test(s.role)).map(s => pathOf(s));
     if (o.gulls && !v.flock) v.flock = o.gulls.map(([y, dy, n], i) => ({ y, dy, x: 300 + i * 900, birds: Array.from({ length: n }, (_, j) => ({ dx: -j * 34 + rnd(-10, 10), dy: Math.abs(j - n / 2) * 11 + rnd(-6, 6), p: rnd(0, 6), s: rnd(.7, 1.1) })) }));
     // living water and the candle flame are cut from the painting itself, already dimmed
-    const art = v.svg.querySelector('image.art'); v.cut = null;
-    if ((o.water || o.warp) && art) { const go = () => cut(v, art); if (!v.pic) { v.pic = new Image(); v.pic.onload = go; v.pic.src = art.getAttribute('href'); } else if (v.pic.complete) go(); }
+    const art = v.svg.querySelector('image.art'); if (!v.flat) v.cut = null;
+    if ((o.water || o.warp) && art && !v.flat) { const go = () => cut(v, art); if (!v.pic) { v.pic = new Image(); v.pic.onload = go; v.pic.src = art.getAttribute('href'); } else if (v.pic.complete) go(); }
     const n = Math.round((o.snow || 0) * quality * clamp(v.w / 1600, .5, 1.2)); while (v.snow.length < n) v.snow.push({ x: rnd(wide[0], wide[1]), y: rnd(-20, 1010), z: rnd(.35, 1.35), p: rnd(0, 9) }); v.snow.length = n;
   }
   function cut(v, art) {
-    const o = v.o, b = o.water ? [v.x0, o.water[1], v.w, o.water[2] - o.water[1]] : [o.warp[0] - o.warp[2], o.warp[1] - o.warp[3], o.warp[2] * 2, o.warp[3] * 2], c = cnv(b[2] * v.k, b[3] * v.k), x = c.getContext('2d'), P = v.pic, fx = P.naturalWidth / 2000, fy = P.naturalHeight / 1200;
-    x.drawImage(P, (b[0] + 200) * fx, (b[1] + 100) * fy, b[2] * fx, b[3] * fy, 0, 0, c.width, c.height);
+    const o = v.o, b = o.water ? [v.x0, o.water[1], v.w, o.water[2] - o.water[1]] : [o.warp[0] - o.warp[2], o.warp[1] - o.warp[3], o.warp[2] * 2, o.warp[3] * 2], c = cnv(b[2] * v.k, b[3] * v.k), x = c.getContext('2d'), P = v.pic, [ox, oy, ow, oh] = v.flat ? [0, 0, 1600, 1000] : [200, 100, 2000, 1200], fx = P.naturalWidth / ow, fy = P.naturalHeight / oh;
+    x.drawImage(P, (b[0] + ox) * fx, (b[1] + oy) * fy, b[2] * fx, b[3] * fy, 0, 0, c.width, c.height);
     x.globalCompositeOperation = 'multiply'; const q = v.dim.width / v.w; x.drawImage(v.dim, (b[0] - v.x0) * q, (b[1] - v.y0) * q, b[2] * q, b[3] * q, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
     v.cut = { c, b }; v.soft = v.nf = null; if (v.born == null) v.born = clock; if (o.water) { v.river = new Path2D(); o.water[0].forEach(([X, Y], i) => i ? v.river.lineTo(X, Y) : v.river.moveTo(X, Y)); v.river.closePath(); }
   }
@@ -408,8 +450,8 @@ window.Life = (function () {
   function flip(v, tag, snd) { v.off.has(tag) ? v.off.delete(tag) : v.off.add(tag); dusk(v); play(snd || 'click'); return !v.off.has(tag); }
   function bite(v) { // three bites, then only crumbs, then somebody brings another one
     v.bites = (v.bites || 0) + 1; if (v.bites > 4) return; play('crunch'); crumbs(v, 380 - v.bites * 12, 584, '#a8713c', 9); const NS = 'http://www.w3.org/2000/svg', B = [[381, 577, 7], [380, 587, 7], [368, 576, 8], [367, 588, 8], [354, 577, 8.5], [352, 588, 9]];
-    v.cam.querySelectorAll('.cookie').forEach((g, n) => { if (v.bites === 4) { g.style.opacity = 0; return; } let m = g._m; if (!m) { m = g._m = document.createElementNS(NS, 'mask'); m.id = v.key + '-bite' + n; m.setAttribute('maskUnits', 'userSpaceOnUse'); ['x:326', 'y:562', 'width:70', 'height:40'].forEach(a => m.setAttribute(...a.split(':'))); const w = document.createElementNS(NS, 'rect'); ['x:326', 'y:562', 'width:70', 'height:40', 'fill:#fff'].forEach(a => w.setAttribute(...a.split(':'))); m.append(w); g.parentNode.insertBefore(m, g); g.setAttribute('mask', `url(#${m.id})`); } B.slice(v.bites * 2 - 2, v.bites * 2).forEach(([X, Y, q]) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', X); c.setAttribute('cy', Y); c.setAttribute('r', q); m.append(c); }); });
-    if (v.bites === 4) later(v, 26, () => { v.bites = 0; v.cam.querySelectorAll('.cookie').forEach(g => { g.style.opacity = 1; if (g._m) g._m.querySelectorAll('circle').forEach(c => c.remove()); }); });
+    v.cam.querySelectorAll('.cookie').forEach((g, n) => { if (v.bites === 4) { g.style.opacity = 0; return; } if (g._p) { g._p.bites = B.slice(0, v.bites * 2); light1(v, g._p); return; } let m = g._m; if (!m) { m = g._m = document.createElementNS(NS, 'mask'); m.id = v.key + '-bite' + n; m.setAttribute('maskUnits', 'userSpaceOnUse'); ['x:326', 'y:562', 'width:70', 'height:40'].forEach(a => m.setAttribute(...a.split(':'))); const w = document.createElementNS(NS, 'rect'); ['x:326', 'y:562', 'width:70', 'height:40', 'fill:#fff'].forEach(a => w.setAttribute(...a.split(':'))); m.append(w); g.parentNode.insertBefore(m, g); g.setAttribute('mask', `url(#${m.id})`); } B.slice(v.bites * 2 - 2, v.bites * 2).forEach(([X, Y, q]) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', X); c.setAttribute('cy', Y); c.setAttribute('r', q); m.append(c); }); });
+    if (v.bites === 4) later(v, 26, () => { v.bites = 0; v.cam.querySelectorAll('.cookie').forEach(g => { g.style.opacity = 1; if (g._p && v.size) { g._p.bites = null; light1(v, g._p); } if (g._m) g._m.querySelectorAll('circle').forEach(c => c.remove()); }); });
     return v.bites === 4 ? any(['Pip: I saw that.', 'Mr Miaou: You could have asked me. I would have said mine.']) : false;
   }
   function sip(v) { v.sips = (v.sips || 0) + 1; if (v.sips > 3) return 'Pip: It is empty. That is how drinking works.'; play('sip'); v.cam.querySelectorAll('.latte').forEach(g => { g.style.transform = `scaleY(${[1, .64, .32, .05][v.sips]})`; }); if (v.sips === 3) later(v, 30, () => { v.sips = 0; v.cam.querySelectorAll('.latte').forEach(g => { g.style.transform = 'none'; }); }); return false; }
@@ -471,8 +513,8 @@ window.Life = (function () {
   }
   function belle(v, c) { // the friend: Pip's shape in a cream coat, or her own painting on the Easton page
     if (v.friend) return v.friend; const el = document.createElement('div'); el.className = 'stroll stroll-pip belle'; const b = { el };
-    if (c.film) { const im = document.createElement('div'); im.className = 'film'; im.style.backgroundImage = 'url(art/easton-belle.webp?v=f9763ec1)'; el.append(im); b.film = im; b.k = 1.14; b.ox = c.spots[0][0]; b.oy = c.spots[0][1]; v.bits.push([im, [b.ox - 110, b.oy - 138, 220, 150]]); }
-    else { const p = v.cats.pip; if (!p || !p.el) return null; [...p.el.children].forEach(s => { const q = s.cloneNode(true); q.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); q.querySelectorAll('[data-cat]').forEach(n => n.removeAttribute('data-cat')); el.append(q); }); b.walk = el.children[1]; b.ox = p.spots[0][0]; b.oy = p.spots[0][1]; b.k = c.size / p.size * 1.3; }
+    if (c.film) { const im = document.createElement('div'); im.className = 'film'; im.style.backgroundImage = 'url(art/easton-belle.webp?v=f9763ec1)'; el.append(im); if (v.flat) im.style.filter = c.film.style.filter; b.film = im; b.k = 1.14; b.ox = c.spots[0][0]; b.oy = c.spots[0][1]; v.bits.push([im, [b.ox - 110, b.oy - 138, 220, 150]]); }
+    else { const p = v.cats.pip; if (!p || !p.el) return null; [...p.el.children].forEach(s => { const q = s.cloneNode(true); if (v.flat) { const O = s.querySelectorAll('canvas'); q.querySelectorAll('canvas').forEach((n, i) => { n.width = O[i].width; n.height = O[i].height; n.getContext('2d').drawImage(O[i], 0, 0); }); } q.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); q.querySelectorAll('[data-cat]').forEach(n => n.removeAttribute('data-cat')); el.append(q); }); b.walk = el.children[1]; b.ox = p.spots[0][0]; b.oy = p.spots[0][1]; b.k = c.size / p.size * 1.3; }
     v.cam.insertBefore(el, c.el); v.friend = b; if (b.film) { const [s, q] = v.bits[v.bits.length - 1]; s.style.left = (q[0] - v.x0) * v.ck + 'px'; s.style.top = (q[1] - v.y0) * v.ck + 'px'; s.style.width = q[2] * v.ck + 'px'; s.style.height = q[3] * v.ck + 'px'; } return b;
   }
   function putBelle(v) { const b = v.belle, k = v.ck, s = b.k || 1; b.el.style.transformOrigin = `${(b.ox - v.x0) * k}px ${(b.oy - v.y0) * k}px`; b.el.style.transform = `translate(${((b.x - b.ox) * k).toFixed(1)}px,${((b.y - b.oy) * k).toFixed(1)}px) scale(${s})`; (b.film || b.walk).style.transform = `scaleX(${b.dir})`; }
@@ -481,21 +523,21 @@ window.Life = (function () {
       if (Math.abs(b.go - b.x) < .5) { b.go = null; if (b.leaving) { b.el.classList.remove('going'); b.el.style.opacity = 0; b.leaving = false; v.belle = null; return; } b.el.classList.remove('going'); if (b.film) { b.film.style.backgroundPositionX = '0%'; } b.stay = clock + rnd(13, 19); hearts(v, b.x - b.side * 40, b.y - 96 * size, 2, .7); } }
     else if (clock > b.stay) { b.go = b.side > 0 ? v.x0 + v.w + 200 : v.x0 - 200; b.dir = b.side; b.leaving = true; b.el.classList.add('going'); putBelle(v); play('away'); }
   }
-  function who(cx, cy) { const v = cur; if (!v || !v.ready) return ''; const r = v.cam.getBoundingClientRect(), X = (cx - r.left) / r.width * v.w + v.x0, Y = (cy - r.top) / r.height * v.h + v.y0; for (const n in v.cats) { const c = v.cats[n]; if (c.el && !c.away && Math.abs(X - c.x) < (c.go ? 74 : 46) * c.size && Y < c.y + 6 && Y > c.y - c.tall) return n; } return ''; }
+  function who(cx, cy) { const v = cur; if (!v || !v.ready) return ''; const r = v.cam.getBoundingClientRect(), X = (cx - r.left) / r.width * v.w + v.x0, Y = (cy - r.top) / r.height * v.h + v.y0; if (/^lisbon/.test(v.key) && X > 328 && X < 424 && Y > 540 && Y < 598) return 'treats'; for (const n in v.cats) { const c = v.cats[n]; if (c.el && !c.away && Math.abs(X - c.x) < (c.go ? 74 : 46) * c.size && Y < c.y + 6 && Y > c.y - c.tall) return n; } return ''; }
   let tell = () => {};
   /* which things deserve a pointing hand on a computer */
   function hover(cx, cy) { const v = cur; if (!v || !v.ready) return false; const r = v.cam.getBoundingClientRect(), X = (cx - r.left) / r.width * v.w + v.x0, Y = (cy - r.top) / r.height * v.h + v.y0; return !!(thing(v, X, Y) || near(v, X, Y) || bulb(v, X, Y) || (v.tramAt && Math.hypot(X - v.tramAt[0], Y - v.tramAt[1]) < 38) || (v.boat && Math.abs(X - v.boat[0]) < 48 * v.boat[2] && Math.abs(Y - v.boat[1] + 10 * v.boat[2]) < 26 * v.boat[2])); }
 
   function frame(now) {
     requestAnimationFrame(frame); if (!cur || !cur.ready || document.hidden) { last = now; return; }
-    const dt = (now - last) / 1000; if (dt < 1 / 34) return; last = now; const step = Math.min(dt, .1); clock += step; const a = performance.now(); stroll(cur, step); paint(cur, step);
+    const dt = (now - last) / 1000; if (dt < (cur.flat && slow > 11 ? 1 / 21 : 1 / 34)) return; last = now; const step = Math.min(dt, .1); clock += step; const a = performance.now(); stroll(cur, step); if (cur.flat && now - (cur.moved || 0) < 130) return; paint(cur, step);
     // a slower phone gets a lighter version instead of a stuttering one
-    slow = slow * .96 + (performance.now() - a) * .04; if (slow > 17 && quality > .55 && clock > 4) { quality -= .2; slow = 6; layout(cur);}
+    slow = slow * .96 + (performance.now() - a) * .04; if (!cur.flat && slow > 17 && quality > .55 && clock > 4) { quality -= .2; slow = 6; layout(cur);}
   }
   function rest(v) { // a place nobody is looking at gives its pictures back
-    clearTimeout(v.t); if (!v.size) return; v.size = null; v.ready = false; Object.values(v.masks || {}).concat([v.pad, v.soft, v.fl, v.nf, v.cut && v.cut.c, v.dim, v.cv, v.lm, v.asleep]).forEach(c => { if (c) c.width = c.height = 1; }); v.masks = {}; v.pad = v.soft = v.fl = v.nf = v.cut = v.born = null; v.dim.classList.remove('in'); v.lm = v.asleep = null;
+    clearTimeout(v.t); if (!v.size) return; v.size = null; v.ready = false; Object.values(v.masks || {}).concat([v.pad, v.soft, v.fl, v.nf, v.cut && v.cut.c, v.dim, v.cv, v.lm, v.asleep]).forEach(c => { if (c) c.width = c.height = 1; }); v.masks = {}; v.pad = v.soft = v.fl = v.nf = v.cut = v.born = null; v.dim.classList.remove('in'); v.lm = v.asleep = null; if (v.flat) { v.born = -9; v.cam.classList.remove('lit'); v.base.width = v.base.height = 1; v.flat.parts.forEach(p => { p.c.width = p.c.height = 1; }); }
   }
   function show(key) { const old = cur; cur = views[key] || null; if (old && old !== cur) { old.fx = []; rest(old); } if (!cur) return; const v = cur; clearTimeout(v.t); v.t = setTimeout(() => { if (cur !== v) return; const s = v.cam.clientWidth + 'x' + v.cam.clientHeight + v.svg.getAttribute('viewBox'); if (v.size !== s) { v.size = s; layout(v); } if (still) paint(v, 0); }, 30); }
   if (!still) requestAnimationFrame(frame);
-  return { mount, show, touch, who, hover, set onSay(f) { tell = f; }, murmur, stroll: dt => { clock += dt; if (cur) stroll(cur, dt); }, get cats() { return cur && cur.cats; }, get clock() { return clock; }, set clock(v) { clock = v; }, paint: dt => cur && cur.ready && paint(cur, dt || .033), get ms() { return slow; }, get took() { return cur && cur.took; }, get quality() { return quality; } };
+  return { mount, show, flat: FLAT, moving() { if (cur) cur.moved = performance.now(); }, touch, who, hover, set onSay(f) { tell = f; }, murmur, stroll: dt => { clock += dt; if (cur) stroll(cur, dt); }, get cats() { return cur && cur.cats; }, get clock() { return clock; }, set clock(v) { clock = v; }, paint: dt => cur && cur.ready && paint(cur, dt || .033), get ms() { return slow; }, get took() { return cur && cur.took; }, get quality() { return quality; } };
 })();
