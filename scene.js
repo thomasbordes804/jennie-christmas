@@ -279,10 +279,10 @@ window.Scene = (function () {
     // her crumble cookie and iced latte, left on the pillar
     S.push({ group: 'treats', fg: true, items: [
       { role: 'plate', d: ell(360, 589, 25, 4.5) },
-      { role: 'cookie', d: 'M339 588 C339 579 350 576 360 576 C372 576 381 580 381 588 Z' },
-      { role: 'chip', d: ell(351, 583, 2, 1.4) + ell(363, 580, 2, 1.4) + ell(371, 585, 1.8, 1.3) },
+      { role: 'cookie', d: 'M339 588 C339 579 350 576 360 576 C372 576 381 580 381 588 Z', limb: ['cookie', 360, 588] },
+      { role: 'chip', d: ell(351, 583, 2, 1.4) + ell(363, 580, 2, 1.4) + ell(371, 585, 1.8, 1.3), limb: ['cookie', 360, 588] },
       { role: 'glass', d: 'M392 590 L389 550 L413 550 L410 590 Z' },
-      { role: 'latte', d: 'M391.6 586 L390.4 568 L411.6 568 L410.4 586 Z' },
+      { role: 'latte', d: 'M391.6 586 L390.4 568 L411.6 568 L410.4 586 Z', limb: ['latte', 401, 586.4] },
       { role: 'glass', d: rect(395, 554, 8, 7) }
     ] });
     return S;
@@ -878,12 +878,12 @@ window.Scene = (function () {
     const swag = (x0, y0, x1, y1, sag, n) => { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag; A('wire', `M${x0} ${y0} Q${mx} ${my} ${x1} ${y1}`, 'line', { stroke: 1, w: 1.8 }); for (let i = 1; i < n; i++) { const t = i / n, u = 1 - t; A('bulb', ell(u * u * x0 + 2 * t * u * mx + t * t * x1, u * u * y0 + 2 * t * u * my + t * t * y1 + 5, 4, 5), 'light'); } };
     swag(668, 356, 330, 330, 74, 11); swag(772, 356, 1190, 372, 84, 13); swag(330, 330, -160, 380, 70, 14); swag(1190, 372, 1760, 356, 84, 16);
     // people
-    const F = (d, c, o) => A('fig', d, 'mid', Object.assign({ c }, o || {})), at = (x, y, q, fl) => `translate(${f(x)} ${f(y)}) scale(${f(q * (fl || 1) * 100) / 100} ${f(q * 100) / 100})`;
+    let into = S; const F = (d, c, o) => into.push(Object.assign({ role: 'fig', d, k: 'mid', c }, o || {})), at = (x, y, q, fl) => `translate(${f(x)} ${f(y)}) scale(${f(q * (fl || 1) * 100) / 100} ${f(q * 100) / 100})`;
     const person = (x, y, h, c, o) => {
       o = o || {}; const q = h / 100, t = at(x, y, q, o.flip), w = { t };
       F('M-13 -30 L-12 -3 H-3 L-3 -30 Z M3 -30 L3 -3 H13 L13 -30 Z', '#1b2230', w); F('M-10 -77 C-19 -62 -20 -42 -21 -25 Q0 -18 21 -25 C20 -43 19 -63 10 -77 Q0 -83 -10 -77 Z', c, w);
       if (o.book) { F('M-17 -68 C-24 -58 -20 -48 -6 -47 L-5 -54 C-12 -56 -12 -62 -10 -68 Z M17 -68 C24 -58 20 -48 6 -47 L5 -54 C12 -56 12 -62 10 -68 Z', c, w); F('M-11 -60 L0 -56 L11 -60 V-47 L0 -43 L-11 -47 Z', '#efe6d2', w); }
-      F(ell(0, -90, 9.5, 10.5), o.back ? o.hair || '#2a1f18' : '#cfa184', w); if (!o.back) { F('M-10 -88 C-12 -104 12 -104 10 -88 C8 -96 -6 -97 -10 -88 Z', o.hair || '#2a1f18', w); A('face', 'M-5 -91 q1.6 1.6 3.2 0 M2 -91 q1.6 1.6 3.2 0' + (o.sing ? '' : ' M-3 -85 q3 2.4 6 0'), 'line', { stroke: 1, w: 1.3, t }); if (o.sing) F(ell(0, -84, 2, 2.6), '#5a2328', w); }
+      F(ell(0, -90, 9.5, 10.5), o.back ? o.hair || '#2a1f18' : '#cfa184', w); if (!o.back) { F('M-10 -88 C-12 -104 12 -104 10 -88 C8 -96 -6 -97 -10 -88 Z', o.hair || '#2a1f18', w); into.push({ role: 'face', k: 'line', d: 'M-5 -91 q1.6 1.6 3.2 0 M2 -91 q1.6 1.6 3.2 0' + (o.sing ? '' : ' M-3 -85 q3 2.4 6 0'), stroke: 1, w: 1.3, t }); if (o.sing) F(ell(0, -84, 2, 2.6), '#5a2328', w); }
       if (o.hat) { F('M-11 -92 C-12 -108 12 -108 11 -92 Q0 -96 -11 -92 Z', o.hat, w); F(ell(0, -108, 3.6, 3.6), '#efe6d2', w); }
       F('M-11 -80 Q0 -73 11 -80 L11 -72 Q0 -65 -11 -72 Z M5 -72 L12 -50 L4 -49 L0 -70 Z', o.scarf || '#b3322e', w);
     };
@@ -896,13 +896,14 @@ window.Scene = (function () {
     }
     A('xstar', `M${TX} ${TY - 326} l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z`, 'light', { big: 1 });
     [[-92, 38, 28, '#b3322e', '#f2c14e'], [-48, 28, 38, '#4a6a9c', '#efe6d2'], [30, 40, 26, '#d9a441', '#b3322e'], [74, 28, 24, '#2f5d46', '#f2c14e']].forEach(([x, w, h, c, rb]) => { F(rect(TX + x, TY + 12 - h, w, h), c); A('fig', `M${TX + x + w / 2} ${TY + 12 - h} V${TY + 12}`, 'line', { stroke: 1, w: 4, c: rb }); });
+    const own = (group, draw) => { into = []; draw(); S.push({ group, items: into }); into = S; };
     // carolers by the steps, two friends at the stall, a child and a snowman
-    person(500, 868, 112, '#8d3b2e', { hat: '#2f5d46', scarf: '#d9cfb8', book: 1, sing: 1 }); person(552, 876, 120, '#2a3446', { hat: '#c9973f', hair: '#7a5233', book: 1, sing: 1 }); person(602, 868, 106, '#4f7f64', { hat: '#b3322e', scarf: '#efe6d2', book: 1, sing: 1 });
+    own('choir-0', () => person(500, 868, 112, '#8d3b2e', { hat: '#2f5d46', scarf: '#d9cfb8', book: 1, sing: 1 })); own('choir-1', () => person(552, 876, 120, '#2a3446', { hat: '#c9973f', hair: '#7a5233', book: 1, sing: 1 })); own('choir-2', () => person(602, 868, 106, '#4f7f64', { hat: '#b3322e', scarf: '#efe6d2', book: 1, sing: 1 }));
     person(420, 800, 100, '#d9cfb8', { back: 1 }); person(452, 804, 64, '#b3322e', { back: 1, hat: '#efe6d2', scarf: '#2f5d46' });
-    const sx = 250, sy = 926; [[-30, 34], [-80, 25], [-119, 18]].forEach(([dy, q]) => { A('snowball', ell(sx, sy + dy, q, q * .95), 'snow'); A('snowshade', `M${sx + q * .35} ${f(sy + dy - q * .86)} A${q} ${f(q * .95)} 0 0 1 ${sx + q * .35} ${f(sy + dy + q * .86)} A${f(q * 1.5)} ${f(q * 1.4)} 0 0 0 ${sx + q * .35} ${f(sy + dy - q * .86)} Z`, 'mid', { op: .4 }); });
-    A('line', `M${sx - 23} ${sy - 86} l-32 -24 M${sx - 44} ${sy - 101} l-4 -13 M${sx + 23} ${sy - 86} l33 -18 M${sx + 45} ${sy - 98} l6 -12`, 'line', { stroke: 1, w: 3 });
+    const sx = 250, sy = 926; into = []; [[-30, 34], [-80, 25], [-119, 18]].forEach(([dy, q]) => { into.push({ role: 'snowball', k: 'snow', d: ell(sx, sy + dy, q, q * .95) }); into.push({ role: 'snowshade', k: 'mid', op: .4, d: `M${sx + q * .35} ${f(sy + dy - q * .86)} A${q} ${f(q * .95)} 0 0 1 ${sx + q * .35} ${f(sy + dy + q * .86)} A${f(q * 1.5)} ${f(q * 1.4)} 0 0 0 ${sx + q * .35} ${f(sy + dy - q * .86)} Z` }); });
+    into.push({ role: 'line', k: 'line', stroke: 1, w: 3, d: `M${sx - 23} ${sy - 86} l-32 -24 M${sx - 44} ${sy - 101} l-4 -13 M${sx + 23} ${sy - 86} l33 -18 M${sx + 45} ${sy - 98} l6 -12` });
     F(ell(sx - 6, sy - 124, 2.2, 2.4) + ell(sx + 6, sy - 124, 2.2, 2.4) + ell(sx, sy - 88, 2.6, 2.6) + ell(sx, sy - 74, 2.6, 2.6) + ell(sx, sy - 38, 2.8, 2.8), '#14161c'); F(`M${sx} ${sy - 121} l20 6 -20 3z`, '#d97a2e'); F(`M${sx - 19} ${sy - 106} Q${sx} ${sy - 95} ${sx + 19} ${sy - 106} L${sx + 20} ${sy - 97} Q${sx} ${sy - 85} ${sx - 20} ${sy - 97} Z M${sx - 14} ${sy - 94} L${sx - 24} ${sy - 62} L${sx - 12} ${sy - 60} L${sx - 4} ${sy - 91} Z`, '#b3322e');
-    F(`M${sx - 23} ${sy - 133} H${sx + 23} V${sy - 138} H${sx + 14} V${sy - 166} H${sx - 14} V${sy - 138} H${sx - 23} Z`, '#1b2230'); F(rect(sx - 14, sy - 145, 28, 6), '#b3322e');
+    F(`M${sx - 23} ${sy - 133} H${sx + 23} V${sy - 138} H${sx + 14} V${sy - 166} H${sx - 14} V${sy - 138} H${sx - 23} Z`, '#1b2230', { limb: ['hat', sx, sy - 133] }); F(rect(sx - 14, sy - 145, 28, 6), '#b3322e', { limb: ['hat', sx, sy - 133] }); S.push({ group: 'snowman', items: into }); into = S;
     person(176, 930, 78, '#4a6a9c', { hat: '#b3322e', scarf: '#d9a441' });
     // Pip on the stall's counter, where the biscuits are
     S.push({ group: 'pip', tf: kitTf(362 - 572 * .82, 700 - 640 * .82, .82), items: pipItems() }, { group: 'pipwalk', tf: 'translate(362 700) scale(.82)', items: walkItems('pip') });
@@ -948,15 +949,14 @@ window.Scene = (function () {
     ] });
     A('shelf', rect(140, 330, 360, 12), 'wood');
     const SP = ['red', 'green', 'pale', 'mid', 'red', 'pale', 'green', 'red', 'mid', 'pale', 'red'];
-    SP.forEach((k, i) => A('spine', rect(160 + i * 15, 262 + (i % 3) * 6, 13, 68 - (i % 3) * 6), k, { shade: .3 }));
-    A('pot', poly([[410, 330], [460, 330], [454, 296], [416, 296]]), 'red');
-    [[420, 280, 20, 12, -30], [446, 274, 22, 12, 30], [432, 258, 14, 22, 0], [404, 268, 16, 9, -50], [462, 262, 15, 9, 50]].forEach(([lx, ly, rx, ry, a]) => A('leaf', ell(lx, ly, rx, ry), 'green', { t: `rotate(${a} ${lx} ${ly})` }));
+    S.push({ group: 'books', items: SP.map((k, i) => ({ role: 'spine', k, shade: .3, d: rect(160 + i * 15, 262 + (i % 3) * 6, 13, 68 - (i % 3) * 6), limb: ['book-' + i, 160 + i * 15 + (i % 2 ? 13 : 0), 330] })) });
+    S.push({ group: 'plant', items: [[420, 280, 20, 12, -30], [446, 274, 22, 12, 30], [432, 258, 14, 22, 0], [404, 268, 16, 9, -50], [462, 262, 15, 9, 50]].map(([lx, ly, rx, ry, a]) => ({ role: 'leaf', k: 'green', d: ell(lx, ly, rx, ry), t: `rotate(${a} ${lx} ${ly})`, limb: ['leaves', 435, 298] })).concat([{ role: 'pot', k: 'red', d: poly([[410, 330], [460, 330], [454, 296], [416, 296]]) }]) });
     A('photo', rect(340, 266, 50, 62), 'pale'); A('photoin', rect(346, 272, 38, 44), 'mid', { shade: .2 });
+    A('snapcoat', 'M360 316 C360 303 364 299 370 299 C377 299 381 304 381 316 Z', 'mid'); A('snaptop', 'M349 316 C349 307 353 304 358 304 C364 304 367 308 367 316 Z', 'pale'); A('snaphair', 'M351 312 C349 300 351 292 358 292 C365 292 367 300 365 312 Z', 'dark'); A('snapface', 'M354 301 C354 296 362 296 362 301 C362 307 354 307 354 301 Z', 'pale'); A('snapface', ell(370, 293, 5, 6), 'pale'); A('snaphair', 'M364.4 291 C362 283 367 281.600 370 282 C375 281 378 286 375.600 291 C374 288 367 287.500 364.400 291 Z', 'dark'); A('snapheart', 'M364 284 C360.500 281 361.500 277.500 364 279.500 C366.500 277.500 367.500 281 364 284 Z', 'red');
     // a little framed Lisbon tram on the right wall
     A('poster', rect(1100, 140, 150, 200), 'pale'); A('posterin', rect(1112, 152, 126, 176), 'mid', { shade: .15 });
-    A('tram', 'M1130 290 V258 Q1130 250 1138 250 H1212 Q1220 250 1220 258 V290 Z', 'light', { big: 1 });
-    A('tramwin', rect(1138, 258, 16, 13) + rect(1158, 258, 16, 13) + rect(1178, 258, 16, 13) + rect(1198, 258, 14, 13), 'dark');
-    A('tramline', 'M1175 250 L1167 226 L1188 218 M1118 298 H1232', 'line', { stroke: 1, w: 2 });
+    A('tramline', 'M1118 298 H1232', 'line', { stroke: 1, w: 2 });
+    S.push({ group: 'postertram', items: [{ role: 'tramline', k: 'line', d: 'M1175 250 L1167 226 L1188 218', stroke: 1, w: 2 }, { role: 'tram', k: 'light', big: 1, d: 'M1130 290 V258 Q1130 250 1138 250 H1212 Q1220 250 1220 258 V290 Z' }, { role: 'tramwin', k: 'dark', d: rect(1138, 258, 16, 13) + rect(1158, 258, 16, 13) + rect(1178, 258, 16, 13) + rect(1198, 258, 14, 13) }] });
     // the record player on its cabinet: our jukebox
     A('cabinet', rect(160, 600, 320, 190), 'wood', { shade: .4 });
     A('drawer', 'M176 660 H464 M176 724 H464 M310 660 V790', 'line', { stroke: 1, w: 2, op: .5 });
@@ -984,6 +984,7 @@ window.Scene = (function () {
     for (let i = 1; i < 12; i++) { const t = i / 12, x = 510 + 740 * t, y = 444 + 4 * 32 * t * (1 - t); A('bulb', ell(x, y + 4, 3.5, 4.5), 'light'); }
     A('pillow', ell(640, 600, 100, 40), 'pale', { op: .95 }); A('pillow', ell(860, 596, 110, 42), 'pale', { op: .95 });
     // Jennie: headphones on, head on his shoulder
+    const from = S.length;
     const JT = 'rotate(12 748 584)';
     A('jenhair', 'M705 542 C699 501 722 484 749 484 C779 484 801 502 795 545 C799 588 812 628 808 668 L690 668 C686 628 700 588 705 542 Z', 'hair', { t: JT });
     A('jsweater', 'M672 700 C668 648 684 610 718 602 L774 602 C804 610 816 648 812 700 Z', 'pale');
@@ -1016,6 +1017,8 @@ window.Scene = (function () {
     A('mangaart', ell(905, 648, 17, 17), 'pale', { t: 'rotate(-4 905 638)' });
     A('face', 'M898 646 h4 M908 646 h4 M900 656 q5 3 10 0', 'line', { stroke: 1, w: 1.6, t: 'rotate(-4 905 638)' });
     A('skin', ell(868, 646, 9, 11) + ell(942, 642, 9, 11), 'skin');
+    // the two of them as one figure, with heads that can nod and a book that can turn its page
+    S.push({ group: 'us', items: S.splice(from).map(q => { const r = q.role, j = /^rotate\(12/.test(q.t || ''), hand = r === 'skin' && /646|642/.test(q.d); return j ? { ...q, limb: ['jhead', 752, 606] } : /^manga/.test(r) || (r === 'face' && /^rotate\(-4/.test(q.t || '')) || hand ? { ...q, limb: ['manga', 905, 690] } : ['skin', 'thair', 'curl', 'face'].includes(r) ? { ...q, limb: ['thead', 905, 580] } : q; }) });
     // blanket over their laps, Mr Miaou on top
     A('blanket', 'M470 712 C520 664 640 652 800 662 C960 652 1180 662 1290 704 L1300 806 L462 806 Z', 'red', { shade: .3 });
     A('blanketline', 'M520 730 C640 700 760 704 880 712 M560 770 C700 744 860 750 1000 760 M900 690 C1000 684 1120 690 1220 712', 'line', { stroke: 1, w: 2, op: .3 });
@@ -1043,7 +1046,7 @@ window.Scene = (function () {
     A('xtrunk', rect(1510, 740, 20, 24), 'wood');
     A('xstar', 'M1520 462 l6 13 14 1 -11 9 4 14 -13 -8 -13 8 4 -14 -11 -9 14 -1z', 'light', { big: 1 });
     [[1490, 700, 'red'], [1548, 690, 'light'], [1520, 640, 'red'], [1500, 620, 'light'], [1545, 600, 'red'], [1512, 560, 'light'], [1532, 530, 'red'], [1475, 725, 'light'], [1565, 726, 'red']].forEach(([ox, oy, k]) => A('ornament', ell(ox, oy, 6, 6), k));
-    A('present', rect(1440, 744, 56, 40), 'red'); A('present', rect(1530, 750, 48, 34), 'pale'); A('ribbon', 'M1468 744 V784 M1440 762 H1496 M1554 750 V784 M1530 766 H1578', 'light', { stroke: 1, w: 4 });
+    S.push({ group: 'gifts', items: [{ role: 'present', k: 'red', d: rect(1440, 744, 56, 40), limb: ['gift-a', 1468, 784] }, { role: 'ribbon', k: 'light', d: 'M1468 744 V784 M1440 762 H1496', stroke: 1, w: 4, limb: ['gift-a', 1468, 784] }, { role: 'present', k: 'pale', d: rect(1530, 750, 48, 34), limb: ['gift-b', 1554, 784] }, { role: 'ribbon', k: 'light', d: 'M1554 750 V784 M1530 766 H1578', stroke: 1, w: 4, limb: ['gift-b', 1554, 784] }] });
     A('rug', ell(760, 912, 380, 74), 'red', { shade: .5 });
     A('rugin', ell(760, 912, 330, 56), 'pale', { op: .25 });
     S.push({ group: 'fluffy', tf: 'translate(130 -40)', items: fluffyItems() });
@@ -1084,7 +1087,7 @@ window.Scene = (function () {
       const small = s.role === 'window' || s.role === 'star' || s.role === 'bulb' || s.role === 'flake';
       el('path', { class: s.role === 'flake' ? 'fk' : /^flame/.test(s.role) ? 'fl' : null, d: s.d, fill: col(s), opacity: s.op, 'fill-opacity': T.alpha && s.k !== 'light' && s.k !== 'sky' ? T.alpha : null, filter: T.shadow && !small && s.k !== 'sky' && s.role !== 'wall' && s.role !== 'floor' ? 'url(#paper-sh)' : null, transform: (T.offset && !small ? 'translate(1.5 1) ' : '') + (s.t || '') || null }, g);
       if (T.lightGlow && s.k === 'light' && (s.big || s.role === 'bulb' || s.role === 'lamplight')) el('path', { d: s.d, fill: col(s), opacity: .55, filter: `url(#${T.cls}-blur)`, transform: s.t }, g);
-      if (T.key && !NOKEY.has(s.k) && !(small && !T.keySmall)) el('path', { d: s.d, fill: 'none', stroke: T.key, 'stroke-width': T.kw ? T.kw(s) : 1.4, 'stroke-linejoin': 'round', opacity: T.keyOp, transform: s.t }, g);
+      if (T.key && !NOKEY.has(s.k) && !(small && !T.keySmall)) el('path', { class: s.role === 'flamecore' ? 'fl' : null, d: s.d, fill: 'none', stroke: T.key, 'stroke-width': T.kw ? T.kw(s) : 1.4, 'stroke-linejoin': 'round', opacity: T.keyOp, transform: s.t }, g);
       else if (T.key && s.k === 'light' && (s.big || s.shop)) el('path', { class: s.role === 'flame' ? 'fl' : null, d: s.d, fill: 'none', stroke: T.key, 'stroke-width': 1.6, transform: s.t }, g);
     }
     scene.S.forEach(s => {
@@ -1148,7 +1151,7 @@ window.Scene = (function () {
         <radialGradient id="paper-vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#1e140e" stop-opacity="0"/><stop offset="1" stop-color="#1e140e" stop-opacity=".45"/></radialGradient>`,
       k: { sky: 'url(#paper-night)', star: '#fff1d0', moon: '#f7ecd2', glow: '#ffc36e', cool: '#8fa6d8', light: '#ffd98a', unlit: '#22324f', dark: '#273a56', mid: '#3e5566', pale: '#efe3cf', water: '#3e5566', line: '#2a1c14', red: '#c4643f', green: '#6f9470', wood: '#8a5a3c', hair: '#221a18', skin: '#f0c4a3', snow: '#f7f1e6' },
       c: Object.assign(chars({ coat: '#273a56', jcoat: '#efe3cf', red: '#c4643f', skin: '#f0c4a3', jskin: '#dba886', hair: '#120e10', thair: '#3b2a22', sheen: '#3b302c', pip: '#7a5a42', pipline: '#3b2a1e', green: '#6f9470', miaou: '#8f8a84', miaouline: '#5a554f', line: '#2a1c14', white: '#f7efe2', dog: '#c98a4c', dogline: '#8a5a30', glass: '#e8a6b4' }), {
-        wall: '#3e5566', floor: '#8a5a3c', plank: '#6a4329', skirting: '#efe3cf', wframe: '#efe3cf', mullion: '#efe3cf', sill: '#efe3cf', roofs: '#16203a', curtain: '#c4643f', rod: '#2a1c14', shelf: '#8a5a3c', spine: s => ({ red: '#c4643f', green: '#6f9470', pale: '#efe3cf', mid: '#d9a441' })[s.k], cabinet: '#9a6a48', sleeve: s => ({ red: '#c4643f', green: '#6f9470', pale: '#efe3cf', mid: '#d9a441' })[s.k], ttbase: '#3b2a22', record: '#1a1412', reclabel: '#d9a441', arm: '#efe3cf', headboard: '#8a5a3c', pillow: '#f7efe2', blanket: '#d9a441', blanketline: '#a8782a', bedframe: '#6a4329', rug: '#b85a3a', rugin: '#efe3cf', guitar: '#d08a4c', gneck: '#3b2a22', ghead: '#3b2a22', ghole: '#221a18', gbridge: '#221a18', strings: '#f7efe2', poster: '#efe3cf', posterin: '#8fb0c8', tram: '#d9a441', tramwin: '#3e5566', shade: '#ffd98a', mug: '#f7efe2', mughandle: '#f7efe2', photo: '#f7efe2', photoin: '#8fb0c8', drawer: '#6a4329', blush: '#e08a7a', leaf: '#6f9470', pot: '#c4643f', jstripe: s => s.k === 'red' ? '#b8443a' : '#273a56', knob: '#ffd98a', gboard: '#2e211b', gfret: '#d9c7a0', gdot: '#efe3cf', gpeg: '#e8d9b8', gbinding: '#f3e6cc', grosette: '#f3e6cc', gguard: '#5a3420', gsaddle: '#efe3cf', guitar: '#d6914f', gneck: '#6a4329', ghead: '#6a4329', ghole: '#1e1512', gbridge: '#3b2a22', strings: '#f3ead8', vlantern: '#c8433a', vlrib: '#ffd98a', vlcap: '#3b2a22', vltassel: '#c8433a', lanternstring: '#2a1c14', phin: '#b9b6b0', phinlid: '#a19d96', phinglass: '#dfe8ec', phinmilk: '#efe0c4', phincoffee: '#4a2e22', xtree: '#4f7a55', xtrunk: '#6a4329', present: s => s.k === 'red' ? '#c4643f' : '#efe3cf', ribbon: '#d9a441', ornament: s => s.k === 'red' ? '#c4643f' : '#ffd98a', xstar: '#ffd98a'
+        snapcoat: '#2f4a5c', snaptop: '#f3e6d2', snaphair: '#2a1c14', snapface: '#e6b48e', snapheart: '#c4453c', wall: '#3e5566', floor: '#8a5a3c', plank: '#6a4329', skirting: '#efe3cf', wframe: '#efe3cf', mullion: '#efe3cf', sill: '#efe3cf', roofs: '#16203a', curtain: '#c4643f', rod: '#2a1c14', shelf: '#8a5a3c', spine: s => ({ red: '#c4643f', green: '#6f9470', pale: '#efe3cf', mid: '#d9a441' })[s.k], cabinet: '#9a6a48', sleeve: s => ({ red: '#c4643f', green: '#6f9470', pale: '#efe3cf', mid: '#d9a441' })[s.k], ttbase: '#3b2a22', record: '#1a1412', reclabel: '#d9a441', arm: '#efe3cf', headboard: '#8a5a3c', pillow: '#f7efe2', blanket: '#d9a441', blanketline: '#a8782a', bedframe: '#6a4329', rug: '#b85a3a', rugin: '#efe3cf', guitar: '#d08a4c', gneck: '#3b2a22', ghead: '#3b2a22', ghole: '#221a18', gbridge: '#221a18', strings: '#f7efe2', poster: '#efe3cf', posterin: '#8fb0c8', tram: '#d9a441', tramwin: '#3e5566', shade: '#ffd98a', mug: '#f7efe2', mughandle: '#f7efe2', photo: '#f7efe2', photoin: '#8fb0c8', drawer: '#6a4329', blush: '#e08a7a', leaf: '#6f9470', pot: '#c4643f', jstripe: s => s.k === 'red' ? '#b8443a' : '#273a56', knob: '#ffd98a', gboard: '#2e211b', gfret: '#d9c7a0', gdot: '#efe3cf', gpeg: '#e8d9b8', gbinding: '#f3e6cc', grosette: '#f3e6cc', gguard: '#5a3420', gsaddle: '#efe3cf', guitar: '#d6914f', gneck: '#6a4329', ghead: '#6a4329', ghole: '#1e1512', gbridge: '#3b2a22', strings: '#f3ead8', vlantern: '#c8433a', vlrib: '#ffd98a', vlcap: '#3b2a22', vltassel: '#c8433a', lanternstring: '#2a1c14', phin: '#b9b6b0', phinlid: '#a19d96', phinglass: '#dfe8ec', phinmilk: '#efe0c4', phincoffee: '#4a2e22', xtree: '#4f7a55', xtrunk: '#6a4329', present: s => s.k === 'red' ? '#c4643f' : '#efe3cf', ribbon: '#d9a441', ornament: s => s.k === 'red' ? '#c4643f' : '#ffd98a', xstar: '#ffd98a'
       }),
       after(svg) {
         el('rect', { x: -200, y: -100, width: 2000, height: 1200, fill: 'url(#paper-warm)', style: 'mix-blend-mode:screen', 'pointer-events': 'none' }, svg);
@@ -1162,7 +1165,7 @@ window.Scene = (function () {
         <radialGradient id="water-warm" cx="430" cy="520" r="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd08a" stop-opacity=".45"/><stop offset=".6" stop-color="#ffb07a" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`,
       k: { sky: 'url(#water-night)', star: '#fff6dd', moon: '#fff6dd', glow: '#ffcc80', cool: '#9fb2e6', light: '#ffd98a', unlit: '#33427a', dark: '#3a3f6a', mid: '#5d6a9c', pale: '#f3e6d8', water: '#5d6a9c', line: '#3d3734', red: '#d0736a', green: '#7aa58a', wood: '#a8735a', hair: '#2a2430', skin: '#f2cdb0', snow: '#fbf8f2' },
       c: Object.assign(chars({ coat: '#3f4f86', jcoat: '#f3e6d8', red: '#d0736a', skin: '#f2cdb0', jskin: '#e0b08c', hair: '#15111b', thair: '#4a3428', sheen: '#5a4a60', pip: '#8a6a52', pipline: '#4a3628', green: '#7aa58a', miaou: '#9c968f', miaouline: '#6a645e', line: '#3d3734', white: '#fbf3ea', dog: '#d79a5c', dogline: '#9a6a3a', glass: '#e8a6b4' }), {
-        wall: '#56639a', floor: '#9a7464', plank: '#7a5848', skirting: '#f3e6d8', wframe: '#f3e6d8', mullion: '#f3e6d8', sill: '#f3e6d8', night: 'url(#water-night)', roofs: '#232a52', curtain: '#c96f72', rod: '#3d3734', shelf: '#a8735a', spine: s => ({ red: '#d0736a', green: '#7aa58a', pale: '#f3e6d8', mid: '#e0b45a' })[s.k], cabinet: '#a8735a', sleeve: s => ({ red: '#d0736a', green: '#7aa58a', pale: '#f3e6d8', mid: '#e0b45a' })[s.k], ttbase: '#4a3a34', record: '#26222a', reclabel: '#e0b45a', arm: '#f3e6d8', headboard: '#9a6a52', pillow: '#fbf3ea', blanket: '#e7a59a', blanketline: '#b86e66', bedframe: '#7a5848', rug: '#c96f72', rugin: '#fbf3ea', guitar: '#d9965a', gneck: '#4a3428', ghead: '#4a3428', ghole: '#2a2024', gbridge: '#2a2024', strings: '#fbf3ea', poster: '#f3e6d8', posterin: '#9fb2e6', tram: '#e8b84a', tramwin: '#56639a', shade: '#ffd98a', mug: '#fbf3ea', mughandle: '#fbf3ea', photo: '#fbf3ea', photoin: '#9fb2e6', drawer: '#7a5848', blush: '#e88a8a', leaf: '#7aa58a', pot: '#d0736a', jstripe: s => s.k === 'red' ? '#c4505a' : '#3f4f86', knob: '#ffd98a', gboard: '#3a2a26', gfret: '#e6d6b8', gdot: '#fbf3ea', gpeg: '#efe0c4', gbinding: '#fbefd9', grosette: '#fbefd9', gguard: '#6a3e2a', gsaddle: '#fbf3ea', guitar: '#df9b5c', gneck: '#6e4a36', ghead: '#6e4a36', ghole: '#2a2024', gbridge: '#4a3428', strings: '#fbf3ea', vlantern: '#d35a4e', vlrib: '#ffe0a0', vlcap: '#4a3428', vltassel: '#d35a4e', lanternstring: '#3d3734', phin: '#c4c1bb', phinlid: '#aca8a1', phinglass: '#e6eef2', phinmilk: '#f3e6cc', phincoffee: '#5a3a2c', xtree: '#5f8f6f', xtrunk: '#7a5848', present: s => s.k === 'red' ? '#d0736a' : '#f3e6d8', ribbon: '#e0b45a', ornament: s => s.k === 'red' ? '#d0736a' : '#ffd98a', xstar: '#ffd98a'
+        snapcoat: '#3b4d86', snaptop: '#f0e2d4', snaphair: '#2b211d', snapface: '#e8b999', snapheart: '#d9696a', wall: '#56639a', floor: '#9a7464', plank: '#7a5848', skirting: '#f3e6d8', wframe: '#f3e6d8', mullion: '#f3e6d8', sill: '#f3e6d8', night: 'url(#water-night)', roofs: '#232a52', curtain: '#c96f72', rod: '#3d3734', shelf: '#a8735a', spine: s => ({ red: '#d0736a', green: '#7aa58a', pale: '#f3e6d8', mid: '#e0b45a' })[s.k], cabinet: '#a8735a', sleeve: s => ({ red: '#d0736a', green: '#7aa58a', pale: '#f3e6d8', mid: '#e0b45a' })[s.k], ttbase: '#4a3a34', record: '#26222a', reclabel: '#e0b45a', arm: '#f3e6d8', headboard: '#9a6a52', pillow: '#fbf3ea', blanket: '#e7a59a', blanketline: '#b86e66', bedframe: '#7a5848', rug: '#c96f72', rugin: '#fbf3ea', guitar: '#d9965a', gneck: '#4a3428', ghead: '#4a3428', ghole: '#2a2024', gbridge: '#2a2024', strings: '#fbf3ea', poster: '#f3e6d8', posterin: '#9fb2e6', tram: '#e8b84a', tramwin: '#56639a', shade: '#ffd98a', mug: '#fbf3ea', mughandle: '#fbf3ea', photo: '#fbf3ea', photoin: '#9fb2e6', drawer: '#7a5848', blush: '#e88a8a', leaf: '#7aa58a', pot: '#d0736a', jstripe: s => s.k === 'red' ? '#c4505a' : '#3f4f86', knob: '#ffd98a', gboard: '#3a2a26', gfret: '#e6d6b8', gdot: '#fbf3ea', gpeg: '#efe0c4', gbinding: '#fbefd9', grosette: '#fbefd9', gguard: '#6a3e2a', gsaddle: '#fbf3ea', guitar: '#df9b5c', gneck: '#6e4a36', ghead: '#6e4a36', ghole: '#2a2024', gbridge: '#4a3428', strings: '#fbf3ea', vlantern: '#d35a4e', vlrib: '#ffe0a0', vlcap: '#4a3428', vltassel: '#d35a4e', lanternstring: '#3d3734', phin: '#c4c1bb', phinlid: '#aca8a1', phinglass: '#e6eef2', phinmilk: '#f3e6cc', phincoffee: '#5a3a2c', xtree: '#5f8f6f', xtrunk: '#7a5848', present: s => s.k === 'red' ? '#d0736a' : '#f3e6d8', ribbon: '#e0b45a', ornament: s => s.k === 'red' ? '#d0736a' : '#ffd98a', xstar: '#ffd98a'
       }),
       after(svg) {
         el('rect', { x: -200, y: -100, width: 2000, height: 1200, fill: 'url(#water-warm)', style: 'mix-blend-mode:screen', 'pointer-events': 'none' }, svg);
@@ -1185,9 +1188,9 @@ window.Scene = (function () {
       }
     },
     'easton-sketch': {
-      src: 'art/easton-sketchbook.webp?v=eb89c855', bg: '#f6eede', jb: [1382, 668],
+      src: 'art/easton-sketchbook.webp?v=ed0487f0', bg: '#f6eede', jb: [1382, 668],
       label: 'A sketchbook page in pen and watercolour: Centre Square in Easton, Pennsylvania on a snowy night, the Peace Candle burning between two rows of lit brick shops, a tall tree, cider and cookie stalls, carolers, a snowman, two people looking up at the flame, a collie asleep and a grey cat in a Santa hat',
-      hits: [['jukebox', 'M1345 655H1420V752H1345Z'], ['us', 'M795 670H1062V1000H795Z'], ['fluffy', 'M1258 866H1488V962H1258Z'], ['miaou', 'M1075 830H1200V975H1075Z'], ['pip', 'M248 390H298V452H248Z']],
+      hits: [['jukebox', 'M1345 655H1420V752H1345Z'], ['us', 'M795 670H1062V1000H795Z'], ['fluffy', 'M1258 866H1488V962H1258Z'], ['choir', 'M1160 706H1350V840H1160Z'], ['snowman', 'M566 742H664V894H566Z'], ['miaou', 'M1075 830H1200V975H1075Z'], ['pip', 'M248 390H298V452H248Z']],
       draw(g, x0, y0, x1, y1) {
         const F = { 'font-family': 'Caveat, cursive', fill: '#2b2421' }, x = Math.max(40, x0 + 30);
         txt(g, 228, 838, 'hot cider', { ...F, 'font-size': 31, 'font-weight': 700, 'text-anchor': 'middle', transform: 'rotate(-1.5 228 838)' });
@@ -1234,5 +1237,5 @@ window.Scene = (function () {
 
   // where the street of a row of houses runs, for the tram
   const street = (x, d) => { const r0 = ridge(x) + 40 + 48 * bump(x); return r0 + (800 - r0) * Math.pow(d, 1.25); };
-  return { render, fit, street, coupleBack, walkItems, ART: Object.values(PAINTED).map(o => o.src).concat('art/easton-miaou.webp?v=b91548db') };
+  return { render, fit, street, coupleBack, walkItems, ART: Object.values(PAINTED).map(o => o.src).concat('art/easton-miaou.webp?v=b91548db', 'art/easton-pieces.webp?v=e388b032') };
 })();
