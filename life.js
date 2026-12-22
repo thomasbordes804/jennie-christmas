@@ -425,14 +425,14 @@ window.Life = (function () {
   const ACT = {
     lantern: v => { flip(v, 'lantern', v.off.has('lantern') ? 'light' : 'click'); }, 'post-l': v => { flip(v, 'post-l', v.off.has('post-l') ? 'light' : 'click'); }, 'post-r': v => { flip(v, 'post-r', v.off.has('post-r') ? 'light' : 'click'); },
     lamp: v => { const on = flip(v, 'lamp'); if (!on && v.off.has('vlantern')) return 'Pip: Finally. Moonlight.'; },
-    moon: (v, X, Y) => { v.shoot = { t: clock, x: X - 260, y: Y + 26 }; play('chime'); },
+    moon: (v, X, Y) => { v.shoot = { t: clock, x: X - 260, y: Y + 26 }; play('moon'); },
     bridge: v => { if (v.trainOn) { play('rails'); return; } const T = 24; v.trainOff = (v.trainOff || 0) + T - ((clock + (v.trainOff || 0)) % T); play('rails', .4); },
     candle: v => { if (v.blow != null && clock - v.blow < 3.4) return; v.blow = clock; play('blow'); const [X, Y] = v.o.candle; for (let i = 0; i < 9; i++) { const dx = rnd(-5, 5); fx(v, 2.6, (x, a) => light(x, '#c9cbd8', X + dx + a * 26 + Math.sin(a * 6 + i) * 7, Y - 6 - a * 84, 5 + a * 20, Math.sin(a * Math.PI) * .22), { t: clock + .7 + i * .13 }); } play('light', 2); return any(['Make a wish.', 'Jennie: Did you make one?', 'It always comes back. That is the point.']); },
     cider: v => { v.steam.slice(0, 1).forEach(p => { p.up = clock; }); play('drip'); return Math.random() < .5 ? any(['Thomas: Two ciders, please. Extra cinnamon.', 'Fluffy: That smells like a second one.']) : false; },
     cookies: v => { v.steam.slice(1, 2).forEach(p => { p.up = clock; }); play('wood'); return any(['The cookie lady: Still warm. Take two.', 'Jennie: One each. Okay, one and a half.']); },
     tree: (v, X, Y, z) => { v.party = { t: clock, box: z.slice(1) }; play('chime'); }, coffee: v => { v.steam.slice(1, 2).forEach(p => { p.up = clock; }); play('drip'); return Math.random() < .4 ? 'Jennie: Phin coffee. Slow. Worth it.' : false; },
     mug: v => { v.steam.slice(0, 1).forEach(p => { p.up = clock; }); play('breath'); }, photo: v => { hearts(v, 366, 268, 2, .7); play('pip-soft'); }, guitar: v => { play('strum'); strings(v); notes(v, 1392, 500, 3); },
-    glass: (v, X, Y) => { if (blocked(v, 'panes', X, Y)) return null; if (Math.hypot(X - 930, Y - 170) < 30) { hearts(v, 930, 160, 1, .7); play('chime'); return; } play('breath'); fog(v, X, Y); }
+    glass: (v, X, Y) => { if (blocked(v, 'panes', X, Y)) return null; if (Math.hypot(X - 930, Y - 170) < 30) { hearts(v, 930, 160, 1, .7); play('moon'); return; } play('breath'); fog(v, X, Y); }
   };
   function touch(cx, cy, k, target) { // returns a line to say, false to stay quiet, or null when nothing was there
     const v = cur; if (!v || !v.ready) return null; const r = v.cam.getBoundingClientRect(), X = (cx - r.left) / r.width * v.w + v.x0, Y = (cy - r.top) / r.height * v.h + v.y0, c = v.cats[k], calm = p => Math.random() < p ? undefined : false; v.touched = 1;

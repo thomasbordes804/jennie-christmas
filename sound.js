@@ -14,29 +14,28 @@ window.Sound = (function () {
   function pluck(c, t, f, v) { const sr = c.sampleRate, n = Math.round(sr / f), L = Math.round(sr * 2.6), b = c.createBuffer(1, L, sr), d = b.getChannelData(0); let p = 0; for (let i = 0; i < n; i++) { p = p * .55 + (Math.random() * 2 - 1) * .45; d[i] = p; } for (let i = n; i < L; i++) d[i] = (d[i - n] * .5 + d[i - n + 1 < i ? i - n + 1 : i - n] * .5) * .9965; const s = c.createBufferSource(), g = c.createGain(), w = c.createBiquadFilter(); s.buffer = b; w.type = 'lowpass'; w.frequency.value = 3400; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(v * .01, t + 2.5); s.connect(w).connect(g).connect(c.destination); s.start(t); }
   const HZ = n => 440 * Math.pow(2, (n - 69) / 12), CHORDS = [[40, 47, 52, 55, 62, 67], [48, 52, 55, 62, 64], [43, 47, 50, 55, 62, 67], [50, 57, 62, 64, 69]];
   let chord = 0;
-  // two voices of a cat: `pip` is small and clear, `miaou` is him being polite, `gruff` is Mr Miaou when you poke him
+  // two voices of a cat: `pip` is small and clear, `miaou` is him being polite, `gruff` is Mr Miaou when you poke him: a big sleepy tomcat, low and round, with a small roll at the start and one frog in the throat
   function cat(c, t, who, vol) {
-    const gruff = who === 'gruff', pip = who === 'pip', k = 1 + rnd(-.05, .05), D = (gruff ? 1.55 : pip ? .5 : .82) * rnd(.9, 1.12);
-    const f = (gruff ? [150, 176, 262, 232, 128] : pip ? [610, 700, 830, 760, 540] : [360, 440, 545, 500, 310]).map(x => x * k), T = gruff ? [0, .22, .46, .7, 1] : [0, .16, .32, .6, 1];
+    const gruff = who === 'gruff', pip = who === 'pip', k = 1 + rnd(-.05, .05), D = (gruff ? 1.12 : pip ? .5 : .82) * rnd(.9, 1.12);
+    const f = (gruff ? [236, 268, 356, 312, 212] : pip ? [610, 700, 830, 760, 540] : [360, 440, 545, 500, 310]).map(x => x * k), T = gruff ? [0, .2, .42, .68, 1] : [0, .16, .32, .6, 1];
     const src = c.createGain(), mouth = c.createGain(), out = c.createGain(), far = c.createBiquadFilter(), vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = gruff ? 5 : 7; vg.gain.value = gruff ? 4 : 5; vib.connect(vg);
     const all = [vib], string = (type, mul, a) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; g.gain.value = a; T.forEach((u, i) => o.frequency[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](f[i] * mul, t + D * u)); vg.connect(o.frequency); o.connect(g).connect(src); all.push(o); };
     string('sawtooth', 1, 1); string('triangle', 1, .8);
-    if (gruff) { // half-speed flutter and breath in the string: the scratch of a throat that does not quite open
-      string('sawtooth', .5, .75); const fr = c.createOscillator(), fg = c.createGain(), thr = c.createGain(); fr.type = 'sawtooth'; fr.frequency.setValueAtTime(27, t); fr.frequency.linearRampToValueAtTime(46, t + D * .5); fr.frequency.linearRampToValueAtTime(24, t + D); fg.gain.setValueAtTime(.62, t); fg.gain.linearRampToValueAtTime(.3, t + D * .5); fg.gain.linearRampToValueAtTime(.7, t + D); thr.gain.value = .62; fr.connect(fg).connect(thr.gain); all.push(fr);
-      const br = c.createBufferSource(), bg = c.createGain(); br.buffer = noiseBuf(c); br.loop = true; bg.gain.value = .3; br.connect(bg).connect(src); all.push(br);
-      const rasp = c.createWaveShaper(), cv = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; cv[i] = Math.tanh(x * 2.6); } rasp.curve = cv; src.connect(rasp).connect(thr).connect(mouth);
+    if (gruff) { // a soft "mrr" that melts into the vowel, a little warmth an octave below, a little breath: no growl
+      string('sine', .5, .34); const roll = c.createOscillator(), rg = c.createGain(), thr = c.createGain(); roll.frequency.value = 23; rg.gain.setValueAtTime(.3, t); rg.gain.linearRampToValueAtTime(.24, t + D * .17); rg.gain.linearRampToValueAtTime(0, t + D * .3); thr.gain.value = .7; roll.connect(rg).connect(thr.gain); all.push(roll);
+      const br = c.createBufferSource(), bg = c.createGain(); br.buffer = noiseBuf(c); br.loop = true; bg.gain.value = .07; br.connect(bg).connect(src); all.push(br); src.connect(thr).connect(mouth);
     } else src.connect(mouth);
     // the mouth goes m, i, a, ou: [moment, first resonance, second resonance]
-    const M = gruff ? [[0, 230, 760], [.2, 300, 1500], [.45, 690, 1220], [.72, 470, 800], [1, 270, 620]] : [[0, 280, 1100], [.14, 340, 2500], [.42, 900, 1750], [.72, 620, 1050], [1, 380, 800]];
+    const M = gruff ? [[0, 260, 900], [.2, 330, 1900], [.45, 760, 1380], [.72, 520, 900], [1, 320, 700]] : [[0, 280, 1100], [.14, 340, 2500], [.42, 900, 1750], [.72, 620, 1050], [1, 380, 800]];
     [[1, gruff ? 3.4 : 5, 1], [2, gruff ? 5 : 7, .55]].forEach(([n, q, a]) => { const b = c.createBiquadFilter(), g = c.createGain(); b.type = 'bandpass'; b.Q.value = q; g.gain.value = a; M.forEach(([u, ...F], i) => b.frequency[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](F[n - 1] * (pip ? 1.22 : 1), t + D * u)); mouth.connect(b).connect(g).connect(far); });
-    far.type = 'lowpass'; far.frequency.value = gruff ? 3000 : vol > .2 ? 5200 : 2600; far.connect(out);
-    const G = gruff ? [[0, 0], [.05, .5], [.17, .72], [.2, .04], [.245, .05], [.29, .85], [.5, 1], [.74, .62], [.79, .18], [.84, .42], [1, 0]] : [[0, 0], [.1, .35], [.36, 1], [.75, .6], [1, 0]]; // gruff catches twice on the way
+    far.type = 'lowpass'; far.frequency.value = gruff ? 2300 : vol > .2 ? 5200 : 2600; far.connect(out);
+    const G = gruff ? [[0, 0], [.1, .34], [.22, .5], [.27, .2], [.33, .55], [.46, 1], [.72, .6], [1, 0]] : [[0, 0], [.1, .35], [.36, 1], [.75, .6], [1, 0]]; // gruff sticks once on the way, softly
     G.forEach(([u, a]) => out.gain[u ? 'linearRampToValueAtTime' : 'setValueAtTime'](a * vol, t + D * u)); out.connect(c.destination);
     const e = c.createDelay(), eg = c.createGain(); e.delayTime.value = .13; eg.gain.value = .18; out.connect(e).connect(eg).connect(c.destination); all.forEach(q => { q.start(t); q.stop(t + D + .05); });
     return D;
   }
   const KIT = {
-    gruff: (c, t) => cat(c, t, 'gruff', .62), miaou: (c, t) => cat(c, t, 'miaou', .075), pip: (c, t) => cat(c, t, 'pip', .1), away: (c, t) => { cat(c, t, 'miaou', .035); cat(c, t + 1.3, 'pip', .035); },
+    gruff: (c, t) => cat(c, t, 'gruff', .2), miaou: (c, t) => cat(c, t, 'miaou', .075), pip: (c, t) => cat(c, t, 'pip', .1), away: (c, t) => { cat(c, t, 'miaou', .035); cat(c, t + 1.3, 'pip', .035); },
     purr(c, t) { for (let j = 0; j < 3; j++) { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), a = c.createGain(), o = c.createOscillator(), og = c.createGain(), T = t + j * .62, d = .56; s.buffer = noiseBuf(c); s.loop = true; b.type = 'lowpass'; b.frequency.value = j % 2 ? 330 : 430; o.type = 'sawtooth'; o.frequency.value = j % 2 ? 23 : 26; og.gain.value = .5; a.gain.value = .5; o.connect(og).connect(a.gain); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(.4, T + .1); g.gain.linearRampToValueAtTime(0, T + d); s.connect(b).connect(a).connect(g).connect(c.destination); s.start(T, j * .3); s.stop(T + d); o.start(T); o.stop(T + d); } },
     boof(c, t) { tone(c, t, [170, 82], .16, .16, 'triangle', .008); air(c, t, .13, .1, 'lowpass', [900, 300], .7, .008); tone(c, t + .24, [150, 78], .14, .09, 'triangle', .008); air(c, t + .24, .1, .05, 'lowpass', [800, 260], .7, .008); },
     click(c, t) { air(c, t, .018, .16, 'highpass', 2600); tone(c, t, 1500, .02, .05, 'square'); air(c, t + .055, .014, .07, 'highpass', 3200); },
@@ -51,6 +50,8 @@ window.Sound = (function () {
     rails(c, t) { const g = air(c, t, 3.4, .42, 'lowpass', 190, .8, .9); for (let i = 0; i < 9; i++) { const u = .5 + i * .3; air(c, t + u, .05, .13 * Math.sin((i + 1) / 10 * Math.PI), 'bandpass', 700, 1.4); air(c, t + u + .08, .05, .1 * Math.sin((i + 1) / 10 * Math.PI), 'bandpass', 620, 1.4); } return g; },
     strum(c, t) { const ch = CHORDS[chord++ % CHORDS.length], up = chord % 4 === 0; (up ? ch.slice().reverse() : ch).forEach((n, i) => pluck(c, t + i * .032, HZ(n), .16)); },
     chime(c, t) { [72, 76, 79, 84, 88].forEach((n, i) => bell(c, t + i * .085, HZ(n), .8, .032)); },
+    moon(c, t) { const w = c.createBiquadFilter(), out = c.createGain(), e = c.createDelay(), eg = c.createGain(); w.type = 'lowpass'; w.frequency.value = 1500; e.delayTime.value = .42; eg.gain.value = .26; w.connect(out).connect(c.destination); out.connect(e).connect(eg).connect(c.destination);
+      [[0, 50, .5], [0, 62, 1], [.5, 69, .8], [1.05, 74, .62], [1.7, 76, .42]].forEach(([u, n, a]) => [-1.6, 1.6].forEach(det => { const o = c.createOscillator(), g = c.createGain(), T = t + u; o.frequency.value = HZ(n); o.detune.value = det; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(a * .034, T + .38); g.gain.exponentialRampToValueAtTime(a * .00004, T + 4.2); o.connect(g).connect(w); o.start(T); o.stop(T + 4.3); })); },
     tinkle(c, t) { [[0, 2350], [.07, 2790], [.15, 3140]].forEach(([u, f]) => { tone(c, t + u, f, .5, .022); tone(c, t + u, f * 2.7, .2, .008); }); },
     'pip-soft': (c, t) => cat(c, t, 'pip', .06),
     jingle(c, t) { for (let i = 0; i < 12; i++) { const u = i * .105 + rnd(0, .018), v = .022 * Math.sin((i + 1) / 13 * Math.PI); [5200, 6900, 8300].forEach(f => tone(c, t + u, f * rnd(.97, 1.03), .11, v)); } },
